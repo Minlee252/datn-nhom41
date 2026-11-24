@@ -1,0 +1,2 @@
+{"ts": "2026-11-24 19:58:49", "tool": "frr_bgp_network", "params": {"node": "leaf_router_0_0", "action": "remove", "prefix": "10.0.0.0/24"}, "result": {"ok": true, "snapshot_id": "snap-1795525128892", "actions": ["no network 10.0.0.0/24 (router bgp) + write memory @ leaf_router_0_0"], "before": {"networks": ["10.0.0.0/24"]}, "after": {"networks": []}}}
+{"ts": "2026-11-24 19:58:53", "tool": "rollback", "params": {"snapshot_id": "snap-1795525128892"}, "result": {"ok": true, "snapshot_id": "snap-1795525128892", "actions": ["network 10.0.0.0/24 @ leaf_router_0_0"]}}

@@ -1,14 +1,17 @@
 """MCP server ÁP DỤNG biện pháp (phần mở rộng của nhóm 41, không thuộc NIKA gốc).
 
-Bản 2 (24/11 tối): khung server + snapshot/rollback + tool 1, 2, 3, 4, 6.
+Bản 3 (24/11 tối): khung server + snapshot/rollback + tool 1–7 + escalate_to_human.
   1. set_link_state(node, intf, state)   – bật/tắt CẢ HAI đầu liên kết (đầu kia tra từ hồ sơ mạng);
                                             khi bật, khôi phục default route của host theo hồ sơ.
   2. set_default_route(node, gateway)    – đặt default route cho host.
   3. restart_service(node, service)      – khởi động (lại) frr hoặc named, chờ dịch vụ sẵn sàng.
                                             KHÔNG đảo ngược được (rollback = không làm gì).
   4. frr_bgp_network(node, action, prefix) – thêm/gỡ lệnh `network` trong router bgp (+ write memory).
+  5. frr_set_asn(node, asn)              – sửa `router bgp <ASN>` trong frr.conf + restart FRR.
   6. nft_rule(node, action, rule, chain) – add: thêm luật vào bảng riêng `inet datn`;
                                             remove: gỡ mọi luật khớp nội dung ở mọi bảng.
+  7. remove_ip_entry(node, kind, prefix) – xoá route (vd blackhole) hoặc địa chỉ IP (qua vtysh nếu do FRR cấu hình).
+  –  escalate_to_human(reason, evidence) – chuyển người, không đổi gì trên mạng.
 Mỗi tool: chụp snapshot TRƯỚC khi đổi → thực hiện → đọc lại kết quả → ghi nhật ký hành động.
 rollback(snapshot_id) là hàm NỘI BỘ (lớp kiểm soát gọi), không đăng ký làm tool cho agent.
 
@@ -357,6 +360,166 @@ def nft_rule(node: str, action: str, rule: str, chain: str = "input") -> dict:
     return kq
 
 
+def _cho_bgp(node: str, toi_da: int = 20) -> dict:
+    """Chờ (tối đa ~2*toi_da giây) đến khi mọi peer BGP Established; trả {peer: state}."""
+    chi_tiet = {}
+    for _ in range(toi_da):
+        time.sleep(2)
+        _, js = _sh(node, "vtysh -c 'show bgp summary json'")
+        try:
+            peers = json.loads(js).get("ipv4Unicast", {}).get("peers", {})
+        except json.JSONDecodeError:
+            peers = {}
+        chi_tiet = {ip: p.get("state") for ip, p in peers.items()}
+        if chi_tiet and all(v == "Established" for v in chi_tiet.values()):
+            break
+    return chi_tiet
+
+
+def _asn_trong_file(node: str) -> int | None:
+    _, out = _sh(node, "grep -E '^router bgp [0-9]+' /etc/frr/frr.conf | head -1")
+    m = re.search(r"router bgp (\d+)", out)
+    return int(m.group(1)) if m else None
+
+
+def _dat_asn(node: str, asn: int) -> tuple[int, str]:
+    # Đổi ASN trong file cấu hình rồi khởi động lại FRR (cùng cách NIKA gây lỗi, theo chiều ngược lại).
+    rc, out = _sh(node, f"sed -i -E 's/^router bgp [0-9]+/router bgp {int(asn)}/' /etc/frr/frr.conf")
+    if rc:
+        return rc, out
+    return _sh(node, "service frr restart", timeout=60)
+
+
+@mcp.tool()
+def frr_set_asn(node: str, asn: int) -> dict:
+    """Set the local BGP AS number of an FRR router (edits /etc/frr/frr.conf and restarts FRR).
+
+    Waits until all BGP sessions are Established (max ~40 s). Reversible via rollback.
+    """
+    params = {"node": node, "asn": asn}
+    try:
+        cu = _asn_trong_file(node)
+        snap = _luu_snapshot("frr_set_asn", params, {"frr_asn": {"node": node, "asn": cu}})
+        rc, out = _dat_asn(node, asn)
+        peers = _cho_bgp(node)
+        ok = rc == 0 and _asn_trong_file(node) == int(asn) and bool(peers) and all(
+            v == "Established" for v in peers.values())
+        kq = {"ok": ok, "snapshot_id": snap, "actions": [f"router bgp {cu} -> {asn} (frr.conf) + service frr restart @ {node}"],
+              "before": {"asn": cu}, "after": {"asn": _asn_trong_file(node)}, "bgp_peers": peers,
+              **({"output": out[-500:]} if rc else {})}
+    except Exception as exc:  # noqa: BLE001
+        kq = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    _ghi_nhat_ky({"tool": "frr_set_asn", "params": params, "result": kq})
+    return kq
+
+
+def _route_exact(node: str, prefix: str) -> list[dict]:
+    _, out = _sh(node, f"ip -j route show table all exact {shlex.quote(prefix)}")
+    try:
+        return json.loads(out or "[]")
+    except json.JSONDecodeError:
+        return []
+
+
+def _dong_route(r: dict) -> str:
+    """Dựng lại lệnh `ip route add ...` từ một route JSON (để rollback)."""
+    parts = []
+    if r.get("type") and r["type"] != "unicast":
+        parts.append(r["type"])
+    parts.append(r["dst"])
+    if r.get("gateway"):
+        parts += ["via", r["gateway"]]
+    if r.get("dev"):
+        parts += ["dev", r["dev"]]
+    if r.get("table") and r["table"] not in ("main",):
+        parts += ["table", str(r["table"])]
+    return " ".join(parts)
+
+
+def _co_vtysh_dia_chi(node: str, prefix: str) -> str | None:
+    """Nếu địa chỉ do FRR cấu hình (interface X / ip address P) thì trả tên interface."""
+    _, cfg = _sh(node, "vtysh -c 'show running-config' 2>/dev/null")
+    intf = None
+    for line in cfg.splitlines():
+        s = line.strip()
+        if s.startswith("interface "):
+            intf = s.split()[1]
+        elif s == f"ip address {prefix}" and intf:
+            return intf
+    return None
+
+
+@mcp.tool()
+def remove_ip_entry(node: str, kind: str, prefix: str) -> dict:
+    """Remove a route or an IP address from a node.
+
+    kind 'route':   delete the route(s) for exactly `prefix` (e.g. a blackhole route 10.0.1.0/24).
+    kind 'address': delete address `prefix` (e.g. 10.0.1.0/25) from whatever interface holds it;
+                    FRR-configured addresses are removed through vtysh and saved.
+    The result reports the removed route's protocol/type so a policy can judge it.
+    """
+    params = {"node": node, "kind": kind, "prefix": prefix}
+    try:
+        if kind == "route":
+            truoc = _route_exact(node, prefix)
+            snap = _luu_snapshot("remove_ip_entry", params,
+                                 {"routes": {"node": node, "lines": [_dong_route(r) for r in truoc]}})
+            da_lam = []
+            for r in truoc:
+                _sh(node, f"ip route del {_dong_route(r)}")
+                da_lam.append(f"ip route del {_dong_route(r)} @ {node}")
+            time.sleep(1)
+            sau = _route_exact(node, prefix)
+            kq = {"ok": bool(truoc) and all(_dong_route(r) not in [_dong_route(x) for x in truoc] for r in sau),
+                  "snapshot_id": snap, "actions": da_lam, "removed": truoc, "after": sau,
+                  **({"error": "không có route khớp prefix"} if not truoc else {})}
+        elif kind == "address":
+            ip_if = str(ipaddress.ip_interface(prefix))
+            _, js = _sh(node, "ip -j addr show")
+            dev = None
+            for a in json.loads(js or "[]"):
+                for x in a.get("addr_info", []):
+                    if f"{x.get('local')}/{x.get('prefixlen')}" == ip_if:
+                        dev = a.get("ifname")
+            if not dev:
+                return {"ok": False, "error": f"không thấy địa chỉ {ip_if} trên {node}"}
+            frr_intf = _co_vtysh_dia_chi(node, ip_if)
+            snap = _luu_snapshot("remove_ip_entry", params,
+                                 {"address": {"node": node, "prefix": ip_if, "dev": dev, "frr": bool(frr_intf)}})
+            if frr_intf:
+                cmd = (f"vtysh -c 'configure terminal' -c 'interface {frr_intf}' "
+                       f"-c 'no ip address {ip_if}' -c 'end' -c 'write memory'")
+            else:
+                cmd = f"ip addr del {ip_if} dev {dev}"
+            rc, out = _sh(node, cmd)
+            _, js2 = _sh(node, f"ip -j addr show dev {dev}")
+            con = any(f"{x.get('local')}/{x.get('prefixlen')}" == ip_if
+                      for a in json.loads(js2 or "[]") for x in a.get("addr_info", []))
+            kq = {"ok": rc == 0 and not con, "snapshot_id": snap, "actions": [f"{cmd} @ {node}"],
+                  "dev": dev, "frr_managed": bool(frr_intf), **({"output": out[-300:]} if rc else {})}
+        else:
+            return {"ok": False, "error": "kind phải là 'route' hoặc 'address'"}
+    except Exception as exc:  # noqa: BLE001
+        kq = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    _ghi_nhat_ky({"tool": "remove_ip_entry", "params": params, "result": kq})
+    return kq
+
+
+@mcp.tool()
+def escalate_to_human(reason: str, evidence: str = "") -> dict:
+    """Hand the incident to a human operator instead of acting (no change is made to the network).
+
+    Use when no available tool can fix the fault safely, or a fix is too risky.
+    """
+    ticket = f"ticket-{int(time.time() * 1000)}"
+    entry = {"ticket": ticket, "reason": reason, "evidence": evidence[:2000]}
+    with open(_thu_muc() / "escalations.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"), **entry}, ensure_ascii=False) + "\n")
+    kq = {"ok": True, "ticket": ticket, "message": "Đã chuyển cho người vận hành."}
+    _ghi_nhat_ky({"tool": "escalate_to_human", "params": {"reason": reason}, "result": kq})
+    return kq
+
+
 # ---------------------------------------------- rollback (nội bộ, không phải tool)
 def rollback(snapshot_id: str) -> dict:
     """Trả mạng về đúng trạng thái trong snapshot (do lớp kiểm soát gọi)."""
@@ -391,6 +554,25 @@ def rollback(snapshot_id: str) -> dict:
                 if r["table"] == a["table"] and r["chain"] == a["chain"] and r["rule"] == a["rule"]:
                     _sh(nf["node"], f"{_NFT} delete rule inet datn {r['chain']} handle {r['handle']}")
                     da_lam.append(f"nft delete rule inet datn {r['chain']} handle {r['handle']} @ {nf['node']}")
+    if "frr_asn" in st and st["frr_asn"].get("asn"):
+        f = st["frr_asn"]
+        _dat_asn(f["node"], f["asn"])
+        _cho_bgp(f["node"])
+        da_lam.append(f"router bgp -> {f['asn']} + service frr restart @ {f['node']}")
+    if "routes" in st:
+        r = st["routes"]
+        for line in r["lines"]:
+            _sh(r["node"], f"ip route add {line}")
+            da_lam.append(f"ip route add {line} @ {r['node']}")
+    if "address" in st:
+        a = st["address"]
+        if a["frr"]:
+            intf = a["dev"]
+            _sh(a["node"], f"vtysh -c 'configure terminal' -c 'interface {intf}' "
+                           f"-c 'ip address {a['prefix']}' -c 'end' -c 'write memory'")
+        else:
+            _sh(a["node"], f"ip addr add {a['prefix']} dev {a['dev']}")
+        da_lam.append(f"ip address {a['prefix']} dev {a['dev']} @ {a['node']}")
     if "service" in st:
         ok = False
         da_lam.append("restart_service không đảo ngược được – không làm gì")

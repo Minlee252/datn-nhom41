@@ -1,0 +1,21 @@
+{
+  "id": "snap-1795525187383",
+  "tool": "nft_rule",
+  "params": {
+    "node": "webserver0_pod0",
+    "action": "add",
+    "rule": "ip saddr 192.168.0.2 tcp dport 80 drop",
+    "chain": "input"
+  },
+  "state": {
+    "nft": {
+      "node": "webserver0_pod0",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "input",
+        "rule": "ip saddr 192.168.0.2 tcp dport 80 drop"
+      }
+    }
+  }
+}

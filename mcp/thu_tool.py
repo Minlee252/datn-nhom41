@@ -8,6 +8,10 @@ Cách chạy (trong ~/nika, đã source .venv/bin/activate, SID = session đang 
   dns     : cần đã inject dns_service_down dns_pod0
   bgp     : lab khỏe (tool tự gỡ network để giả lập lỗi, rồi rollback)
   acl     : cần đã inject http_acl_block client_0
+  asn     : cần đã inject bgp_asn_misconfig spine_router_0_0
+  bh      : cần đã inject host_static_blackhole leaf_router_0_0
+  hijack  : cần đã inject bgp_hijacking leaf_router_0_0
+  esc     : lab nào cũng được
 """
 
 import json
@@ -98,6 +102,58 @@ def thu_acl():
     curl("client_0")
 
 
+def bgp_sum(node):
+    _, out = A._sh(node, "vtysh -c 'show bgp summary' | grep -E '^[0-9]+\\.' ")
+    print(f"--- bgp summary {node}:\n{out}")
+
+
+def thu_asn():
+    print("ASN trong file:", A._asn_trong_file("spine_router_0_0"))
+    bgp_sum("spine_router_0_0")
+    ping("dns_pod0", "10.0.1.2")
+    kq = A.frr_set_asn("spine_router_0_0", 65100)
+    in_kq("frr_set_asn spine_router_0_0 65100", kq)
+    bgp_sum("spine_router_0_0")
+    in_kq("rollback (phải về ASN sai, BGP rớt; chờ ~40 s)", A.rollback(kq["snapshot_id"]))
+    bgp_sum("spine_router_0_0")
+    in_kq("sửa lại lần 2", A.frr_set_asn("spine_router_0_0", 65100))
+    bgp_sum("spine_router_0_0")
+
+
+def thu_bh():
+    ping("dns_pod0", "10.0.1.2")
+    kq = A.remove_ip_entry("leaf_router_0_0", "route", "10.0.1.0/24")
+    in_kq("remove_ip_entry route 10.0.1.0/24", kq)
+    ping("dns_pod0", "10.0.1.2")
+    in_kq("rollback (phải thêm lại blackhole)", A.rollback(kq["snapshot_id"]))
+    ping("dns_pod0", "10.0.1.2")
+    in_kq("gỡ lại lần 2", A.remove_ip_entry("leaf_router_0_0", "route", "10.0.1.0/24"))
+    ping("dns_pod0", "10.0.1.2")
+
+
+def thu_hijack():
+    _, cfg = A._sh("leaf_router_0_0", "vtysh -c 'show running-config' | grep -E 'network|ip address'")
+    print("--- cấu hình bị chiếm trên leaf_router_0_0:\n" + cfg)
+    ping("client_0", "10.0.1.2")
+    ping("dns_pod0", "10.0.1.2")
+    _, net = A._sh("leaf_router_0_0", "vtysh -c 'show running-config' | awk '/^interface lo/{f=1} f&&/ip address/{print $3; exit}'")
+    net = net.strip()
+    print("--- prefix bị chiếm:", net)
+    k1 = A.frr_bgp_network("leaf_router_0_0", "remove", net)
+    in_kq(f"frr_bgp_network remove {net}", k1)
+    k2 = A.remove_ip_entry("leaf_router_0_0", "address", net)
+    in_kq(f"remove_ip_entry address {net}", k2)
+    import time; time.sleep(3)
+    ping("client_0", "10.0.1.2")
+    ping("dns_pod0", "10.0.1.2")
+
+
+def thu_esc():
+    in_kq("escalate_to_human", A.escalate_to_human("link_packet_corruption trên liên kết duy nhất của client_0",
+                                                    "ping loss 8%, không có đường dự phòng"))
+
+
 if __name__ == "__main__":
     {"link": thu_link, "gw": thu_gw, "frr": thu_frr, "dns": thu_dns,
-     "bgp": thu_bgp, "acl": thu_acl}[sys.argv[1]]()
+     "bgp": thu_bgp, "acl": thu_acl,
+     "asn": thu_asn, "bh": thu_bh, "hijack": thu_hijack, "esc": thu_esc}[sys.argv[1]]()

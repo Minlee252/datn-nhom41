@@ -1,0 +1,14 @@
+{
+  "id": "snap-1795525685494",
+  "tool": "frr_set_asn",
+  "params": {
+    "node": "spine_router_0_0",
+    "asn": 65100
+  },
+  "state": {
+    "frr_asn": {
+      "node": "spine_router_0_0",
+      "asn": 65700
+    }
+  }
+}
