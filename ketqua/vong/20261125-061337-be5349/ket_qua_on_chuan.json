@@ -1,0 +1,85 @@
+{
+  "session": "20261125-061337-be5349",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "spine_router_0_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/spine_router_0_1",
+      "fault_type": "bgp_missing_route_advertisement"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 41.7,
+  "token_de_xuat": {
+    "input_tokens": 5662,
+    "output_tokens": 8823,
+    "total_tokens": 14485
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "spine_router_0_1 is missing the BGP network advertisement for its super-spine transit /31 (172.16.0.2/31), so leaves never learn a return path to the super-spine's transit address; re-add that network statement on spine_router_0_1.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "spine_router_0_1",
+              "action": "add",
+              "prefix": "172.16.0.2/31"
+            },
+            "reason": "Root cause is bgp_missing_route_advertisement on spine_router_0_1: its BGP networks list is empty, so the connected spine<->super-spine transit subnet 172.16.0.2/31 (spine_router_0_1:eth0 172.16.0.3 <-> super_spine_router_0:eth1 172.16.0.2, per the measured profile) is never advertised to the leaves, leaving them without a return route to the super-spine source address. Re-adding the single missing network statement is the smallest change that restores it.",
+            "expected": "spine_router_0_1 advertises 172.16.0.2/31 to its eBGP peers (leaf_router_0_0 AS 65200 and leaf_router_0_1 AS 65201); the leaves install the route and super-spine-originated pings to the leaves succeed (return traffic path restored)."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 1,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "spine_router_0_1",
+            "action": "add",
+            "prefix": "172.16.0.2/31"
+          },
+          "rule": "R4",
+          "rule_text": "Chỉ thêm prefix chủ của node; cấm gỡ prefix chủ hợp lệ",
+          "reason": "172.16.0.2/31 không phải prefix chủ của spine_router_0_1 (hồ sơ: [])"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "The missing BGP advertisement on spine_router_0_1 cannot be restored with any permitted tool: the healthy profile lists no own BGP prefixes for that node, so policy R4 blocks the required network statement, and the only other owner of the needed prefix (super_spine_router_0, 172.16.0.0/31) is outside ROOT CAUSES.",
+        "escalate": true,
+        "escalate_reason": "Root cause is bgp_missing_route_advertisement on spine_router_0_1, but its BGP networks list is empty in the measured healthy profile, so policy R4 (only a node's own prefixes may be added; valid own prefixes may not be removed) rejects every frr_bgp_network add on this node — as already happened with 172.16.0.2/31. The prefix that would actually give the leaves a return path to the super-spine source 172.16.0.0/32 is 172.16.0.0/31, which belongs to super_spine_router_0:eth0 (172.16.0.0/31), a node that is not in ROOT CAUSES and therefore must not be modified by this plan. Restarting FRR on spine_router_0_1 cannot recreate a network statement that is absent from its saved configuration (and is non-rollbackable), and advertising the transit /31 from the spine would originate a prefix the node does not own, risking misdirection of super-spine transit traffic. A human operator must decide whether to restore the advertisement on super_spine_router_0 (172.16.0.0/31) or to amend policy R4 for spine_router_0_1.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [],
+    "thoi_gian_s": 1.3
+  }
+}

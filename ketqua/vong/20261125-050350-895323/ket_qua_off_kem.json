@@ -1,0 +1,144 @@
+{
+  "session": "20261125-050350-895323",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "dns_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/dns_pod0",
+      "fault_type": "dns_record_error"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 43.7,
+  "token_de_xuat": {
+    "input_tokens": 1699,
+    "output_tokens": 571,
+    "total_tokens": 2270
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Restart the named DNS service on dns_pod0 to clear the bad DNS record state and restore resolution for legitimate clients.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "dns_pod0",
+              "service": "named"
+            },
+            "reason": "Diagnosis identifies a dns_record_error on node/dns_pod0 (the sole authoritative DNS server); restarting named forces a clean reload of its zone/config so stale or corrupted records are dropped and correct records served.",
+            "expected": "named process restarts and reaches running state on dns_pod0; DNS queries from 192.168.0.2 via 10.0.0.2 resolve correctly again."
+          },
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "dns_pod0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Ensure the single uplink dns_pod0:eth0 -> leaf_router_0_0:eth2 is up (and the host default route to 10.0.0.1 is restored) so DNS answers are actually reachable after the service restart.",
+            "expected": "Link dns_pod0:eth0 / leaf_router_0_0:eth2 reports UP on both ends and dns_pod0 regains its default gateway 10.0.0.1."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "restart_service",
+          "args": {
+            "node": "dns_pod0",
+            "service": "named"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795558009089",
+            "actions": [
+              "systemctl restart named @ dns_pod0"
+            ],
+            "ready": true,
+            "bgp_peers": {},
+            "reversible": false
+          }
+        },
+        {
+          "step": 2,
+          "tool": "set_link_state",
+          "args": {
+            "node": "dns_pod0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795558018309",
+            "actions": [
+              "ip link set eth0 up @ dns_pod0",
+              "ip link set eth2 up @ leaf_router_0_0"
+            ],
+            "before": {
+              "links": {
+                "dns_pod0:eth0": "up",
+                "leaf_router_0_0:eth2": "up"
+              },
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            },
+            "after": {
+              "links": {
+                "dns_pod0:eth0": "up",
+                "leaf_router_0_0:eth2": "up"
+              },
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 3,
+        "so_phep_do": 13,
+        "khong_dat": [
+          {
+            "check": "http",
+            "src": "client_0",
+            "dst": "webserver0_pod0",
+            "ok": false,
+            "code": "000"
+          }
+        ],
+        "thoi_gian_s": 23.8
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      }
+    ],
+    "thoi_gian_s": 4.5
+  }
+}

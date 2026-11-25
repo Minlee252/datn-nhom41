@@ -1,0 +1,13 @@
+ca_id,problem,set,size
+s01_link_down,link_down,host_name=client_0;intf_name=eth0,s
+s02_link_corrupt,link_packet_corruption,corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2,s
+s03_frr_down,frr_service_down,host_name=leaf_router_0_0,s
+s04_missing_adv,bgp_missing_route_advertisement,host_name=leaf_router_0_0,s
+s05_bgp_acl,bgp_acl_block,host_name=leaf_router_0_0,s
+s06_http_acl,http_acl_block,host_name=client_0,s
+s07_blackhole,host_static_blackhole,host_name=leaf_router_0_0,s
+s08_dns_down,dns_service_down,host_name=dns_pod0,s
+s09_gateway,host_incorrect_gateway,host_name=client_0,s
+s10_hijack,bgp_hijacking,host_name=leaf_router_0_0,s
+s11_web_dos,web_dos_attack,attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin,s
+s12_healthy,healthy,,s

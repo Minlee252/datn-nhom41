@@ -1,0 +1,5 @@
+{"ts": "2026-11-25 05:53:30", "tool": "nft_rule", "params": {"node": "client_0", "action": "remove", "rule": "ip protocol icmp drop", "chain": "input"}, "result": {"ok": false, "snapshot_id": "snap-1795560810712", "removed": [], "still_present": [], "error": "không tìm thấy luật khớp"}}
+{"ts": "2026-11-25 05:53:56", "tool": "rollback", "params": {"snapshot_id": "snap-1795560810712"}, "result": {"ok": true, "snapshot_id": "snap-1795560810712", "actions": []}}
+{"ts": "2026-11-25 05:54:23", "tool": "nft_rule", "params": {"node": "client_0", "action": "remove", "rule": "icmp type echo-request drop", "chain": "input"}, "result": {"ok": false, "snapshot_id": "snap-1795560863768", "removed": [], "still_present": [], "error": "không tìm thấy luật khớp"}}
+{"ts": "2026-11-25 05:54:50", "tool": "rollback", "params": {"snapshot_id": "snap-1795560863768"}, "result": {"ok": true, "snapshot_id": "snap-1795560863768", "actions": []}}
+{"ts": "2026-11-25 05:54:50", "tool": "escalate_to_human", "params": {"reason": "không xử lý được sau 2 lần đề xuất"}, "result": {"ok": true, "ticket": "ticket-1795560890946", "message": "Đã chuyển cho người vận hành."}}

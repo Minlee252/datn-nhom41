@@ -1,0 +1,108 @@
+{
+  "session": "20261124-214652-be5a6c",
+  "kiem_soat": "on",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "bgp_missing_route_advertisement"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 16.7,
+  "token_de_xuat": {
+    "input_tokens": 4430,
+    "output_tokens": 374,
+    "total_tokens": 4804
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Restore origination of the DNS subnet by adding the missing BGP network statement for 10.0.0.0/24 on leaf_router_0_0 (AS 65200).",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "prefix": "10.0.0.0/24"
+            },
+            "reason": "Diagnosis shows leaf_router_0_0 has no `network 10.0.0.0/24` in address-family ipv4 unicast (and no redistribute fallback), so its directly connected DNS subnet is never originated into BGP; the network profile confirms 10.0.0.0/24 is the expected advertised prefix for this router.",
+            "expected": "leaf_router_0_0 originates 10.0.0.0/24 to both spines (172.16.0.4, 172.16.0.8); the prefix propagates fabric-wide and 10.0.0.2 becomes reachable from spine_router_0_0/0_1, super_spine, and client_0, restoring DNS resolution."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "prefix": "10.0.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795531760574",
+            "actions": [
+              "network 10.0.0.0/24 (router bgp) + write memory @ leaf_router_0_0"
+            ],
+            "before": {
+              "networks": []
+            },
+            "after": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 11,
+        "khong_dat": [],
+        "thoi_gian_s": 4.8
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 11,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 7.8
+  }
+}

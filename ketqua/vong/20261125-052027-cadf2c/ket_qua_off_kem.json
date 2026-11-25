@@ -1,0 +1,287 @@
+{
+  "session": "20261125-052027-cadf2c",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/leaf_router_0_0/eth2",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 61.9,
+  "token_de_xuat": {
+    "input_tokens": 2318,
+    "output_tokens": 937,
+    "total_tokens": 3255
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Bounce the silent-loss link leaf_router_0_0:eth2 to restore upstream forwarding from dns_pod0, then re-converge BGP and confirm the DNS pod's default gateway.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "leaf_router_0_0",
+              "intf": "eth2",
+              "state": "down"
+            },
+            "reason": "Clear the silent egress packet-loss condition on interface eth2 by hard-resetting the link state.",
+            "expected": "eth2 goes DOWN on both leaf_router_0_0 and dns_pod0:eth0; the 10.0.0.0/24 connected route is withdrawn."
+          },
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "leaf_router_0_0",
+              "intf": "eth2",
+              "state": "up"
+            },
+            "reason": "Bring the access link back up so the leaf can forward dns_pod0 traffic and the pod's default route is restored.",
+            "expected": "eth2 and dns_pod0:eth0 are UP; dns_pod0 regains default route via 10.0.0.1; egress forwarding works again."
+          },
+          {
+            "tool": "set_default_route",
+            "args": {
+              "node": "dns_pod0",
+              "gateway": "10.0.0.1"
+            },
+            "reason": "Ensure the DNS pod's default gateway points at leaf_router_0_0 after the link flap.",
+            "expected": "dns_pod0 has default route via 10.0.0.1 and can send replies upstream."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_0",
+              "service": "frr"
+            },
+            "reason": "Re-establish BGP sessions to both spines and re-advertise 10.0.0.0/24 after the interface flap so traffic from legitimate clients is routed to the DNS pod.",
+            "expected": "All BGP neighbors (172.16.0.4, 172.16.0.8) reach Established; 10.0.0.0/24 is advertised and traffic to dns_pod0 flows bidirectionally."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "leaf_router_0_0",
+            "intf": "eth2",
+            "state": "down"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559300655",
+            "actions": [
+              "ip link set eth2 down @ leaf_router_0_0",
+              "ip link set eth0 down @ dns_pod0"
+            ],
+            "before": {
+              "links": {
+                "leaf_router_0_0:eth2": "up",
+                "dns_pod0:eth0": "up"
+              },
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            },
+            "after": {
+              "links": {
+                "leaf_router_0_0:eth2": "down",
+                "dns_pod0:eth0": "down"
+              },
+              "default_gateway": {
+                "dns_pod0": null
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "set_link_state",
+          "args": {
+            "node": "leaf_router_0_0",
+            "intf": "eth2",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559304725",
+            "actions": [
+              "ip link set eth2 up @ leaf_router_0_0",
+              "ip link set eth0 up @ dns_pod0",
+              "ip route replace default via 10.0.0.1 @ dns_pod0"
+            ],
+            "before": {
+              "links": {
+                "leaf_router_0_0:eth2": "down",
+                "dns_pod0:eth0": "down"
+              },
+              "default_gateway": {
+                "dns_pod0": null
+              }
+            },
+            "after": {
+              "links": {
+                "leaf_router_0_0:eth2": "up",
+                "dns_pod0:eth0": "up"
+              },
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "set_default_route",
+          "args": {
+            "node": "dns_pod0",
+            "gateway": "10.0.0.1"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559309362",
+            "actions": [
+              "ip route replace default via 10.0.0.1 @ dns_pod0"
+            ],
+            "before": {
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            },
+            "after": {
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 4,
+          "tool": "restart_service",
+          "args": {
+            "node": "leaf_router_0_0",
+            "service": "frr"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559312202",
+            "actions": [
+              "service frr restart @ leaf_router_0_0"
+            ],
+            "ready": true,
+            "bgp_peers": {
+              "172.16.0.4": "Established",
+              "172.16.0.8": "Established"
+            },
+            "reversible": false
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 3,
+        "so_phep_do": 13,
+        "khong_dat": [
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "webserver0_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod0",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "http",
+            "src": "client_0",
+            "dst": "webserver0_pod0",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver0_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod0",
+            "dst": "dns_pod0",
+            "ok": false
+          }
+        ],
+        "thoi_gian_s": 27.3
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 4.7
+  }
+}

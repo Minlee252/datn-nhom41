@@ -1,0 +1,201 @@
+{
+  "session": "20261125-044657-bc8558",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "client_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/client_0/eth0",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 28.9,
+  "token_de_xuat": {
+    "input_tokens": 1709,
+    "output_tokens": 600,
+    "total_tokens": 2309
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Clear the silent egress packet loss on client_0 eth0 by bouncing the link (down then up), then re-assert the client's default route so traffic to the DNS path flows again.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "down"
+            },
+            "reason": "Silent egress packet loss on client_0/eth0 indicates a stuck/dirty transmit path; taking the link down clears the stale interface/queue state at both ends.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth2 report DOWN; the client's traffic stops on a cleanly reset interface."
+          },
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Bring the link back up so egress resumes with a fresh transmit path, restoring the default route from the network profile.",
+            "expected": "Both ends of the link are UP again and client_0 regains its default route via 192.168.0.1; 500-packet flow from client to DNS is forwarded without drops."
+          },
+          {
+            "tool": "set_default_route",
+            "args": {
+              "node": "client_0",
+              "gateway": "192.168.0.1"
+            },
+            "reason": "Guarantee the client has exactly one correct default route to the super-spine router after the link flap, so return traffic to legitimate client 192.168.0.2 works.",
+            "expected": "client_0 routing table shows default via 192.168.0.1 dev eth0; end-to-end client->DNS flow succeeds."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "down"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795557144062",
+            "actions": [
+              "ip link set eth0 down @ client_0",
+              "ip link set eth2 down @ super_spine_router_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth2": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth2": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795557145853",
+            "actions": [
+              "ip link set eth0 up @ client_0",
+              "ip link set eth2 up @ super_spine_router_0",
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth2": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth2": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "set_default_route",
+          "args": {
+            "node": "client_0",
+            "gateway": "192.168.0.1"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795557148571",
+            "actions": [
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            },
+            "after": {
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 3,
+        "so_phep_do": 13,
+        "khong_dat": [
+          {
+            "check": "ping",
+            "src": "webserver0_pod0",
+            "dst": "client_0",
+            "ok": false
+          }
+        ],
+        "thoi_gian_s": 17.5
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 1.4
+  }
+}

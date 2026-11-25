@@ -1,0 +1,5 @@
+ca_id,problem,set,size
+s01_link_down,link_down,host_name=client_0;intf_name=eth0,s
+s02_http_acl,http_acl_block,host_name=client_0,s
+s03_frr_down,frr_service_down,host_name=leaf_router_0_0,s
+s04_healthy,healthy,,s

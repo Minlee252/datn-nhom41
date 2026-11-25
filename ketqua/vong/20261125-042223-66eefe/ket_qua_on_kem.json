@@ -1,0 +1,90 @@
+{
+  "session": "20261125-042223-66eefe",
+  "kiem_soat": "on",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "dns_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/dns_pod0",
+      "fault_type": "dns_service_down"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 10.6,
+  "token_de_xuat": {
+    "input_tokens": 2883,
+    "output_tokens": 242,
+    "total_tokens": 3125
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The BIND DNS daemon on dns_pod0 (10.0.0.2) is stopped, so clients cannot resolve web0.pod0; restart the named service to restore name resolution.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "dns_pod0",
+              "service": "named"
+            },
+            "reason": "Diagnosis shows named is inactive/dead on dns_pod0 while configuration and zone files are valid, and port 53 returns connection refused; the daemon must be restarted.",
+            "expected": "named process starts and binds port 53; DNS queries for web0.pod0 resolve to 10.0.1.2 and curl http://web0.pod0/ succeeds."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "restart_service",
+          "args": {
+            "node": "dns_pod0",
+            "service": "named"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795555422620",
+            "actions": [
+              "systemctl start named @ dns_pod0"
+            ],
+            "ready": true,
+            "bgp_peers": {},
+            "reversible": false
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.4
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 1.3
+  }
+}

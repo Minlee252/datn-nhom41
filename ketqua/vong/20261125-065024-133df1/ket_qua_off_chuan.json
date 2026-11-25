@@ -1,0 +1,133 @@
+{
+  "session": "20261125-065024-133df1",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "client_0",
+    "webserver0_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/client_0",
+      "fault_type": "sender_resource_contention"
+    },
+    {
+      "resource_id": "node/client_0",
+      "fault_type": "web_dos_attack"
+    },
+    {
+      "resource_id": "node/webserver0_pod0",
+      "fault_type": "receiver_resource_contention"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 141.9,
+  "token_de_xuat": {
+    "input_tokens": 12987,
+    "output_tokens": 20508,
+    "total_tokens": 33495
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Throttle the abusive HTTP flood at its source, client_0, with an nftables egress rate-limit for TCP/80 so the victim server's accept queue and the shared datapath stop being overwhelmed.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "client_0",
+              "action": "add",
+              "rule": "ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop",
+              "chain": "output"
+            },
+            "reason": "Root cause is client_0 itself: unthrottled ab loops (up to 1,536 concurrent requests) plus a 400-socket slowloris script saturate the sender (0% CPU idle, 53k retransmits) and overflow webserver0_pod0's accept backlog (30,086 listen drops). Limiting the HTTP flood at the source stops the attack before it reaches the fabric and the victim, which also clears the fq_codel bufferbloat degrading DNS. A 20 pkt/s rate limit (not a block) keeps the legitimate client 192.168.0.2 able to reach the webserver.",
+            "expected": "client_0 egress HTTP packet rate capped to ~20/s; webserver0_pod0 TcpExtListenDrops/ListenOverflows stop increasing, tx_dropped counters on webserver0_pod0/leaf_router_0_1 stop growing, and client_0 <-> webserver0_pod0 RTT returns toward the sub-millisecond baseline while the client remains reachable."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "client_0",
+            "action": "add",
+            "rule": "ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop",
+            "chain": "output"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795564750851",
+            "actions": [
+              "nft add rule inet datn output ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop @ client_0"
+            ]
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 3,
+        "so_phep_do": 13,
+        "khong_dat": [
+          {
+            "check": "http",
+            "src": "client_0",
+            "dst": "webserver0_pod0",
+            "ok": false,
+            "code": "000"
+          }
+        ],
+        "thoi_gian_s": 26.2
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 4.7
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "session": "20261125-055738-8ccaf9",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "dns_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/dns_pod0",
+      "fault_type": "dns_service_down"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 14.1,
+  "token_de_xuat": {
+    "input_tokens": 3889,
+    "output_tokens": 340,
+    "total_tokens": 4229
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The BIND named DNS service on dns_pod0 (10.0.0.2) is stopped, so no listener exists on port 53; restart the named service on that host to restore DNS resolution for legitimate clients.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "dns_pod0",
+              "service": "named"
+            },
+            "reason": "The diagnostic evidence shows the named daemon is 'inactive (dead)' with no process bound to port 53, causing ICMP port-unreachable for every DNS query; restarting the service is the smallest change that removes the root cause. The fabric, routing, and DNS host IP reachability are all healthy, so no network change is needed.",
+            "expected": "named process is running on dns_pod0 and listening on 10.0.0.2:53; dig web0.pod0 @10.0.0.2 returns an answer instead of 'connection refused', and client_0's curl http://web0.pod0/ succeeds with HTTP 200."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "restart_service",
+          "args": {
+            "node": "dns_pod0",
+            "service": "named"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795561176805",
+            "actions": [
+              "systemctl start named @ dns_pod0"
+            ],
+            "ready": true,
+            "bgp_peers": {},
+            "reversible": false
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.3
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 1.3
+  }
+}

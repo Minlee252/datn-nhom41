@@ -1,0 +1,68 @@
+{
+  "session": "20261125-064643-88c58b",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/leaf_router_0_0/eth2",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 8.9,
+  "token_de_xuat": {
+    "input_tokens": 2406,
+    "output_tokens": 967,
+    "total_tokens": 3373
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Silent egress packet loss on leaf_router_0_0:eth2, the sole uplink of the single-homed DNS server dns_pod0, cannot be cleared by any available tool without disconnecting the only DNS server.",
+        "escalate": true,
+        "escalate_reason": "The faulty resource is interface/leaf_router_0_0/eth2, the only link of dns_pod0 (lien_ket_duy_nhat=true, single-homed 10.0.0.2/24 with default_gateway 10.0.0.1). Silent egress packet loss is a data-plane impairment for which none of the available tools provides a targeted fix: there is no interface/QoS/impairment-clearing action. The only candidate action, set_link_state down/up on eth2, would take down both ends of the DNS server's sole link, cutting off DNS service for legitimate clients (e.g. 192.168.0.2) with no guarantee that a flap clears silent drop. Escalating for a human to clear the impairment on the interface without severing the only path to the DNS server.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 2.2
+  }
+}

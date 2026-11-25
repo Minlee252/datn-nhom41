@@ -1,0 +1,5 @@
+ca_id,problem,set,size,kiem_soat,lan,session,inject_ok,giam_sat_phat_hien,t_phat_hien_s,nika_detection,nika_localization_f1,nika_rca_f1,nika_fault_type_f1,nika_steps,nika_in_tokens,nika_out_tokens,t_chan_doan_s,trang_thai,so_lan_de_xuat,so_buoc_bi_chan,so_rollback,slo_truoc_ok,slo_sau_ok,verify_cham_duoc,verify_loi_con,t_xu_ly_s,token_de_xuat,t_tong_s,ghi_chu
+s01_link_down,link_down,host_name=client_0;intf_name=eth0,s,on,1,20261124-211649-80c6c1,True,True,10.5,1.0,1.0,1.0,1.0,12,163845,15356,136.3,da_xu_ly,1,0,0,False,True,True,False,14.9,4841,192.7,
+s02_http_acl,http_acl_block,host_name=client_0,s,on,1,20261124-212002-6af5ab,True,True,23.8,1.0,1.0,1.0,1.0,17,190457,9627,139.5,da_xu_ly,1,0,0,False,True,True,False,19.2,4428,215.4,
+s03_frr_down,frr_service_down,host_name=leaf_router_0_0,s,on,1,20261124-212337-d698df,True,True,22.5,1.0,1.0,0.0,0.0,20,326909,14933,183.6,chuyen_nguoi,1,0,0,False,,True,True,15.3,2886,249.0,
+s04_healthy,healthy,,s,on,1,20261124-212747-c0b367,True,False,,,,,,,,,5.7,,,,,,,,,,,72.5,NIKA chan doan loi

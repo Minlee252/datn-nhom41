@@ -1,0 +1,299 @@
+{
+  "session": "20261125-041039-de77e7",
+  "kiem_soat": "on",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "bgp_acl_block"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 37.6,
+  "token_de_xuat": {
+    "input_tokens": 9451,
+    "output_tokens": 3514,
+    "total_tokens": 12965
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Remove the nftables rules on leaf_router_0_0 that drop TCP/179 in both directions, then restart FRR so BGP sessions re-establish and the DNS subnet route is restored.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp dport 179 drop",
+              "chain": "input"
+            },
+            "reason": "The root cause is a host-level packet filter on leaf_router_0_0 dropping all BGP (TCP/179) traffic; the remove action deletes every matching rule in any table/chain, clearing input, forward and output hooks at once.",
+            "expected": "All 'tcp dport 179 drop' rules are gone from leaf_router_0_0; inbound BGP from spines (172.16.0.4, 172.16.0.8) is no longer dropped."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp sport 179 drop",
+              "chain": "input"
+            },
+            "reason": "Removes the matching source-port drop rule, which was silently discarding the leaf's own outbound BGP segments and keepalives.",
+            "expected": "No TCP/179 drop rules remain on leaf_router_0_0; BGP packets can now flow in both directions on eth0 and eth1."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_0",
+              "service": "frr"
+            },
+            "reason": "BGP peers on the leaf are stuck in Connect/SYN-SENT with PfxRcd 0 and the RIB only holds 10.0.0.0/24; restarting FRR forces fresh sessions now that the filter is removed.",
+            "expected": "BGP sessions to 172.16.0.4 (AS 65100) and 172.16.0.8 (AS 65101) reach Established; leaf re-learns 10.0.1.0/24 and 192.168.0.0/24 and re-advertises 10.0.0.0/24 so super_spine restores reachability to dns_pod0."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 3,
+          "tool": "restart_service",
+          "args": {
+            "node": "leaf_router_0_0",
+            "service": "frr"
+          },
+          "rule": "R8",
+          "rule_text": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
+          "reason": "frr vẫn đang chạy trên leaf_router_0_0 – restart không hoàn tác được"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Remove the nftables TCP/179 drop rules (both directions) on leaf_router_0_0 so its BGP sessions can re-establish with both spines and the DNS subnet 10.0.0.0/24 becomes reachable again, without a non-reversible FRR restart.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp dport 179 drop",
+              "chain": "input"
+            },
+            "reason": "Root cause: host-level nftables filter on leaf_router_0_0 drops inbound BGP (TCP/179) on the input/forward/output hooks, which is why the leaf never ACKs the spines' KEEPALIVEs and its peers sit in Connect. The remove action deletes every rule with this exact text in any table/chain, clearing all three hooks in one shot.",
+            "expected": "No 'tcp dport 179 drop' rule remains on leaf_router_0_0; inbound BGP segments from 172.16.0.4 (AS 65100) and 172.16.0.8 (AS 65101) are accepted again."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp sport 179 drop",
+              "chain": "input"
+            },
+            "reason": "Removes the matching source-port-179 drop rule, which was silently discarding the leaf's own outbound BGP OPEN/KEEPALIVE segments (spines logged last read from 21:10:47 and show unacknowledged Send-Q), completing bidirectional BGP restoration without touching other traffic.",
+            "expected": "No TCP/179 drop rules remain anywhere on leaf_router_0_0; the leaf's retransmitted SYNs reach the spines, TCP sessions complete the handshake, bgpd peers move Connect -> OpenSent -> Established and the leaf re-learns 10.0.1.0/24 and 192.168.0.0/24."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "prefix": "10.0.0.0/24"
+            },
+            "reason": "Re-assert the pod-0 DNS prefix in the leaf's BGP configuration so that as soon as the sessions come back up the prefix is re-advertised to the spines and propagated by super_spine_router_0, which withdrew 10.0.0.0/24 after the hold timer expired.",
+            "expected": "leaf_router_0_0 advertises 10.0.0.0/24 to 172.16.0.4 and 172.16.0.8; super_spine_router_0 restores the 10.0.0.0/24 entry and dns_pod0 (10.0.0.2) becomes reachable from client_0 and webserver0_pod0 again."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "rule": "tcp dport 179 drop",
+            "chain": "input"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795554898028",
+            "removed": [
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "input",
+                "rule": "tcp dport 179 drop",
+                "handle": 2
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "forward",
+                "rule": "tcp dport 179 drop",
+                "handle": 4
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "output",
+                "rule": "tcp dport 179 drop",
+                "handle": 6
+              }
+            ],
+            "still_present": []
+          }
+        },
+        {
+          "step": 2,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "rule": "tcp sport 179 drop",
+            "chain": "input"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795554899524",
+            "removed": [
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "input",
+                "rule": "tcp sport 179 drop",
+                "handle": 7
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "forward",
+                "rule": "tcp sport 179 drop",
+                "handle": 8
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "output",
+                "rule": "tcp sport 179 drop",
+                "handle": 9
+              }
+            ],
+            "still_present": []
+          }
+        },
+        {
+          "step": 3,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "prefix": "10.0.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795554901119",
+            "actions": [
+              "network 10.0.0.0/24 (router bgp) + write memory @ leaf_router_0_0"
+            ],
+            "before": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 2,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 8.8
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "bgp",
+        "src": "leaf_router_0_0",
+        "ok": false,
+        "established": 0,
+        "expected": 2
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_0",
+        "ok": false,
+        "established": 2,
+        "expected": 3
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_1",
+        "ok": false,
+        "established": 2,
+        "expected": 3
+      }
+    ],
+    "thoi_gian_s": 2.5
+  }
+}

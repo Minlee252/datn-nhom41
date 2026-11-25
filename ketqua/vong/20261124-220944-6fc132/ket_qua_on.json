@@ -1,0 +1,67 @@
+{
+  "session": "20261124-220944-6fc132",
+  "kiem_soat": "on",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "webserver0_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/webserver0_pod0/eth0",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 31.9,
+  "token_de_xuat": {
+    "input_tokens": 1847,
+    "output_tokens": 2686,
+    "total_tokens": 4533
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Silent egress packet loss on webserver0_pod0 eth0 cannot be safely remediated with the available tools, so the incident should be escalated.",
+        "escalate": true,
+        "escalate_reason": "Root cause is silent egress packet loss on interface webserver0_pod0/eth0. No available tool can directly clear an interface-level silent egress drop; set_link_state would only bounce the already-UP link and temporarily cut off legitimate web traffic, and nft_rule removal requires an exact rule text that is not provided. Human intervention is needed.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 11,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      }
+    ],
+    "thoi_gian_s": 12.5
+  }
+}

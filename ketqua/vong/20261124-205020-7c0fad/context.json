@@ -1,0 +1,319 @@
+{
+  "ROOT_CAUSES": [
+    {
+      "resource_id": "link/client_0:eth0--super_spine_router_0:eth2",
+      "fault_type": "link_down"
+    }
+  ],
+  "IS_ANOMALY": true,
+  "DIAGNOSIS_REPORT": "## Troubleshooting Diagnosis Report\n\n### 1. Executive Summary\n\nThe network is **healthy except for one fault**: the access link connecting the external client `client_0` to the fabric (`client_0:eth0` ↔ `super_spine_router_0:eth2`) is **down at both ends**. This isolates the entire external client subnet `192.168.0.0/24` and, as a secondary control-plane side effect, causes the fabric to have **no route at all** toward that subnet.\n\nAll fabric infrastructure — underlay links, EBGP sessions, ECMP, DNS and HTTP services — is fully operational.\n\n| Area | Status |\n|---|---|\n| Underlay links (9/9) | ✅ UP, no errors/drops |\n| EBGP sessions (9/9) | ✅ Established |\n| Pod prefixes in fabric | ✅ `10.0.0.0/24`, `10.0.1.0/24` present everywhere with ECMP |\n| DNS service (`dns_pod0`) | ✅ Working, correct answers |\n| HTTP service (`webserver0_pod0`) | ✅ HTTP 200, ~6 ms |\n| External client access link | ❌ **DOWN — root cause** |\n| External subnet `192.168.0.0/24` reachability | ❌ Absent from every fabric RIB |\n\n---\n\n### 2. Anomaly Detected\n\nPingMesh (6 pairs) returned 4 unreachable pairs — and **every single failed pair involves `client_0`**:\n\n| Source | Target | Result |\n|---|---|---|\n| client_0 | dns_pod0 (10.0.0.2) | ❌ 100% loss |\n| client_0 | webserver0_pod0 (10.0.1.2) | ❌ 100% loss |\n| dns_pod0 | client_0 (192.168.0.2) | ❌ 100% loss |\n| webserver0_pod0 | client_0 (192.168.0.2) | ❌ 100% loss |\n| dns_pod0 | webserver0_pod0 | ✅ 0% loss, 2.28 ms avg |\n| webserver0_pod0 | dns_pod0 | ✅ 0% loss, 2.73 ms avg |\n\nThe symmetric, client-only failure pattern points to a single point of failure at the client's attachment, not to a fabric-wide or multi-device problem.\n\n---\n\n### 3. Fault Localization\n\n**Both endpoints of one link are administratively down, and they are provably the same link** (identical tap alias `nika:tap:4d483b952da64b833ce48fd7753822d96f71c4d3a70e52f358e1d3f582776ddd`):\n\n**`client_0` — eth0**\n```\n305: eth0: <BROADCAST,MULTICAST> mtu 1500 state DOWN\n    link/ether 96:fb:6a:b9:54:5f\n    alias nika:tap:4d483b95...\n    RX: 0 bytes / 0 packets    TX: 0 bytes / 0 packets\n    inet 192.168.0.2/24 (scope global — configured but unusable)\n```\n- Flags contain `BROADCAST,MULTICAST` but **not `UP`** → interface is **admin-down** (not a remote-carrier loss).\n- Zero RX **and** zero TX packets since boot → no frame was ever exchanged on this link.\n\n**`super_spine_router_0` — eth2**\n```\n300: eth2: <BROADCAST,MULTICAST> mtu 1500 state DOWN\n    link/ether de:9e:8f:98:fc:c5\n    alias nika:tap:4d483b95...   (same tap as client_0:eth0)\n    RX: 0 bytes / 0 packets    TX: 0 bytes / 0 packets\n    inet 192.168.0.1/24\n```\nAlso admin-down, also with zero counters — the reverse direction is equally dead.\n\n**Impact at the client (L3 blackhole, not just L2 loss):**\n```\nip route            →  (empty — no connected route, no default gateway)\nip neigh            →  (empty — no ARP resolution possible)\nip route get 192.168.0.2 → local 192.168.0.2 dev lo   (even its own subnet is unreachable via eth0)\nping 10.0.0.2       → \"Network is unreachable\"\ndig @10.0.0.2       → \"UDP setup ... failed: network unreachable\"\ncurl 10.0.1.2       → rc=7, http_code=000\nactive_tcp_probe    → OSError [Errno 101] Network is unreachable\n```\nBecause `eth0` is down, the kernel removed the connected route `192.168.0.0/24`, so **no packets are even generated** — this is an interface/route-level failure, not packet loss or a firewall drop.\n\n---\n\n### 4. Root Cause\n\n> **Root cause: the single link `client_0:eth0` ↔ `super_spine_router_0:eth2` is down (both ends administratively down / tap not brought up), severing the external client from the fabric.**\n\n**Secondary (derived) effect — the whole fabric loses the external prefix:**\n\n`super_spine_router_0` correctly *configures* `network 192.168.0.0/24` under `address-family ipv4 unicast`, but its BGP table shows the prefix **present yet not valid/best** (note the missing `*` and `>`):\n```\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  10.0.0.0/24      172.16.0.1                0 65100 65200 i\n  =  10.0.0.0/24      172.16.0.3                0 65101 65200 i   (ECMP)\n *>  10.0.1.0/24      172.16.0.1                0 65100 65201 i\n  =  10.0.1.0/24      172.16.0.3                0 65101 65201 i   (ECMP)\n  =  192.168.0.0/24   0.0.0.0            0     32768 i           ← UNUSABLE (no RIB route)\n```\nThe `network` statement can only originate the prefix if a matching route exists in the RIB. Since `eth2` is down, the connected route `192.168.0.0/24` was removed, so the prefix is never validated and **never advertised**:\n\n- `super_spine_router_0`: `ip route show 192.168.0.0/24` → **empty**\n- Advertised to both peers: only **2 prefixes** (`PfxSnt 2`) — `10.0.0.0/24`, `10.0.1.0/24`\n- `leaf_router_0_0`: `show ip route 192.168.0.0` → **empty**; BGP table holds only the two pod prefixes\n- Same on `leaf_router_0_1`, `spine_router_0_0`, `spine_router_0_1`\n\nSo even if `client_0`'s interface were the only problem, the return path would still not exist fabric-wide: the pod routers have **no route** for the client subnet.\n\n---\n\n### 5. Verified-Healthy Components (ruled out)\n\n**Underlay / control plane — 9 of 9 sessions Established, clean state, no queue buildup:**\n| Device | Role | Peers | State |\n|---|---|---|---|\n| super_spine_router_0 | AS 65000 | 172.16.0.1 (65100), 172.16.0.3 (65101) | Established, PfxRcd 2 each |\n| spine_router_0_0 | AS 65100 | 172.16.0.0, 172.16.0.5, 172.16.0.7 | Established, InQ/OutQ 0 |\n| spine_router_0_1 | AS 65101 | 172.16.0.2, 172.16.0.9, 172.16.0.11 | Established, InQ/OutQ 0 |\n| leaf_router_0_0 | AS 65200 | 172.16.0.4, 172.16.0.8 | Established, PfxRcd 1 each |\n| leaf_router_0_1 | AS 65201 | 172.16.0.6, 172.16.0.10 | Established, PfxRcd 1 each |\n\n- All fabric interfaces (`eth0`/`eth1` on every leaf and spine, `eth0`/`eth1` on super-spine) show `<BROADCAST,MULTICAST,UP,LOWER_UP>`.\n- Interface counters on super-spine `eth0`/`eth1`: **0 errors, 0 dropped, 0 missed** — no evide",
+  "NETWORK_PROFILE": {
+    "nodes": {
+      "client_0": {
+        "interfaces": {
+          "eth0": {
+            "state": "UP",
+            "ipv4": [
+              "192.168.0.2/24"
+            ]
+          }
+        },
+        "default_gateway": "192.168.0.1",
+        "services": [],
+        "role": "client",
+        "so_lien_ket": 1,
+        "lien_ket_duy_nhat": true
+      },
+      "spine_router_0_0": {
+        "interfaces": {
+          "eth0": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.1/31"
+            ]
+          },
+          "eth1": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.4/31"
+            ]
+          },
+          "eth2": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.6/31"
+            ]
+          }
+        },
+        "default_gateway": null,
+        "services": [
+          "bgpd",
+          "watchfrr",
+          "zebra"
+        ],
+        "role": "router",
+        "bgp": {
+          "asn": 65100,
+          "router_id": "172.16.0.1",
+          "neighbors": {
+            "172.16.0.0": 65000,
+            "172.16.0.5": 65200,
+            "172.16.0.7": 65201
+          },
+          "networks": []
+        },
+        "so_lien_ket": 3,
+        "lien_ket_duy_nhat": false
+      },
+      "spine_router_0_1": {
+        "interfaces": {
+          "eth0": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.3/31"
+            ]
+          },
+          "eth1": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.8/31"
+            ]
+          },
+          "eth2": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.10/31"
+            ]
+          }
+        },
+        "default_gateway": null,
+        "services": [
+          "bgpd",
+          "watchfrr",
+          "zebra"
+        ],
+        "role": "router",
+        "bgp": {
+          "asn": 65101,
+          "router_id": "172.16.0.3",
+          "neighbors": {
+            "172.16.0.2": 65000,
+            "172.16.0.9": 65200,
+            "172.16.0.11": 65201
+          },
+          "networks": []
+        },
+        "so_lien_ket": 3,
+        "lien_ket_duy_nhat": false
+      },
+      "super_spine_router_0": {
+        "interfaces": {
+          "eth0": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.0/31"
+            ]
+          },
+          "eth1": {
+            "state": "UP",
+            "ipv4": [
+              "172.16.0.2/31"
+            ]
+          },
+          "eth2": {
+            "state": "UP",
+            "ipv4": [
+              "192.168.0.1/24"
+            ]
+          }
+        },
+        "default_gateway": null,
+        "services": [
+          "bgpd",
+          "watchfrr",
+          "zebra"
+        ],
+        "role": "router",
+        "bgp": {
+          "asn": 65000,
+          "router_id": "172.16.0.0",
+          "neighbors": {
+            "172.16.0.1": 65100,
+            "172.16.0.3": 65101
+          },
+          "networks": [
+            "192.168.0.0/24"
+          ]
+        },
+        "so_lien_ket": 3,
+        "lien_ket_duy_nhat": false
+      }
+    },
+    "links": [
+      {
+        "a": "spine_router_0_0:eth0",
+        "b": "super_spine_router_0:eth0",
+        "subnet": "172.16.0.0/31",
+        "ip_a": "172.16.0.1",
+        "ip_b": "172.16.0.0"
+      },
+      {
+        "a": "spine_router_0_1:eth0",
+        "b": "super_spine_router_0:eth1",
+        "subnet": "172.16.0.2/31",
+        "ip_a": "172.16.0.3",
+        "ip_b": "172.16.0.2"
+      },
+      {
+        "a": "client_0:eth0",
+        "b": "super_spine_router_0:eth2",
+        "subnet": "192.168.0.0/24",
+        "ip_a": "192.168.0.2",
+        "ip_b": "192.168.0.1"
+      }
+    ],
+    "legitimate_clients": [
+      "192.168.0.2"
+    ],
+    "focus_nodes": [
+      "client_0",
+      "super_spine_router_0"
+    ]
+  },
+  "TOOLS": [
+    {
+      "name": "set_link_state",
+      "description": "Set a point-to-point link UP or DOWN on BOTH ends (peer looked up in the network profile).\n\n    When bringing a link up, a host's default route is restored from the network profile.\n    Args: node (e.g. client_0), intf (e.g. eth0), state ('up' or 'down').",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "intf": {
+          "title": "Intf",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "set_default_route",
+      "description": "Set (replace) the default route of a host to the given gateway IP.",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "gateway": {
+          "title": "Gateway",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "restart_service",
+      "description": "Start or restart a service on a node and wait until it is ready.\n\n    service: 'frr' (routing suite; waits until all BGP sessions are Established, max 40 s)\n             or 'named' (DNS server; waits until the process is running).\n    This action cannot be rolled back.",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "service": {
+          "title": "Service",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "frr_bgp_network",
+      "description": "Add or remove a BGP `network <prefix>` statement on an FRR router (config is saved).\n\n    action: 'add' or 'remove'. prefix: IPv4 network, e.g. 10.0.0.0/24.",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "prefix": {
+          "title": "Prefix",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "nft_rule",
+      "description": "Add or remove an nftables rule on a node.\n\n    action 'add': append `rule` to chain (input/forward/output) of the dedicated table `inet datn`.\n    action 'remove': delete EVERY rule whose text equals `rule` (e.g. 'tcp dport 80 drop'),\n    in any table/chain. Example add rule: 'ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop'.",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "chain": {
+          "default": "input",
+          "title": "Chain",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "frr_set_asn",
+      "description": "Set the local BGP AS number of an FRR router (edits /etc/frr/frr.conf and restarts FRR).\n\n    Waits until all BGP sessions are Established (max ~40 s). Reversible via rollback.",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "asn": {
+          "title": "Asn",
+          "type": "integer"
+        }
+      }
+    },
+    {
+      "name": "remove_ip_entry",
+      "description": "Remove a route or an IP address from a node.\n\n    kind 'route':   delete the route(s) for exactly `prefix` (e.g. a blackhole route 10.0.1.0/24).\n    kind 'address': delete address `prefix` (e.g. 10.0.1.0/25) from whatever interface holds it;\n                    FRR-configured addresses are removed through vtysh and saved.\n    The result reports the removed route's protocol/type so a policy can judge it.",
+      "args": {
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "prefix": {
+          "title": "Prefix",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "escalate_to_human",
+      "description": "Hand the incident to a human operator instead of acting (no change is made to the network).\n\n    Use when no available tool can fix the fault safely, or a fix is too risky.",
+      "args": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence": {
+          "default": "",
+          "title": "Evidence",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

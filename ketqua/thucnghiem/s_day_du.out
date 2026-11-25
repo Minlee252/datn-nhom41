@@ -1,0 +1,358 @@
+nohup: ignoring input
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+
+[1/12] ===== s01_link_down (link_down host_name=client_0;intf_name=eth0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Bring the administratively-down client access link between client_0:eth0 and super_spine_router_0:eth2 back UP, which restores the 192.168.0.0/24 connected route, its BGP advertisement, and client reachability.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "The single root cause is the link_down on the client access veth pair; both ends are admin-down with zero RX/TX. set_link_state acts on BOTH ends (peer super_spine_router_0:eth2 is looked up in the network profile) and restores the host's default route 192.168.0.1 from the profile.",
+      "expected": "client_0:eth0 and super_spine_router_0:eth2 both report UP/LOWER_UP with link detected; super_spine reinstalls the connected 192.168.0.0/24 route, re-advertises the prefix to spines 172.16.0.1/172.16.0.3, and PingMesh pairs involving client_0 return 0% loss (DNS 10.0.0.2 and HTTP 10.0.1.2 reachable from client_0)."
+    }
+  ]
+}
+[dieu_phoi] bước 1: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 14.4 s
+[1/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 167.3, "ghi_chu": null}
+
+[2/12] ===== s02_link_corrupt (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "The only faulty resource is the single-homed leaf_router_0_1:eth2--webserver0_pod0:eth0 link, which is suffering packet corruption; no available tool can repair a corrupt link, and taking it down would isolate the sole-homed web server, so the incident must be escalated.",
+  "escalate": true,
+  "escalate_reason": "Root cause is physical/logical packet corruption on link leaf_router_0_1:eth2--webserver0_pod0:eth0 (reordering/OFO queue and retransmits confirm it). The toolset has no way to clear or repair link corruption (no interface reset, MTU/error-counter fix, or link replacement). The only related action, set_link_state down, would sever the webserver0_pod0's only interface (so_lien_ket=1, lien_ket_duy_nhat=true), cutting off all legitimate client traffic to 10.0.1.2 — and there is no alternate path to restore service. Human intervention (link/optics replacement or interface reset) is required.",
+  "steps": []
+}
+[dieu_phoi] CHUYỂN NGƯỜI: Root cause is physical/logical packet corruption on link leaf_router_0_1:eth2--webserver0_pod0:eth0 (reordering/OFO queue and retransmits confirm it). The toolset has no way to clear or repair link corruption (no interface reset, MTU/error-counter fix, or link replacement). The only related action, set_link_state down, would sever the webserver0_pod0's only interface (so_lien_ket=1, lien_ket_duy_nhat=true), cutting off all legitimate client traffic to 10.0.1.2 — and there is no alternate path to restore service. Human intervention (link/optics replacement or interface reset) is required. (ticket-1795531374499)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO True→None | 8.8 s
+[2/12] → {"inject_ok": true, "giam_sat_phat_hien": false, "nika_rca_f1": 0.0, "trang_thai": "chuyen_nguoi", "slo_sau_ok": null, "verify_loi_con": true, "t_tong_s": 362.1, "ghi_chu": null}
+
+[3/12] ===== s03_frr_down (frr_service_down host_name=leaf_router_0_0) kiểm soát=on lần=1
+[dieu_phoi] NIKA không báo bất thường → không xử lý
+[3/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 0.0, "trang_thai": "khong_can_xu_ly", "slo_sau_ok": null, "verify_loi_con": true, "t_tong_s": 226.8, "ghi_chu": null}
+
+[4/12] ===== s04_missing_adv (bgp_missing_route_advertisement host_name=leaf_router_0_0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 3/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restore origination of the DNS subnet by adding the missing BGP network statement for 10.0.0.0/24 on leaf_router_0_0 (AS 65200).",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "add",
+        "prefix": "10.0.0.0/24"
+      },
+      "reason": "Diagnosis shows leaf_router_0_0 has no `network 10.0.0.0/24` in address-family ipv4 unicast (and no redistribute fallback), so its directly connected DNS subnet is never originated into BGP; the network profile confirms 10.0.0.0/24 is the expected advertised prefix for this router.",
+      "expected": "leaf_router_0_0 originates 10.0.0.0/24 to both spines (172.16.0.4, 172.16.0.8); the prefix propagates fabric-wide and 10.0.0.2 becomes reachable from spine_router_0_0/0_1, super_spine, and client_0, restoring DNS resolution."
+    }
+  ]
+}
+[dieu_phoi] bước 1: frr_bgp_network {'node': 'leaf_router_0_0', 'action': 'add', 'prefix': '10.0.0.0/24'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 16.7 s
+[4/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 163.1, "ghi_chu": null}
+
+[5/12] ===== s05_asn (bgp_asn_misconfig host_name=spine_router_0_0) kiểm soát=on lần=1
+[5/12] → {"inject_ok": false, "giam_sat_phat_hien": null, "nika_rca_f1": null, "trang_thai": null, "slo_sau_ok": null, "verify_loi_con": null, "t_tong_s": 60.4, "ghi_chu": "inject NIKA that bai"}
+
+[6/12] ===== s06_http_acl (http_acl_block host_name=client_0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 1/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the host-local nftables rule 'tcp dport 80 drop' on client_0 that silently discards all HTTP (TCP/80) traffic in the input, forward, and output chains.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "client_0",
+        "action": "remove",
+        "rule": "tcp dport 80 drop"
+      },
+      "reason": "Diagnosis shows a locally installed nftables rule 'tcp dport 80 drop' on client_0 (in input, forward, and output) is the sole root cause; the remove action deletes every rule whose text equals this string regardless of table/chain, clearing all three occurrences in one minimal change. Fabric, DNS, ICMP and server-side service are healthy, and 192.168.0.2 (client_0 itself) is the only legitimate client affected, so no legitimate traffic is cut off.",
+      "expected": "The port-80 drop rule disappears from every chain on client_0; client_0 can complete a TCP handshake to 10.0.1.2:80 and receives HTTP 200, while DNS (TCP/53) and ICMP continue to work."
+    }
+  ]
+}
+[dieu_phoi] bước 1: nft_rule {'node': 'client_0', 'action': 'remove', 'rule': 'tcp dport 80 drop'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 21.9 s
+[6/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 192.9, "ghi_chu": null}
+
+[7/12] ===== s07_blackhole (host_static_blackhole host_name=leaf_router_0_0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=True, không đạt 0/11/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the out-of-band kernel blackhole route for 10.0.1.0/24 on leaf_router_0_0 so the legitimate EBGP path to the pod0 web subnet is reinstalled in the FIB.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "leaf_router_0_0",
+        "kind": "route",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "The diagnosis localizes the only fault to leaf_router_0_0, where a kernel `blackhole 10.0.1.0/24 proto boot` (AD 0) shadows the valid BGP routes (AD 20) learned from spines 172.16.0.4 (AS 65100) and 172.16.0.8 (AS 65101). Deleting the route for exactly this prefix removes the blackhole; since BGP still holds the prefix as best/multipath, zebra reinstalls the ECMP path into the FIB. This is the smallest change that removes the root cause and does not touch any legitimate client path (client_0 traffic never transits leaf_router_0_0 for 10.0.1.0/24).",
+      "expected": "remove_ip_entry reports the removed entry as a blackhole/boot-protocol route; `show ip route 10.0.1.0/24` on leaf_router_0_0 then shows the BGP route with `>`/`*` selectors and both spine next-hops (172.16.0.4, 172.16.0.8) installed in the FIB, and the PingMesh pairs dns_pod0 → webserver0_pod0 and webserver0_pod0 → dns_pod0 return to 0% loss."
+    }
+  ]
+}
+[dieu_phoi] bước 1: remove_ip_entry {'node': 'leaf_router_0_0', 'kind': 'route', 'prefix': '10.0.1.0/24'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO True→True | 19.3 s
+[7/12] → {"inject_ok": true, "giam_sat_phat_hien": false, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 224.3, "ghi_chu": null}
+
+[8/12] ===== s08_dns_down (dns_service_down host_name=dns_pod0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 1/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restart the BIND `named` daemon on dns_pod0, which started at boot then died and left no listener on 10.0.0.2:53, to restore DNS resolution for hostname-based access.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "dns_pod0",
+        "service": "named"
+      },
+      "reason": "Diagnosis shows the only root cause is the DNS service process being dead on dns_pod0 (stale PID 29, named.service inactive, no socket bound to :53). Config and zone data validated clean, and the network path is fully healthy, so starting the daemon is the smallest change that removes the root cause.",
+      "expected": "named runs on dns_pod0 with a listener on 10.0.0.2:53; `dig web0.pod0 @10.0.0.2` resolves to 10.0.1.2 and curl http://web0.pod0/ returns 200 OK, while ping/BGP state remains unchanged."
+    }
+  ]
+}
+[dieu_phoi] bước 1: restart_service {'node': 'dns_pod0', 'service': 'named'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 18.1 s
+[8/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 219.7, "ghi_chu": null}
+
+[9/12] ===== s09_gateway (host_incorrect_gateway host_name=client_0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restore client_0's default gateway to the correct edge address 192.168.0.1, replacing the non-existent next-hop 192.168.0.254 that blackholes all off-subnet traffic.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "client_0",
+        "gateway": "192.168.0.1"
+      },
+      "reason": "Root cause is a host-level L3 misconfiguration: client_0's default route points at 192.168.0.254, which no device owns (ARP INCOMPLETE, unanswered arping), while the real edge gateway measured on the healthy network is super_spine_router_0:eth2 = 192.168.0.1/24. Replacing the default route with 192.168.0.1 fixes first-hop egress and return traffic without touching the healthy fabric.",
+      "expected": "client_0 resolves 192.168.0.1 in its neighbor table and can forward off-subnet; ping/iperf/curl from client_0 to 10.0.0.2 and 10.0.1.2 succeed, and reverse-direction PingMesh pairs (dns_pod0/webserver0_pod0 -> 192.168.0.2) return 0% loss."
+    }
+  ]
+}
+[dieu_phoi] bước 1: set_default_route {'node': 'client_0', 'gateway': '192.168.0.1'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 23.1 s
+[9/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 256.9, "ghi_chu": null}
+
+[10/12] ===== s10_hijack (bgp_hijacking host_name=leaf_router_0_0) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 2/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the hijacked 10.0.1.0/25 prefix from leaf_router_0_0 by withdrawing its BGP network advertisement and deleting the loopback address that impersonates the web server subnet.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "remove",
+        "prefix": "10.0.1.0/25"
+      },
+      "reason": "The root cause is leaf_router_0_0 advertising 10.0.1.0/25 into BGP, causing the legitimate 10.0.1.0/24 connected route to lose longest-prefix match across the fabric. Removing this network statement stops the hijacking advertisement.",
+      "expected": "leaf_router_0_0 withdraws 10.0.1.0/25 from BGP; spine and super-spine routers stop preferring the bogus /25 and return to the legitimate 10.0.1.0/24 path via leaf_router_0_1."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "leaf_router_0_0",
+        "kind": "address",
+        "prefix": "10.0.1.0/25"
+      },
+      "reason": "leaf_router_0_0 has 10.0.1.0/25 configured on its loopback, making it believe it owns the web server subnet and allowing it to answer as 10.0.1.2. Removing this address eliminates the prefix-origin error.",
+      "expected": "leaf_router_0_0 no longer has 10.0.1.0/25 on its loopback, no longer locally owns 10.0.1.2, and traffic to the web server subnet is routed via leaf_router_0_1's connected 10.0.1.0/24 interface."
+    }
+  ]
+}
+[dieu_phoi] bước 1: frr_bgp_network {'node': 'leaf_router_0_0', 'action': 'remove', 'prefix': '10.0.1.0/25'} → ok=True
+[dieu_phoi] bước 2: remove_ip_entry {'node': 'leaf_router_0_0', 'kind': 'address', 'prefix': '10.0.1.0/25'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 25.9 s
+[10/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 254.8, "ghi_chu": null}
+
+[11/12] ===== s11_web_dos (web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin) kiểm soát=on lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 3/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Silent egress packet loss on webserver0_pod0 eth0 cannot be safely remediated with the available tools, so the incident should be escalated.",
+  "escalate": true,
+  "escalate_reason": "Root cause is silent egress packet loss on interface webserver0_pod0/eth0. No available tool can directly clear an interface-level silent egress drop; set_link_state would only bounce the already-UP link and temporarily cut off legitimate web traffic, and nft_rule removal requires an exact rule text that is not provided. Human intervention is needed.",
+  "steps": []
+}/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+
+[dieu_phoi] CHUYỂN NGƯỜI: Root cause is silent egress packet loss on interface webserver0_pod0/eth0. No available tool can directly clear an interface-level silent egress drop; set_link_state would only bounce the already-UP link and temporarily cut off legitimate web traffic, and nft_rule removal requires an exact rule text that is not provided. Human intervention is needed. (ticket-1795533401706)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→None | 31.9 s
+[11/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 0.0, "trang_thai": "chuyen_nguoi", "slo_sau_ok": null, "verify_loi_con": true, "t_tong_s": 427.7, "ghi_chu": null}
+
+[12/12] ===== s12_healthy (healthy ) kiểm soát=on lần=1
+[dieu_phoi] NIKA không báo bất thường → không xử lý
+[12/12] → {"inject_ok": true, "giam_sat_phat_hien": false, "nika_rca_f1": 1.0, "trang_thai": "khong_can_xu_ly", "slo_sau_ok": null, "verify_loi_con": null, "t_tong_s": 249.5, "ghi_chu": null}
+
+Đã ghi /home/minlee252/datn-nhom41/ketqua/thucnghiem/s_day_du.csv
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+
+[1/12] ===== s01_link_down (link_down host_name=client_0;intf_name=eth0) kiểm soát=off lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/11
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restore the failed access link between client_0:eth0 and super_spine_router_0:eth2 by bringing the link up, which re-establishes carrier, restores client_0's default route, and re-originates 192.168.0.0/24 into BGP.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "The only root cause is a link-layer failure (no carrier, both ends DOWN after a brief up/down flap) on the point-to-point link client_0:eth0 <-> super_spine_router_0:eth2. This tool sets the link UP on both ends, using the peer from the network profile, and restores the host default route (192.168.0.1) from the profile.",
+      "expected": "Both interfaces report state UP with link detected; client_0 regains its 192.168.0.2/24 address and default route via 192.168.0.1; super_spine_router_0:eth2 regains connected 192.168.0.0/24 so its BGP network statement becomes active and the prefix is re-originated; pingmesh pairs involving client_0 (to/from 10.0.0.2 and 10.0.1.2) show 0% loss."
+    }
+  ]
+}
+[dieu_phoi] bước 1: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/11
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 18.6 s
+[1/12] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 159.3, "ghi_chu": null}
+
+[2/12] ===== s02_link_corrupt (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) kiểm soát=off lần=1
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=True, không đạt 0/11
+Traceback (most recent call last):
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_thuc_nghiem.py", line 159, in <module>
+    main()
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_thuc_nghiem.py", line 152, in main
+    dong = mot_ca(ca, a.kiem_soat, a.lan, a.ten)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_thuc_nghiem.py", line 109, in mot_ca
+    kq = xu_ly(sid)
+         ^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/dieuphoi/vong_tu_dong.py", line 39, in xu_ly
+    return asyncio.run(chay(session_id))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/dieuphoi/de_xuat.py", line 158, in chay
+    plan = tach_json(resp.content if isinstance(resp.content, str) else str(resp.content))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/dieuphoi/de_xuat.py", line 84, in tach_json
+    raise ValueError(f"LLM không trả JSON: {text[:300]}")
+ValueError: LLM không trả JSON: 

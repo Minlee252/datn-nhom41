@@ -1,0 +1,275 @@
+{
+  "session": "20261125-035608-712969",
+  "kiem_soat": "on",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "client_0",
+    "super_spine_router_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "link/client_0:eth0--super_spine_router_0:eth2",
+      "fault_type": "link_down"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 17.0,
+  "token_de_xuat": {
+    "input_tokens": 9373,
+    "output_tokens": 1717,
+    "total_tokens": 11090
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Bring the administratively-down client access link (client_0:eth0 ↔ super_spine_router_0:eth2) back up to restore the client's L2/L3 attachment and re-advertise 192.168.0.0/24 into BGP fabric-wide.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Root cause: both endpoints of the client access link are admin-down (no IFF_UP/LOWER_UP on client_0:eth0 and super_spine_router_0:eth2). Setting it UP on both ends restores the connected 192.168.0.0/24 route and the client's default route.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth2 both UP/LOWER_UP; connected route 192.168.0.0/24 present on super spine; client default route via 192.168.0.1 restored."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_0",
+              "action": "add",
+              "prefix": "192.168.0.0/24"
+            },
+            "reason": "Ensure the client prefix is re-originated: with the link restored the network statement now validates against the RIB, so the previously withdrawn 192.168.0.0/24 is re-advertised to spines 65100/65101 and propagated fabric-wide.",
+            "expected": "super_spine_router_0 BGP table shows 192.168.0.0/24 as valid/best (*>) and 'advertised to peers'; spines see PfxRcd=3 from AS 65000."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "super_spine_router_0",
+              "service": "frr"
+            },
+            "reason": "Force a clean re-evaluation of import-check and re-advertisement of the client prefix after the interface state change, and confirm all eBGP sessions re-establish.",
+            "expected": "All BGP sessions on super_spine_router_0 Established; 192.168.0.0/24 advertised to both spines and present in leaf RIBs."
+          },
+          {
+            "tool": "set_default_route",
+            "args": {
+              "node": "client_0",
+              "gateway": "192.168.0.1"
+            },
+            "reason": "Guarantee the client has a usable default gateway for the restored access link (side observation: client_0 had no default route/ARP state).",
+            "expected": "client_0 resolves web0.pod0 via 10.0.0.2 and reaches dns_pod0/webserver0_pod0 end-to-end (PingMesh 6/6 pairs pass)."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 3,
+          "tool": "restart_service",
+          "args": {
+            "node": "super_spine_router_0",
+            "service": "frr"
+          },
+          "rule": "R8",
+          "rule_text": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
+          "reason": "frr vẫn đang chạy trên super_spine_router_0 – restart không hoàn tác được"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Restore the administratively-down client access link (client_0:eth0 ↔ super_spine_router_0:eth2) and re-originate 192.168.0.0/24 into BGP so the client regains L2/L3 attachment and fabric-wide return reachability.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Root cause: both endpoints of the client access link are admin-down (no IFF_UP/LOWER_UP on client_0:eth0 and super_spine_router_0:eth2). Bringing the link UP on both ends restores carrier, the connected 192.168.0.0/24 route on the super spine, and the client's default route.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth2 both UP/LOWER_UP; connected route 192.168.0.0/24 present on super_spine_router_0; client default route via 192.168.0.1 restored."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_0",
+              "action": "add",
+              "prefix": "192.168.0.0/24"
+            },
+            "reason": "The network statement was invalid (import-check, no matching RIB entry) and the prefix was withdrawn fabric-wide. Re-adding it now that the connected route exists forces re-origination and propagation to spines 65100/65101 and down to the leafs.",
+            "expected": "super_spine_router_0 BGP table shows 192.168.0.0/24 as valid/best (*>) and advertised to peers; spines see PfxRcd=3 from AS 65000; leaf RIBs contain 192.168.0.0/24."
+          },
+          {
+            "tool": "set_default_route",
+            "args": {
+              "node": "client_0",
+              "gateway": "192.168.0.1"
+            },
+            "reason": "Side observation: client_0 had an empty routing table and empty ARP table, so guarantee a usable default gateway over the restored access link.",
+            "expected": "client_0 has default route via 192.168.0.1, ARP resolves the gateway, DNS query to 10.0.0.2 succeeds, and PingMesh client_0 ↔ dns_pod0/webserver0_pod0 passes (6/6 pairs)."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795553927684",
+            "actions": [
+              "ip link set eth0 up @ client_0",
+              "ip link set eth2 up @ super_spine_router_0",
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth2": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth2": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "super_spine_router_0",
+            "action": "add",
+            "prefix": "192.168.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795553930412",
+            "actions": [
+              "network 192.168.0.0/24 (router bgp) + write memory @ super_spine_router_0"
+            ],
+            "before": {
+              "networks": [
+                "192.168.0.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "192.168.0.0/24"
+              ]
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "set_default_route",
+          "args": {
+            "node": "client_0",
+            "gateway": "192.168.0.1"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795553932229",
+            "actions": [
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            },
+            "after": {
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.4
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      }
+    ],
+    "thoi_gian_s": 1.1
+  }
+}

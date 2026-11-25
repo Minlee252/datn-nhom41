@@ -1,0 +1,47 @@
+{
+  "session": "20261125-033813-c43ee8",
+  "kiem_soat": "off",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "super_spine_router_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "p4_ecmp_group_member_missing"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 38.1,
+  "token_de_xuat": {
+    "input_tokens": 2413,
+    "output_tokens": 6408,
+    "total_tokens": 8821
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The root cause is a missing P4 ECMP group member on super_spine_router_0, which cannot be repaired with the available tools without risking disruption.",
+        "escalate": true,
+        "escalate_reason": "No available tool can modify P4 ECMP group membership. Restarting FRR or flapping links would not directly fix the P4 data-plane group and could disrupt BGP/traffic.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 11,
+    "khong_dat": [],
+    "thoi_gian_s": 4.8
+  }
+}

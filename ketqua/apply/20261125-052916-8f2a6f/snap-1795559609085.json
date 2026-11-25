@@ -1,0 +1,21 @@
+{
+  "id": "snap-1795559609085",
+  "tool": "nft_rule",
+  "params": {
+    "node": "super_spine_router_0",
+    "action": "add",
+    "rule": "ip saddr 192.168.0.2 limit rate over 200000 kbytes/second drop",
+    "chain": "forward"
+  },
+  "state": {
+    "nft": {
+      "node": "super_spine_router_0",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "forward",
+        "rule": "ip saddr 192.168.0.2 limit rate over 200000 kbytes/second drop"
+      }
+    }
+  }
+}

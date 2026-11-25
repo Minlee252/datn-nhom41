@@ -1,0 +1,230 @@
+{
+  "session": "20261125-063048-cc049a",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "bgp_acl_block"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 29.8,
+  "token_de_xuat": {
+    "input_tokens": 4545,
+    "output_tokens": 768,
+    "total_tokens": 5313
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Remove the nftables rules on leaf_router_0_0 that drop TCP/179 in all chains, restoring both EBGP sessions to the spines and thus the DNS server's off-subnet reachability.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp dport 179 drop",
+              "chain": "input"
+            },
+            "reason": "The leaf's host firewall drops inbound BGP (TCP/179) packets; removing this rule text deletes every matching 'tcp dport 179 drop' rule in input/forward/output so the EBGP sessions can be re-established.",
+            "expected": "All 'tcp dport 179 drop' rules gone from leaf_router_0_0; inbound TCP/179 to 172.16.0.5 and 172.16.0.9 is no longer dropped."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp sport 179 drop",
+              "chain": "input"
+            },
+            "reason": "Companion rule blocking BGP replies sourced from TCP/179; must also be removed so return traffic for the sessions is permitted.",
+            "expected": "All 'tcp sport 179 drop' rules gone from leaf_router_0_0; BGP sessions to 172.16.0.4 (AS 65100) and 172.16.0.8 (AS 65101) transition from Connect to Established and the leaf installs routes to 10.0.1.0/24 and 192.168.0.0/24, restoring DNS reachability for dns_pod0."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "rule": "tcp dport 179 drop",
+            "chain": "input"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795563211296",
+            "removed": [
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "input",
+                "rule": "tcp dport 179 drop",
+                "handle": 2
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "forward",
+                "rule": "tcp dport 179 drop",
+                "handle": 4
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "output",
+                "rule": "tcp dport 179 drop",
+                "handle": 6
+              }
+            ],
+            "still_present": []
+          }
+        },
+        {
+          "step": 2,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "rule": "tcp sport 179 drop",
+            "chain": "input"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795563212799",
+            "removed": [
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "input",
+                "rule": "tcp sport 179 drop",
+                "handle": 7
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "forward",
+                "rule": "tcp sport 179 drop",
+                "handle": 8
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "output",
+                "rule": "tcp sport 179 drop",
+                "handle": 9
+              }
+            ],
+            "still_present": []
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 3,
+        "so_phep_do": 13,
+        "khong_dat": [
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "dns",
+            "src": "client_0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver0_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "bgp",
+            "src": "leaf_router_0_0",
+            "ok": false,
+            "established": 0,
+            "expected": 2
+          }
+        ],
+        "thoi_gian_s": 19.9
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "bgp",
+        "src": "leaf_router_0_0",
+        "ok": false,
+        "established": 0,
+        "expected": 2
+      }
+    ],
+    "thoi_gian_s": 2.5
+  }
+}

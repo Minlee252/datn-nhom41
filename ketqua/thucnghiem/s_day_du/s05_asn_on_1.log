@@ -1,0 +1,24 @@
+
+$ nika env run dc_clos -s s
+session_id=20261124-214935-ce8775
+[env_verify] Lab verification passed for dc_clos (dc_clos__1124214935-ce8775): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=8, bgp_session_count=12, failures={bgp_not_established={}, client_i… (0.7s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=s) — session 20261124-214935-ce8775, lab dc_clos__1124214935-ce8775 (17.1s)
+
+$ nika failure inject bgp_asn_misconfig --set host_name=spine_router_0_0
+[failure_inject_error] ERROR Failure injection failed: session=20261124-214935-ce8775, problems=['bgp_asn_misconfig']: BGPAsnMisconfig: FRR on 'spine_router_0_0' did not apply ASN change (65100 -> 65700); running=None. (32.7s)
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: BGPAsnMisconfig: FRR on 'spine_router_0_0' did not apply ASN  │
+│ change (65100 -> 65700); running=None.                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261124-214935-ce8775 -y
+Closed: 20261124-214935-ce8775
+[env_stop] Stopped network environment: dc_clos (20261124-214935-ce8775) (2.0s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261124-214935-ce8775
+[session_cleared] Cleared session 20261124-214935-ce8775
+
+$ nika eval metrics --session_id 20261124-214935-ce8775
+[system] ERROR Submission file not found: /home/minlee252/nika/results/20261124-214935-ce8775/submission.json
+[system] ERROR Ground truth unreadable for 20261124-214935-ce8775: [Errno 2] No such file or directory: '/home/minlee252/nika/results/20261124-214935-ce8775/ground_truth.json'

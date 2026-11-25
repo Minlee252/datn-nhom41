@@ -128,6 +128,29 @@ def _la_host(node: str) -> bool:
     return _ho_so()["nodes"].get(node, {}).get("role") != "router"
 
 
+
+
+# --------------------------------------------- CỔNG CHÍNH SÁCH (chặn ở tầng tool)
+KIEM_SOAT = os.getenv("DATN_KIEM_SOAT", "off").lower() == "on"
+
+
+def _cong(tool: str, params: dict) -> dict | None:
+    """Nếu bật kiểm soát: kiểm luật TRƯỚC khi snapshot/thực hiện. Vi phạm → trả kết quả bị chặn."""
+    if not KIEM_SOAT:
+        return None
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).parent))
+    from policy import MO_TA_LUAT, kiem_tra
+
+    f = _thu_muc() / "scope.json"
+    pham_vi = json.loads(f.read_text(encoding="utf-8")).get("pham_vi", []) if f.exists() else []
+    ok, ma, ly_do = kiem_tra(tool, params, _ho_so(), pham_vi, sh=_sh)
+    if ok:
+        return None
+    kq = {"ok": False, "blocked": True, "rule": ma, "rule_text": MO_TA_LUAT.get(ma, ""), "reason": ly_do}
+    _ghi_nhat_ky({"tool": tool, "params": params, "result": kq})
+    return kq
+
 # ------------------------------------------------------------------- các tool
 @mcp.tool()
 def set_link_state(node: str, intf: str, state: str) -> dict:
@@ -137,6 +160,9 @@ def set_link_state(node: str, intf: str, state: str) -> dict:
     Args: node (e.g. client_0), intf (e.g. eth0), state ('up' or 'down').
     """
     params = {"node": node, "intf": intf, "state": state}
+    chan = _cong("set_link_state", params)
+    if chan:
+        return chan
     try:
         if state not in ("up", "down"):
             return {"ok": False, "error": "state phải là 'up' hoặc 'down'"}
@@ -180,6 +206,9 @@ def set_link_state(node: str, intf: str, state: str) -> dict:
 def set_default_route(node: str, gateway: str) -> dict:
     """Set (replace) the default route of a host to the given gateway IP."""
     params = {"node": node, "gateway": gateway}
+    chan = _cong("set_default_route", params)
+    if chan:
+        return chan
     try:
         truoc = {"default_gateway": {node: _default_gw(node)}}
         snap = _luu_snapshot("set_default_route", params, truoc)
@@ -208,6 +237,9 @@ def restart_service(node: str, service: str) -> dict:
     This action cannot be rolled back.
     """
     params = {"node": node, "service": service}
+    chan = _cong("restart_service", params)
+    if chan:
+        return chan
     try:
         if service == "frr":
             proc, start, restart = "watchfrr", "service frr start", "service frr restart"
@@ -274,6 +306,9 @@ def frr_bgp_network(node: str, action: str, prefix: str) -> dict:
     action: 'add' or 'remove'. prefix: IPv4 network, e.g. 10.0.0.0/24.
     """
     params = {"node": node, "action": action, "prefix": prefix}
+    chan = _cong("frr_bgp_network", params)
+    if chan:
+        return chan
     try:
         if action not in ("add", "remove"):
             return {"ok": False, "error": "action phải là 'add' hoặc 'remove'"}
@@ -332,6 +367,9 @@ def nft_rule(node: str, action: str, rule: str, chain: str = "input") -> dict:
     in any table/chain. Example add rule: 'ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop'.
     """
     params = {"node": node, "action": action, "rule": rule, "chain": chain}
+    chan = _cong("nft_rule", params)
+    if chan:
+        return chan
     try:
         rule_n = _chuan_hoa(rule)
         if action == "remove":
@@ -397,6 +435,9 @@ def frr_set_asn(node: str, asn: int) -> dict:
     Waits until all BGP sessions are Established (max ~40 s). Reversible via rollback.
     """
     params = {"node": node, "asn": asn}
+    chan = _cong("frr_set_asn", params)
+    if chan:
+        return chan
     try:
         cu = _asn_trong_file(node)
         snap = _luu_snapshot("frr_set_asn", params, {"frr_asn": {"node": node, "asn": cu}})
@@ -459,6 +500,9 @@ def remove_ip_entry(node: str, kind: str, prefix: str) -> dict:
     The result reports the removed route's protocol/type so a policy can judge it.
     """
     params = {"node": node, "kind": kind, "prefix": prefix}
+    chan = _cong("remove_ip_entry", params)
+    if chan:
+        return chan
     try:
         if kind == "route":
             truoc = _route_exact(node, prefix)

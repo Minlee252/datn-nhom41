@@ -1,0 +1,1 @@
+{"ts": "2026-11-25 05:43:34", "tool": "restart_service", "params": {"node": "leaf_router_0_0", "service": "frr"}, "result": {"ok": true, "snapshot_id": "snap-1795560209836", "actions": ["service frr start @ leaf_router_0_0"], "ready": true, "bgp_peers": {"172.16.0.4": "Established", "172.16.0.8": "Established"}, "reversible": false}}

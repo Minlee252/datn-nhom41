@@ -1,0 +1,196 @@
+{
+  "session": "20261125-042639-e7d322",
+  "kiem_soat": "on",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "bgp_hijacking"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 20.3,
+  "token_de_xuat": {
+    "input_tokens": 9394,
+    "output_tokens": 1968,
+    "total_tokens": 11362
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Remove the hijacked 10.0.1.0/25 loopback address and its eBGP network statement on leaf_router_0_0 so traffic for the web-server subnet follows the legitimate /24 to leaf_router_0_1.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "prefix": "10.0.1.0/25"
+            },
+            "reason": "leaf_router_0_0 originates the bogus 10.0.1.0/25 into eBGP; withdrawing it stops the more-specific prefix from winning longest-prefix-match across the fabric.",
+            "expected": "BGP advertisement of 10.0.1.0/25 withdrawn; spines, super-spine and leaf_router_0_1 stop installing the /25 and revert to the connected/legit 10.0.1.0/24 path."
+          },
+          {
+            "tool": "remove_ip_entry",
+            "args": {
+              "node": "leaf_router_0_0",
+              "kind": "address",
+              "prefix": "10.0.1.0/25"
+            },
+            "reason": "Delete the overlapping loopback address that makes the kernel treat 10.0.1.0/25 as locally delivered (blackholing/RST-ing traffic destined to 10.0.1.2).",
+            "expected": "`ip route get 10.0.1.2` on leaf_router_0_0 no longer returns a local/lo route; the router stops impersonating 10.0.1.2."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_0",
+              "service": "frr"
+            },
+            "reason": "Reapply the cleaned FRR configuration and re-establish all eBGP sessions cleanly, flushing any stale /25 routes from neighbors.",
+            "expected": "FRR restarts, all eBGP sessions (172.16.0.4, 172.16.0.8) reach Established, and the fabric re-converges on the legitimate 10.0.1.0/24 route."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 3,
+          "tool": "restart_service",
+          "args": {
+            "node": "leaf_router_0_0",
+            "service": "frr"
+          },
+          "rule": "R8",
+          "rule_text": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
+          "reason": "frr vẫn đang chạy trên leaf_router_0_0 – restart không hoàn tác được"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Withdraw the hijacked 10.0.1.0/25 advertisement and delete the overlapping loopback address on leaf_router_0_0 so web0.pod0 traffic follows the legitimate connected /24 via leaf_router_0_1.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "remove_ip_entry",
+            "args": {
+              "node": "leaf_router_0_0",
+              "kind": "address",
+              "prefix": "10.0.1.0/25"
+            },
+            "reason": "The bogus loopback address 10.0.1.0/25 makes the kernel treat the whole web-server range 10.0.1.0-10.0.1.127 as locally delivered, so leaf_router_0_0 answers SYNs to 10.0.1.2 with RST and impersonates the server. Removing it ends the blackhole/impersonation immediately and also removes the matching route that FRR's `network 10.0.1.0/25` statement depends on.",
+            "expected": "On leaf_router_0_0, `ip route get 10.0.1.2` no longer returns a `local ... dev lo` result and no RST/ICMP replies originate from the router for 10.0.1.2."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "prefix": "10.0.1.0/25"
+            },
+            "reason": "Permanently delete the leaked eBGP network statement so the more-specific /25 is never re-originated (e.g. after any future config reload) and cannot win longest-prefix-match over the legitimate 10.0.1.0/24 on the spines, super-spine and leaf_router_0_1.",
+            "expected": "10.0.1.0/25 disappears from the BGP tables of spine_router_0_0, spine_router_0_1, super_spine_router_0 and leaf_router_0_1; leaf_router_0_1 resolves 10.0.1.2 via its directly connected /24 and client_0's HTTP/ICMP traffic to web0.pod0 succeeds in both directions."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "remove_ip_entry",
+          "args": {
+            "node": "leaf_router_0_0",
+            "kind": "address",
+            "prefix": "10.0.1.0/25"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795555806422",
+            "actions": [
+              "vtysh -c 'configure terminal' -c 'interface lo' -c 'no ip address 10.0.1.0/25' -c 'end' -c 'write memory' @ leaf_router_0_0"
+            ],
+            "dev": "lo",
+            "frr_managed": true
+          }
+        },
+        {
+          "step": 2,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "prefix": "10.0.1.0/25"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795555808031",
+            "actions": [
+              "no network 10.0.1.0/25 (router bgp) + write memory @ leaf_router_0_0"
+            ],
+            "before": {
+              "networks": [
+                "10.0.0.0/24",
+                "10.0.1.0/25"
+              ]
+            },
+            "after": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.4
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 2.1
+  }
+}

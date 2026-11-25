@@ -1,0 +1,16 @@
+{
+  "id": "snap-1795560863768",
+  "tool": "nft_rule",
+  "params": {
+    "node": "client_0",
+    "action": "remove",
+    "rule": "icmp type echo-request drop",
+    "chain": "input"
+  },
+  "state": {
+    "nft": {
+      "node": "client_0",
+      "removed": []
+    }
+  }
+}

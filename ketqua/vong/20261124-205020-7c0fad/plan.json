@@ -1,0 +1,17 @@
+{
+  "summary": "Bring the administratively-down access link client_0:eth0 ↔ super_spine_router_0:eth2 back UP, which restores the connected 192.168.0.0/24 route, the client's default gateway, and the super-spine's BGP advertisement of the external prefix.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Root cause is that both endpoints of link client_0:eth0 ↔ super_spine_router_0:eth2 are admin-down (zero RX/TX counters, no UP flag on either end). Setting the link UP on client_0:eth0 also brings up super_spine_router_0:eth2 (peer looked up in the network profile) and restores client_0's default route 192.168.0.1 from the profile.",
+      "expected": "Both client_0:eth0 and super_spine_router_0:eth2 reach state UP/LOWER_UP; client_0 regains 192.168.0.2/24 connected route and default gateway 192.168.0.1; super_spine_router_0's RIB regains the connected 192.168.0.0/24 route so its BGP network statement is validated and advertised to peers 172.16.0.1 (AS 65100) and 172.16.0.3 (AS 65101); 192.168.0.0/24 appears in leaf/spine RIBs and PingMesh pairs involving client_0 succeed."
+    }
+  ]
+}

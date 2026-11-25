@@ -1,0 +1,211 @@
+{
+  "session": "20261125-044335-d4c16b",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "client_0",
+    "super_spine_router_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "link/client_0:eth0--super_spine_router_0:eth2",
+      "fault_type": "link_down"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 17.3,
+  "token_de_xuat": {
+    "input_tokens": 4197,
+    "output_tokens": 929,
+    "total_tokens": 5126
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Bring the downed external-client access link client_0:eth0 <-> super_spine_router_0:eth2 back up, restore client_0's default gateway, and re-ensure the client /24 is originated into BGP so the client is reachable again.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Root cause: the L1/L2 access link between client_0:eth0 and super_spine_router_0:eth2 is administratively down with no carrier on both ends, isolating the client. This tool brings up both ends of the point-to-point link.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth2 report state UP/LOWER_UP with carrier; 192.168.0.0/24 becomes a connected route in the super-spine RIB and the BGP network statement becomes valid/advertised."
+          },
+          {
+            "tool": "set_default_route",
+            "args": {
+              "node": "client_0",
+              "gateway": "192.168.0.1"
+            },
+            "reason": "Secondary gap noted in the report: client_0 has an empty routing table with no default gateway, which would keep it unreachable/unable to reach DNS 10.0.0.2 even after the link is restored.",
+            "expected": "client_0 routing table contains default via 192.168.0.1, restoring its ability to forward toward the fabric."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_0",
+              "action": "add",
+              "prefix": "192.168.0.0/24"
+            },
+            "reason": "Defensively re-assert the BGP origination of the client /24 on the super-spine so the prefix is advertised to spines/leaves once the connected route exists (it was previously invalid and advertised to no peer).",
+            "expected": "super_spine_router_0 originates 192.168.0.0/24 in BGP and advertises it to peers 172.16.0.1 and 172.16.0.3, so all fabric routers install a path to 192.168.0.2."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795556804053",
+            "actions": [
+              "ip link set eth0 up @ client_0",
+              "ip link set eth2 up @ super_spine_router_0",
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth2": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth2": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "set_default_route",
+          "args": {
+            "node": "client_0",
+            "gateway": "192.168.0.1"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795556806789",
+            "actions": [
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            },
+            "after": {
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "super_spine_router_0",
+            "action": "add",
+            "prefix": "192.168.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795556808201",
+            "actions": [
+              "network 192.168.0.0/24 (router bgp) + write memory @ super_spine_router_0"
+            ],
+            "before": {
+              "networks": [
+                "192.168.0.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "192.168.0.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.2
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      }
+    ],
+    "thoi_gian_s": 1.2
+  }
+}

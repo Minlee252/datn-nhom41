@@ -1,0 +1,90 @@
+{
+  "session": "20261125-051118-94fc73",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "dns_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/dns_pod0",
+      "fault_type": "dns_service_down"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 11.0,
+  "token_de_xuat": {
+    "input_tokens": 3719,
+    "output_tokens": 359,
+    "total_tokens": 4078
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "BIND `named` is dead on dns_pod0 (no listener on port 53), so restart the DNS service to restore name resolution for all clients.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "dns_pod0",
+              "service": "named"
+            },
+            "reason": "The diagnosis proves the fabric, routing, and HTTP tier are healthy; the only fault is that named.service is inactive/dead on dns_pod0, causing the kernel to RST port 53 and breaking name resolution for 192.168.0.2 clients. Config was validated with named-checkconf, so a service restart is the correct and sufficient remediation.",
+            "expected": "named process starts and stays running, socket bound to 0.0.0.0:53, and clients resolve web0.pod0 -> 10.0.1.2 (dig web0.pod0 answers NOERROR; curl http://web0.pod0/ returns 200)."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "restart_service",
+          "args": {
+            "node": "dns_pod0",
+            "service": "named"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795558431766",
+            "actions": [
+              "systemctl start named @ dns_pod0"
+            ],
+            "ready": true,
+            "bgp_peers": {},
+            "reversible": false
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.2
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 1.4
+  }
+}

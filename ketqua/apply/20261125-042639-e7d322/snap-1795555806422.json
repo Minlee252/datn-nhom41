@@ -1,0 +1,17 @@
+{
+  "id": "snap-1795555806422",
+  "tool": "remove_ip_entry",
+  "params": {
+    "node": "leaf_router_0_0",
+    "kind": "address",
+    "prefix": "10.0.1.0/25"
+  },
+  "state": {
+    "address": {
+      "node": "leaf_router_0_0",
+      "prefix": "10.0.1.0/25",
+      "dev": "lo",
+      "frr": true
+    }
+  }
+}

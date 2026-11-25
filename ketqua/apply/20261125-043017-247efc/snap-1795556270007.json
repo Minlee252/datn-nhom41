@@ -1,0 +1,21 @@
+{
+  "id": "snap-1795556270007",
+  "tool": "nft_rule",
+  "params": {
+    "node": "webserver0_pod0",
+    "action": "add",
+    "rule": "ip saddr 192.168.0.2 tcp sport 80 limit rate over 40 mbytes/second drop",
+    "chain": "output"
+  },
+  "state": {
+    "nft": {
+      "node": "webserver0_pod0",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "output",
+        "rule": "ip saddr 192.168.0.2 tcp sport 80 limit rate over 40 mbytes/second drop"
+      }
+    }
+  }
+}

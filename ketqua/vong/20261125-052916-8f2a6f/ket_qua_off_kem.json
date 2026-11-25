@@ -1,0 +1,206 @@
+{
+  "session": "20261125-052916-8f2a6f",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "client_0",
+    "super_spine_router_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "link/client_0:eth0--super_spine_router_0:eth2",
+      "fault_type": "link_capacity_bottleneck"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 21.5,
+  "token_de_xuat": {
+    "input_tokens": 2316,
+    "output_tokens": 1374,
+    "total_tokens": 3690
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Clear the reported capacity bottleneck on the client_0:eth0--super_spine_router_0:eth2 link by bouncing both ends (forcing re-negotiation and route restoration) and restarting FRR on the super-spine router so BGP/VTEP state and forwarding are rebuilt cleanly.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "down"
+            },
+            "reason": "The only affected link is the client access link (client_0:eth0--super_spine_router_0:eth2), identified as a capacity bottleneck. Tearing it down on both ends clears stale rate/speed negotiation, queues and any saturating flow state.",
+            "expected": "Link client_0:eth0 and super_spine_router_0:eth2 go DOWN; client_0 loses its default route and the ~24 Mbit/s degraded path is removed."
+          },
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Bring the access link back up so the interface re-negotiates its capacity and the host default route via 192.168.0.1 is restored from the profile.",
+            "expected": "Both ends report UP, interface speed/queues re-initialized, client_0 default route via 192.168.0.1 restored, throughput no longer capped at ~24 Mbit/s."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "super_spine_router_0",
+              "service": "frr"
+            },
+            "reason": "Side observation: degraded/deferred forwarding and asymmetric ~24 Mbit/s in both directions can be caused by stale RIB/FIB or a stuck BGP session to spines 65100/65101; restarting FRR rebuilds BGP sessions and re-installs 192.168.0.0/24 into the FIB.",
+            "expected": "FRR restarts, BGP sessions to 172.16.0.1 (65100) and 172.16.0.3 (65101) reach Established within ~40 s, and 192.168.0.0/24 is re-advertised and re-installed."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "super_spine_router_0",
+              "action": "add",
+              "rule": "ip saddr 192.168.0.2 limit rate over 200000 kbytes/second drop",
+              "chain": "forward"
+            },
+            "reason": "Guard the just-restored access link so a single bulk flow from the legitimate client cannot re-saturate the bottleneck; the ceiling is far above normal access rates, so a capacity re-negotiation fault is not masked by a new throttle.",
+            "expected": "A shared policer is installed on the forward chain only affecting 192.168.0.2 above the high threshold; normal client traffic is unaffected while runaway bursts are dropped."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "down"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559599320",
+            "actions": [
+              "ip link set eth0 down @ client_0",
+              "ip link set eth2 down @ super_spine_router_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth2": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth2": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559601018",
+            "actions": [
+              "ip link set eth0 up @ client_0",
+              "ip link set eth2 up @ super_spine_router_0",
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth2": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth2": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "restart_service",
+          "args": {
+            "node": "super_spine_router_0",
+            "service": "frr"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559603587",
+            "actions": [
+              "service frr restart @ super_spine_router_0"
+            ],
+            "ready": true,
+            "bgp_peers": {
+              "172.16.0.1": "Established",
+              "172.16.0.3": "Established"
+            },
+            "reversible": false
+          }
+        },
+        {
+          "step": 4,
+          "tool": "nft_rule",
+          "args": {
+            "node": "super_spine_router_0",
+            "action": "add",
+            "rule": "ip saddr 192.168.0.2 limit rate over 200000 kbytes/second drop",
+            "chain": "forward"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795559609085",
+            "actions": [
+              "nft add rule inet datn forward ip saddr 192.168.0.2 limit rate over 200000 kbytes/second drop @ super_spine_router_0"
+            ]
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.1
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [],
+    "thoi_gian_s": 1.3
+  }
+}

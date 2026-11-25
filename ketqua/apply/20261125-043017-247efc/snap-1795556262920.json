@@ -1,0 +1,21 @@
+{
+  "id": "snap-1795556262920",
+  "tool": "nft_rule",
+  "params": {
+    "node": "client_0",
+    "action": "add",
+    "rule": "tcp dport 80 ct state new limit rate over 20/second drop",
+    "chain": "output"
+  },
+  "state": {
+    "nft": {
+      "node": "client_0",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "output",
+        "rule": "tcp dport 80 ct state new limit rate over 20/second drop"
+      }
+    }
+  }
+}

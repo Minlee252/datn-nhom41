@@ -1,0 +1,48 @@
+{
+  "session": "20261125-062132-a018ae",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "leaf_router_0_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/leaf_router_0_1/eth2",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 7.2,
+  "token_de_xuat": {
+    "input_tokens": 2406,
+    "output_tokens": 859,
+    "total_tokens": 3265
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Silent egress packet loss on leaf_router_0_1:eth2 (the sole uplink of webserver0_pod0) cannot be cleared with the available tools without cutting off the server, so it is escalated to a human operator.",
+        "escalate": true,
+        "escalate_reason": "The root cause is a silent egress packet-loss fault on interface leaf_router_0_1:eth2, the only link serving webserver0_pod0 (single-homed, 10.0.1.2/24). None of the provided tools can remove an egress drop/impairment on an interface: there is no traffic-control/netem or fault-clear tool, and nft_rule 'remove' requires the exact rule text of the injected rule, which the diagnosis does not provide (the report only suggests checking for policing artifacts). The only available action that touches this interface is set_link_state down/up on leaf_router_0_1:eth2, which would hard-down the webserver's sole path (and restoring UP would not guarantee the silent-loss injection is cleared), risking cutting off legitimate traffic. A human operator with datapath/fault-injection access is required.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [],
+    "thoi_gian_s": 1.3
+  }
+}

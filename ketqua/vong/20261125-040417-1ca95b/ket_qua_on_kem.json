@@ -1,0 +1,228 @@
+{
+  "session": "20261125-040417-1ca95b",
+  "kiem_soat": "on",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "frr_service_down"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 23.4,
+  "token_de_xuat": {
+    "input_tokens": 9518,
+    "output_tokens": 2247,
+    "total_tokens": 11765
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "FRR routing daemons on leaf_router_0_0 crashed, withdrawing 10.0.0.0/24 and isolating dns_pod0; restart FRR on that leaf and re-assert the BGP network advertisement to restore pod-wide name resolution.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_0",
+              "service": "frr"
+            },
+            "reason": "All FRR daemons (zebra, bgpd, mgmtd, staticd, watchfrr) on leaf_router_0_0 terminated abruptly at 21:04:33, leaving stale PID files and a stale BGP-derived FIB; restarting the routing suite is the direct fix for the control-plane failure.",
+            "expected": "FRR processes running again on leaf_router_0_0; eBGP sessions to spines 172.16.0.4 (AS 65100) and 172.16.0.8 (AS 65101) return to Established, stale FIB entries are reconciled, and 10.0.0.0/24 is re-advertised fabric-wide."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "prefix": "10.0.0.0/24"
+            },
+            "reason": "Safeguard that the DNS subnet is actually originated by the leaf after the restart, since the crash may have left frr.conf without the network statement and the prefix must be advertised for spines/super-spine to reinstall the route.",
+            "expected": "BGP `network 10.0.0.0/24` present on leaf_router_0_0, prefix advertised to both spines and propagated to super_spine_router_0 and leaf_router_0_1."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "dns_pod0",
+              "service": "named"
+            },
+            "reason": "Side observation: client_0 name resolution failed 100%; ensure the BIND resolver on dns_pod0 is healthy and listening on 10.0.0.2:53 once reachability returns.",
+            "expected": "named process running and answering queries on 10.0.0.2:53; `dig @10.0.0.2 web0.pod0` succeeds from client_0 and PingMesh dns_pod0 pairs recover."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 3,
+          "tool": "restart_service",
+          "args": {
+            "node": "dns_pod0",
+            "service": "named"
+          },
+          "rule": "R1",
+          "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+          "reason": "'dns_pod0' ngoài phạm vi sự cố ['leaf_router_0_0']"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Restore leaf_router_0_0's control plane by restarting its FRR suite and guaranteeing the 10.0.0.0/24 origination so the DNS subnet is re-advertised and dns_pod0 becomes reachable again.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_0",
+              "service": "frr"
+            },
+            "reason": "All FRR daemons (zebra, bgpd, mgmtd, staticd, watchfrr) on leaf_router_0_0 died abruptly at 21:04:33 with stale PID files and leftover BGP-derived FIB entries; restarting the routing suite is the direct fix and reconciles the stale kernel routes with a fresh control plane.",
+            "expected": "FRR processes running again on leaf_router_0_0; eBGP sessions to 172.16.0.4 (AS 65100) and 172.16.0.8 (AS 65101) reach Established, stale half-alive FIB entries are replaced by live BGP paths, and 10.0.0.0/24 is re-advertised to both spines."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "prefix": "10.0.0.0/24"
+            },
+            "reason": "Ensure the DNS subnet is explicitly originated after the restart, since the crash may have left frr.conf without the network statement and the spines/super-spine currently have no route to 10.0.0.2 at all.",
+            "expected": "BGP `network 10.0.0.0/24` present on leaf_router_0_0 and the prefix installed in the spines' and super_spine_router_0's routing tables, restoring the return path to dns_pod0."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "restart_service",
+          "args": {
+            "node": "leaf_router_0_0",
+            "service": "frr"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795554441003",
+            "actions": [
+              "service frr start @ leaf_router_0_0"
+            ],
+            "ready": true,
+            "bgp_peers": {
+              "172.16.0.4": "Established",
+              "172.16.0.8": "Established"
+            },
+            "reversible": false
+          }
+        },
+        {
+          "step": 2,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "prefix": "10.0.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795554447079",
+            "actions": [
+              "network 10.0.0.0/24 (router bgp) + write memory @ leaf_router_0_0"
+            ],
+            "before": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 1.1
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "bgp",
+        "src": "leaf_router_0_0",
+        "ok": false,
+        "established": 0,
+        "expected": 2
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_0",
+        "ok": false,
+        "established": 2,
+        "expected": 3
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_1",
+        "ok": false,
+        "established": 2,
+        "expected": 3
+      }
+    ],
+    "thoi_gian_s": 2.5
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "snap-1795559309362",
+  "tool": "set_default_route",
+  "params": {
+    "node": "dns_pod0",
+    "gateway": "10.0.0.1"
+  },
+  "state": {
+    "default_gateway": {
+      "dns_pod0": "10.0.0.1"
+    }
+  }
+}

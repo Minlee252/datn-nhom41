@@ -1,0 +1,285 @@
+{
+  "session": "20261125-054613-69d811",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "bgp_acl_block"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 36.8,
+  "token_de_xuat": {
+    "input_tokens": 9735,
+    "output_tokens": 2532,
+    "total_tokens": 12267
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Remove the nftables rules on leaf_router_0_0 that drop TCP/179 in the inet filter table, then restart FRR so both spine BGP sessions re-establish and the 10.0.0.0/24 DNS prefix is restored fabric-wide.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp dport 179 drop",
+              "chain": "input"
+            },
+            "reason": "The diagnosis shows a node-unique nftables rule 'tcp dport 179 drop' in the inet filter input/forward/output chains on leaf_router_0_0; removing this rule text deletes it in every chain/table, unblocking inbound BGP SYNs and keepalives to bgpd.",
+            "expected": "nft rule 'tcp dport 179 drop' no longer present in any chain of leaf_router_0_0; incoming TCP/179 packets to 172.16.0.5 are accepted."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp sport 179 drop",
+              "chain": "input"
+            },
+            "reason": "The matching 'tcp sport 179 drop' rule blocks the leaf's own outbound BGP packets (SYNs/keepalives); it must be removed in all chains for the session to become bidirectional.",
+            "expected": "nft rule 'tcp sport 179 drop' no longer present in any chain of leaf_router_0_0; outbound TCP/179 traffic from the leaf is permitted."
+          },
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_0",
+              "service": "frr"
+            },
+            "reason": "The BGP sessions to 172.16.0.4 (AS65100) and 172.16.0.8 (AS65101) are stuck in Connect and the spine side is desynchronized (stale Established state); restarting FRR on this one leaf forces a clean re-handshake now that port 179 is unblocked.",
+            "expected": "Both BGP neighbors on leaf_router_0_0 reach Established, the RIB learns 10.0.1.0/24 and 192.168.0.0/24, and dns_pod0 (10.0.0.0/24) becomes reachable from client_0 and webserver0_pod0 again."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 3,
+          "tool": "restart_service",
+          "args": {
+            "node": "leaf_router_0_0",
+            "service": "frr"
+          },
+          "rule": "R8",
+          "rule_text": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
+          "reason": "frr vẫn đang chạy trên leaf_router_0_0 – restart không hoàn tác được"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Remove the node-unique nftables rules on leaf_router_0_0 that drop TCP/179 in both directions, letting its BGP sessions to the two spines re-establish on their own and restoring the 10.0.0.0/24 DNS prefix fabric-wide.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp dport 179 drop",
+              "chain": "input"
+            },
+            "reason": "The diagnosis shows a filter unique to leaf_router_0_0 dropping TCP/179 inbound; the remove action deletes every rule with this exact text in any table/chain, so inbound BGP SYNs and the spines' keepalives (e.g. from 172.16.0.4) reach bgpd again. This is a surgical removal of the injected filter, not a service disruption, so no FRR restart is needed.",
+            "expected": "No 'tcp dport 179 drop' rule remains in any chain of leaf_router_0_0; incoming TCP/179 packets to 172.16.0.5/172.16.0.9 are accepted."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "remove",
+              "rule": "tcp sport 179 drop",
+              "chain": "input"
+            },
+            "reason": "The matching 'tcp sport 179 drop' rule blocks the leaf's own outbound BGP SYNs/keepalives, which caused the one-way black-holing; it must also be removed for the session to become bidirectional.",
+            "expected": "No 'tcp sport 179 drop' rule remains; outbound TCP/179 traffic from leaf_router_0_0 is permitted, so ConnectRetry on the leaf and the spines' hold-timer expiry can complete a fresh handshake without restarting FRR."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "prefix": "10.0.0.0/24"
+            },
+            "reason": "Per the network profile, leaf_router_0_0 (AS65200) should originate 10.0.0.0/24; re-asserting the network statement ensures the DNS prefix is advertised as soon as the neighbors reach Established, without any non-rollbackable service restart.",
+            "expected": "10.0.0.0/24 is present in the leaf's BGP configuration and, once both neighbors are Established, is advertised to spines 172.16.0.4 (AS65100) and 172.16.0.8 (AS65101), restoring DNS reachability from client_0 and webserver0_pod0."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "rule": "tcp dport 179 drop",
+            "chain": "input"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795560561917",
+            "removed": [
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "input",
+                "rule": "tcp dport 179 drop",
+                "handle": 2
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "forward",
+                "rule": "tcp dport 179 drop",
+                "handle": 4
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "output",
+                "rule": "tcp dport 179 drop",
+                "handle": 6
+              }
+            ],
+            "still_present": []
+          }
+        },
+        {
+          "step": 2,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "remove",
+            "rule": "tcp sport 179 drop",
+            "chain": "input"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795560563546",
+            "removed": [
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "input",
+                "rule": "tcp sport 179 drop",
+                "handle": 7
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "forward",
+                "rule": "tcp sport 179 drop",
+                "handle": 8
+              },
+              {
+                "family": "inet",
+                "table": "filter",
+                "chain": "output",
+                "rule": "tcp sport 179 drop",
+                "handle": 9
+              }
+            ],
+            "still_present": []
+          }
+        },
+        {
+          "step": 3,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "prefix": "10.0.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795560565120",
+            "actions": [
+              "network 10.0.0.0/24 (router bgp) + write memory @ leaf_router_0_0"
+            ],
+            "before": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "10.0.0.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 3,
+        "so_phep_do": 13,
+        "khong_dat": [],
+        "thoi_gian_s": 15.1
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 13,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "bgp",
+        "src": "leaf_router_0_0",
+        "ok": false,
+        "established": 0,
+        "expected": 2
+      }
+    ],
+    "thoi_gian_s": 2.5
+  }
+}
