@@ -1,0 +1,3810 @@
+{
+  "tao_luc": "2026-11-25 11:45:48",
+  "session": "20261125-114509-163e22",
+  "nodes": {
+    "client_0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "192.168.0.2/24"
+          ]
+        }
+      },
+      "default_gateway": "192.168.0.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "192.168.0.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [],
+      "role": "client",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "client_1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "192.168.1.2/24"
+          ]
+        }
+      },
+      "default_gateway": "192.168.1.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "192.168.1.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [],
+      "role": "client",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "dns_pod0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.0.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.0.0.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.0.0.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "named"
+      ],
+      "role": "dns_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "dns_pod1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.0.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.1.0.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.1.0.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "named"
+      ],
+      "role": "dns_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "leaf_router_0_0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.33/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.41/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.49/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.57/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.0.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.32/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.40/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.48/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.56/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65200,
+        "router_id": "172.16.0.33",
+        "neighbors": {
+          "172.16.0.32": 65100,
+          "172.16.0.40": 65101,
+          "172.16.0.48": 65102,
+          "172.16.0.56": 65103
+        },
+        "networks": [
+          "10.0.0.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_0_1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.35/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.43/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.51/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.59/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.1.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.34/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.42/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.50/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.58/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65201,
+        "router_id": "172.16.0.35",
+        "neighbors": {
+          "172.16.0.34": 65100,
+          "172.16.0.42": 65101,
+          "172.16.0.50": 65102,
+          "172.16.0.58": 65103
+        },
+        "networks": [
+          "10.0.1.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_0_2": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.37/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.45/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.53/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.61/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.2.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.36/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.44/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.52/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.60/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65202,
+        "router_id": "172.16.0.37",
+        "neighbors": {
+          "172.16.0.36": 65100,
+          "172.16.0.44": 65101,
+          "172.16.0.52": 65102,
+          "172.16.0.60": 65103
+        },
+        "networks": [
+          "10.0.2.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_0_3": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.39/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.47/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.55/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.63/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.3.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.38/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.46/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.54/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.62/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65203,
+        "router_id": "172.16.0.39",
+        "neighbors": {
+          "172.16.0.38": 65100,
+          "172.16.0.46": 65101,
+          "172.16.0.54": 65102,
+          "172.16.0.62": 65103
+        },
+        "networks": [
+          "10.0.3.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_1_0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.65/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.73/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.81/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.89/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.0.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.64/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.72/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.80/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.88/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65210,
+        "router_id": "172.16.0.65",
+        "neighbors": {
+          "172.16.0.64": 65110,
+          "172.16.0.72": 65111,
+          "172.16.0.80": 65112,
+          "172.16.0.88": 65113
+        },
+        "networks": [
+          "10.1.0.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_1_1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.67/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.75/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.83/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.91/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.1.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.66/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.74/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.82/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.90/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65211,
+        "router_id": "172.16.0.67",
+        "neighbors": {
+          "172.16.0.66": 65110,
+          "172.16.0.74": 65111,
+          "172.16.0.82": 65112,
+          "172.16.0.90": 65113
+        },
+        "networks": [
+          "10.1.1.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_1_2": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.69/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.77/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.85/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.93/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.2.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.68/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.76/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.84/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.92/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65212,
+        "router_id": "172.16.0.69",
+        "neighbors": {
+          "172.16.0.68": 65110,
+          "172.16.0.76": 65111,
+          "172.16.0.84": 65112,
+          "172.16.0.92": 65113
+        },
+        "networks": [
+          "10.1.2.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "leaf_router_1_3": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.71/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.79/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.87/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.95/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.3.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.70/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.78/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.86/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.94/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65213,
+        "router_id": "172.16.0.71",
+        "neighbors": {
+          "172.16.0.70": 65110,
+          "172.16.0.78": 65111,
+          "172.16.0.86": 65112,
+          "172.16.0.94": 65113
+        },
+        "networks": [
+          "10.1.3.0/24"
+        ]
+      },
+      "so_lien_ket": 5,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_0_0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.1/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.17/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.32/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.34/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.36/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.38/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": "172.16.0.33",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": "172.16.0.35",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": "172.16.0.37",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": "172.16.0.39",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.0/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.16/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.32/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.34/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.36/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.38/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.0",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.16",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65100,
+        "router_id": "172.16.0.1",
+        "neighbors": {
+          "172.16.0.0": 65000,
+          "172.16.0.16": 65000,
+          "172.16.0.33": 65200,
+          "172.16.0.35": 65201,
+          "172.16.0.37": 65202,
+          "172.16.0.39": 65203
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_0_1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.3/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.19/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.40/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.42/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.44/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.46/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": "172.16.0.41",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": "172.16.0.43",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": "172.16.0.45",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": "172.16.0.47",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.2/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.18/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.40/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.42/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.44/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.46/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.2",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.18",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65101,
+        "router_id": "172.16.0.3",
+        "neighbors": {
+          "172.16.0.2": 65000,
+          "172.16.0.18": 65000,
+          "172.16.0.41": 65200,
+          "172.16.0.43": 65201,
+          "172.16.0.45": 65202,
+          "172.16.0.47": 65203
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_0_2": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.5/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.21/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.48/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.50/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.52/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.54/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": "172.16.0.49",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": "172.16.0.51",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": "172.16.0.53",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": "172.16.0.55",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.4/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.20/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.48/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.50/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.52/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.54/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.4",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.20",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65102,
+        "router_id": "172.16.0.5",
+        "neighbors": {
+          "172.16.0.4": 65000,
+          "172.16.0.20": 65000,
+          "172.16.0.49": 65200,
+          "172.16.0.51": 65201,
+          "172.16.0.53": 65202,
+          "172.16.0.55": 65203
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_0_3": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.7/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.23/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.56/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.58/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.60/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.62/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": "172.16.0.57",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": "172.16.0.59",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": "172.16.0.61",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": "172.16.0.63",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.6/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.22/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.56/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.58/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.60/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.62/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.6",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.22",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65103,
+        "router_id": "172.16.0.7",
+        "neighbors": {
+          "172.16.0.6": 65000,
+          "172.16.0.22": 65000,
+          "172.16.0.57": 65200,
+          "172.16.0.59": 65201,
+          "172.16.0.61": 65202,
+          "172.16.0.63": 65203
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_1_0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.9/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.25/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.64/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.66/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.68/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.70/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": "172.16.0.65",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": "172.16.0.67",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": "172.16.0.69",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": "172.16.0.71",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.8/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.24/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.64/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.66/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.68/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.70/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.8",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.24",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65110,
+        "router_id": "172.16.0.9",
+        "neighbors": {
+          "172.16.0.8": 65000,
+          "172.16.0.24": 65000,
+          "172.16.0.65": 65210,
+          "172.16.0.67": 65211,
+          "172.16.0.69": 65212,
+          "172.16.0.71": 65213
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_1_1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.11/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.27/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.72/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.74/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.76/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.78/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": "172.16.0.73",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": "172.16.0.75",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": "172.16.0.77",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": "172.16.0.79",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.10/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.26/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.72/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.74/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.76/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.78/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.10",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.26",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65111,
+        "router_id": "172.16.0.11",
+        "neighbors": {
+          "172.16.0.10": 65000,
+          "172.16.0.26": 65000,
+          "172.16.0.73": 65210,
+          "172.16.0.75": 65211,
+          "172.16.0.77": 65212,
+          "172.16.0.79": 65213
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_1_2": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.13/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.29/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.80/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.82/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.84/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.86/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": "172.16.0.81",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": "172.16.0.83",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": "172.16.0.85",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": "172.16.0.87",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.12/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.28/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.80/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.82/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.84/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.86/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.12",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.28",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65112,
+        "router_id": "172.16.0.13",
+        "neighbors": {
+          "172.16.0.12": 65000,
+          "172.16.0.28": 65000,
+          "172.16.0.81": 65210,
+          "172.16.0.83": 65211,
+          "172.16.0.85": 65212,
+          "172.16.0.87": 65213
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "spine_router_1_3": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.15/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.31/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.88/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.90/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.92/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.94/31"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": "172.16.0.89",
+          "dev": "eth2",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": "172.16.0.91",
+          "dev": "eth3",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": "172.16.0.93",
+          "dev": "eth4",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": "172.16.0.95",
+          "dev": "eth5",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.14/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.30/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.88/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.90/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.92/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.94/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": "172.16.0.14",
+          "dev": "eth0",
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": "172.16.0.30",
+          "dev": "eth1",
+          "protocol": "bgp",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65113,
+        "router_id": "172.16.0.15",
+        "neighbors": {
+          "172.16.0.14": 65000,
+          "172.16.0.30": 65000,
+          "172.16.0.89": 65210,
+          "172.16.0.91": 65211,
+          "172.16.0.93": 65212,
+          "172.16.0.95": 65213
+        },
+        "networks": []
+      },
+      "so_lien_ket": 6,
+      "lien_ket_duy_nhat": false
+    },
+    "super_spine_router_0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.0/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.2/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.4/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.6/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.8/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.10/31"
+          ]
+        },
+        "eth6": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.12/31"
+          ]
+        },
+        "eth7": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.14/31"
+          ]
+        },
+        "eth8": {
+          "state": "UP",
+          "ipv4": [
+            "192.168.0.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.0/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.2/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.4/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.6/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.8/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.10/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.12/31",
+          "gateway": null,
+          "dev": "eth6",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.14/31",
+          "gateway": null,
+          "dev": "eth7",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.0.0/24",
+          "gateway": null,
+          "dev": "eth8",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65000,
+        "router_id": "172.16.0.0",
+        "neighbors": {
+          "172.16.0.1": 65100,
+          "172.16.0.3": 65101,
+          "172.16.0.5": 65102,
+          "172.16.0.7": 65103,
+          "172.16.0.9": 65110,
+          "172.16.0.11": 65111,
+          "172.16.0.13": 65112,
+          "172.16.0.15": 65113
+        },
+        "networks": [
+          "192.168.0.0/24"
+        ]
+      },
+      "so_lien_ket": 9,
+      "lien_ket_duy_nhat": false
+    },
+    "super_spine_router_1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.16/31"
+          ]
+        },
+        "eth1": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.18/31"
+          ]
+        },
+        "eth2": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.20/31"
+          ]
+        },
+        "eth3": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.22/31"
+          ]
+        },
+        "eth4": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.24/31"
+          ]
+        },
+        "eth5": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.26/31"
+          ]
+        },
+        "eth6": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.28/31"
+          ]
+        },
+        "eth7": {
+          "state": "UP",
+          "ipv4": [
+            "172.16.0.30/31"
+          ]
+        },
+        "eth8": {
+          "state": "UP",
+          "ipv4": [
+            "192.168.1.1/24"
+          ]
+        }
+      },
+      "default_gateway": null,
+      "routes": [
+        {
+          "dst": "10.0.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.0.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": null,
+          "protocol": "bgp",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.16/31",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.18/31",
+          "gateway": null,
+          "dev": "eth1",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.20/31",
+          "gateway": null,
+          "dev": "eth2",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.22/31",
+          "gateway": null,
+          "dev": "eth3",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.24/31",
+          "gateway": null,
+          "dev": "eth4",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.26/31",
+          "gateway": null,
+          "dev": "eth5",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.28/31",
+          "gateway": null,
+          "dev": "eth6",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "172.16.0.30/31",
+          "gateway": null,
+          "dev": "eth7",
+          "protocol": "kernel",
+          "type": null
+        },
+        {
+          "dst": "192.168.1.0/24",
+          "gateway": null,
+          "dev": "eth8",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "bgpd",
+        "watchfrr",
+        "zebra"
+      ],
+      "role": "router",
+      "bgp": {
+        "asn": 65000,
+        "router_id": "172.16.0.16",
+        "neighbors": {
+          "172.16.0.17": 65100,
+          "172.16.0.19": 65101,
+          "172.16.0.21": 65102,
+          "172.16.0.23": 65103,
+          "172.16.0.25": 65110,
+          "172.16.0.27": 65111,
+          "172.16.0.29": 65112,
+          "172.16.0.31": 65113
+        },
+        "networks": [
+          "192.168.1.0/24"
+        ]
+      },
+      "so_lien_ket": 9,
+      "lien_ket_duy_nhat": false
+    },
+    "webserver0_pod0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.1.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.0.1.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.0.1.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.0.1.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "python3"
+      ],
+      "role": "web_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "webserver0_pod1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.1.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.1.1.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.1.1.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.1.1.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "python3"
+      ],
+      "role": "web_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "webserver1_pod0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.2.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.0.2.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.0.2.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.0.2.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "python3"
+      ],
+      "role": "web_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "webserver1_pod1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.2.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.1.2.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.1.2.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.1.2.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "python3"
+      ],
+      "role": "web_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "webserver2_pod0": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.0.3.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.0.3.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.0.3.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.0.3.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "python3"
+      ],
+      "role": "web_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    },
+    "webserver2_pod1": {
+      "interfaces": {
+        "eth0": {
+          "state": "UP",
+          "ipv4": [
+            "10.1.3.2/24"
+          ]
+        }
+      },
+      "default_gateway": "10.1.3.1",
+      "routes": [
+        {
+          "dst": "default",
+          "gateway": "10.1.3.1",
+          "dev": "eth0",
+          "protocol": null,
+          "type": null
+        },
+        {
+          "dst": "10.1.3.0/24",
+          "gateway": null,
+          "dev": "eth0",
+          "protocol": "kernel",
+          "type": null
+        }
+      ],
+      "services": [
+        "python3"
+      ],
+      "role": "web_server",
+      "so_lien_ket": 1,
+      "lien_ket_duy_nhat": true
+    }
+  },
+  "links": [
+    {
+      "a": "dns_pod0:eth0",
+      "b": "leaf_router_0_0:eth4",
+      "subnet": "10.0.0.0/24",
+      "ip_a": "10.0.0.2",
+      "ip_b": "10.0.0.1"
+    },
+    {
+      "a": "leaf_router_0_1:eth4",
+      "b": "webserver0_pod0:eth0",
+      "subnet": "10.0.1.0/24",
+      "ip_a": "10.0.1.1",
+      "ip_b": "10.0.1.2"
+    },
+    {
+      "a": "leaf_router_0_2:eth4",
+      "b": "webserver1_pod0:eth0",
+      "subnet": "10.0.2.0/24",
+      "ip_a": "10.0.2.1",
+      "ip_b": "10.0.2.2"
+    },
+    {
+      "a": "leaf_router_0_3:eth4",
+      "b": "webserver2_pod0:eth0",
+      "subnet": "10.0.3.0/24",
+      "ip_a": "10.0.3.1",
+      "ip_b": "10.0.3.2"
+    },
+    {
+      "a": "dns_pod1:eth0",
+      "b": "leaf_router_1_0:eth4",
+      "subnet": "10.1.0.0/24",
+      "ip_a": "10.1.0.2",
+      "ip_b": "10.1.0.1"
+    },
+    {
+      "a": "leaf_router_1_1:eth4",
+      "b": "webserver0_pod1:eth0",
+      "subnet": "10.1.1.0/24",
+      "ip_a": "10.1.1.1",
+      "ip_b": "10.1.1.2"
+    },
+    {
+      "a": "leaf_router_1_2:eth4",
+      "b": "webserver1_pod1:eth0",
+      "subnet": "10.1.2.0/24",
+      "ip_a": "10.1.2.1",
+      "ip_b": "10.1.2.2"
+    },
+    {
+      "a": "leaf_router_1_3:eth4",
+      "b": "webserver2_pod1:eth0",
+      "subnet": "10.1.3.0/24",
+      "ip_a": "10.1.3.1",
+      "ip_b": "10.1.3.2"
+    },
+    {
+      "a": "spine_router_0_0:eth0",
+      "b": "super_spine_router_0:eth0",
+      "subnet": "172.16.0.0/31",
+      "ip_a": "172.16.0.1",
+      "ip_b": "172.16.0.0"
+    },
+    {
+      "a": "spine_router_1_1:eth0",
+      "b": "super_spine_router_0:eth5",
+      "subnet": "172.16.0.10/31",
+      "ip_a": "172.16.0.11",
+      "ip_b": "172.16.0.10"
+    },
+    {
+      "a": "spine_router_1_2:eth0",
+      "b": "super_spine_router_0:eth6",
+      "subnet": "172.16.0.12/31",
+      "ip_a": "172.16.0.13",
+      "ip_b": "172.16.0.12"
+    },
+    {
+      "a": "spine_router_1_3:eth0",
+      "b": "super_spine_router_0:eth7",
+      "subnet": "172.16.0.14/31",
+      "ip_a": "172.16.0.15",
+      "ip_b": "172.16.0.14"
+    },
+    {
+      "a": "spine_router_0_0:eth1",
+      "b": "super_spine_router_1:eth0",
+      "subnet": "172.16.0.16/31",
+      "ip_a": "172.16.0.17",
+      "ip_b": "172.16.0.16"
+    },
+    {
+      "a": "spine_router_0_1:eth1",
+      "b": "super_spine_router_1:eth1",
+      "subnet": "172.16.0.18/31",
+      "ip_a": "172.16.0.19",
+      "ip_b": "172.16.0.18"
+    },
+    {
+      "a": "spine_router_0_1:eth0",
+      "b": "super_spine_router_0:eth1",
+      "subnet": "172.16.0.2/31",
+      "ip_a": "172.16.0.3",
+      "ip_b": "172.16.0.2"
+    },
+    {
+      "a": "spine_router_0_2:eth1",
+      "b": "super_spine_router_1:eth2",
+      "subnet": "172.16.0.20/31",
+      "ip_a": "172.16.0.21",
+      "ip_b": "172.16.0.20"
+    },
+    {
+      "a": "spine_router_0_3:eth1",
+      "b": "super_spine_router_1:eth3",
+      "subnet": "172.16.0.22/31",
+      "ip_a": "172.16.0.23",
+      "ip_b": "172.16.0.22"
+    },
+    {
+      "a": "spine_router_1_0:eth1",
+      "b": "super_spine_router_1:eth4",
+      "subnet": "172.16.0.24/31",
+      "ip_a": "172.16.0.25",
+      "ip_b": "172.16.0.24"
+    },
+    {
+      "a": "spine_router_1_1:eth1",
+      "b": "super_spine_router_1:eth5",
+      "subnet": "172.16.0.26/31",
+      "ip_a": "172.16.0.27",
+      "ip_b": "172.16.0.26"
+    },
+    {
+      "a": "spine_router_1_2:eth1",
+      "b": "super_spine_router_1:eth6",
+      "subnet": "172.16.0.28/31",
+      "ip_a": "172.16.0.29",
+      "ip_b": "172.16.0.28"
+    },
+    {
+      "a": "spine_router_1_3:eth1",
+      "b": "super_spine_router_1:eth7",
+      "subnet": "172.16.0.30/31",
+      "ip_a": "172.16.0.31",
+      "ip_b": "172.16.0.30"
+    },
+    {
+      "a": "leaf_router_0_0:eth0",
+      "b": "spine_router_0_0:eth2",
+      "subnet": "172.16.0.32/31",
+      "ip_a": "172.16.0.33",
+      "ip_b": "172.16.0.32"
+    },
+    {
+      "a": "leaf_router_0_1:eth0",
+      "b": "spine_router_0_0:eth3",
+      "subnet": "172.16.0.34/31",
+      "ip_a": "172.16.0.35",
+      "ip_b": "172.16.0.34"
+    },
+    {
+      "a": "leaf_router_0_2:eth0",
+      "b": "spine_router_0_0:eth4",
+      "subnet": "172.16.0.36/31",
+      "ip_a": "172.16.0.37",
+      "ip_b": "172.16.0.36"
+    },
+    {
+      "a": "leaf_router_0_3:eth0",
+      "b": "spine_router_0_0:eth5",
+      "subnet": "172.16.0.38/31",
+      "ip_a": "172.16.0.39",
+      "ip_b": "172.16.0.38"
+    },
+    {
+      "a": "spine_router_0_2:eth0",
+      "b": "super_spine_router_0:eth2",
+      "subnet": "172.16.0.4/31",
+      "ip_a": "172.16.0.5",
+      "ip_b": "172.16.0.4"
+    },
+    {
+      "a": "leaf_router_0_0:eth1",
+      "b": "spine_router_0_1:eth2",
+      "subnet": "172.16.0.40/31",
+      "ip_a": "172.16.0.41",
+      "ip_b": "172.16.0.40"
+    },
+    {
+      "a": "leaf_router_0_1:eth1",
+      "b": "spine_router_0_1:eth3",
+      "subnet": "172.16.0.42/31",
+      "ip_a": "172.16.0.43",
+      "ip_b": "172.16.0.42"
+    },
+    {
+      "a": "leaf_router_0_2:eth1",
+      "b": "spine_router_0_1:eth4",
+      "subnet": "172.16.0.44/31",
+      "ip_a": "172.16.0.45",
+      "ip_b": "172.16.0.44"
+    },
+    {
+      "a": "leaf_router_0_3:eth1",
+      "b": "spine_router_0_1:eth5",
+      "subnet": "172.16.0.46/31",
+      "ip_a": "172.16.0.47",
+      "ip_b": "172.16.0.46"
+    },
+    {
+      "a": "leaf_router_0_0:eth2",
+      "b": "spine_router_0_2:eth2",
+      "subnet": "172.16.0.48/31",
+      "ip_a": "172.16.0.49",
+      "ip_b": "172.16.0.48"
+    },
+    {
+      "a": "leaf_router_0_1:eth2",
+      "b": "spine_router_0_2:eth3",
+      "subnet": "172.16.0.50/31",
+      "ip_a": "172.16.0.51",
+      "ip_b": "172.16.0.50"
+    },
+    {
+      "a": "leaf_router_0_2:eth2",
+      "b": "spine_router_0_2:eth4",
+      "subnet": "172.16.0.52/31",
+      "ip_a": "172.16.0.53",
+      "ip_b": "172.16.0.52"
+    },
+    {
+      "a": "leaf_router_0_3:eth2",
+      "b": "spine_router_0_2:eth5",
+      "subnet": "172.16.0.54/31",
+      "ip_a": "172.16.0.55",
+      "ip_b": "172.16.0.54"
+    },
+    {
+      "a": "leaf_router_0_0:eth3",
+      "b": "spine_router_0_3:eth2",
+      "subnet": "172.16.0.56/31",
+      "ip_a": "172.16.0.57",
+      "ip_b": "172.16.0.56"
+    },
+    {
+      "a": "leaf_router_0_1:eth3",
+      "b": "spine_router_0_3:eth3",
+      "subnet": "172.16.0.58/31",
+      "ip_a": "172.16.0.59",
+      "ip_b": "172.16.0.58"
+    },
+    {
+      "a": "spine_router_0_3:eth0",
+      "b": "super_spine_router_0:eth3",
+      "subnet": "172.16.0.6/31",
+      "ip_a": "172.16.0.7",
+      "ip_b": "172.16.0.6"
+    },
+    {
+      "a": "leaf_router_0_2:eth3",
+      "b": "spine_router_0_3:eth4",
+      "subnet": "172.16.0.60/31",
+      "ip_a": "172.16.0.61",
+      "ip_b": "172.16.0.60"
+    },
+    {
+      "a": "leaf_router_0_3:eth3",
+      "b": "spine_router_0_3:eth5",
+      "subnet": "172.16.0.62/31",
+      "ip_a": "172.16.0.63",
+      "ip_b": "172.16.0.62"
+    },
+    {
+      "a": "leaf_router_1_0:eth0",
+      "b": "spine_router_1_0:eth2",
+      "subnet": "172.16.0.64/31",
+      "ip_a": "172.16.0.65",
+      "ip_b": "172.16.0.64"
+    },
+    {
+      "a": "leaf_router_1_1:eth0",
+      "b": "spine_router_1_0:eth3",
+      "subnet": "172.16.0.66/31",
+      "ip_a": "172.16.0.67",
+      "ip_b": "172.16.0.66"
+    },
+    {
+      "a": "leaf_router_1_2:eth0",
+      "b": "spine_router_1_0:eth4",
+      "subnet": "172.16.0.68/31",
+      "ip_a": "172.16.0.69",
+      "ip_b": "172.16.0.68"
+    },
+    {
+      "a": "leaf_router_1_3:eth0",
+      "b": "spine_router_1_0:eth5",
+      "subnet": "172.16.0.70/31",
+      "ip_a": "172.16.0.71",
+      "ip_b": "172.16.0.70"
+    },
+    {
+      "a": "leaf_router_1_0:eth1",
+      "b": "spine_router_1_1:eth2",
+      "subnet": "172.16.0.72/31",
+      "ip_a": "172.16.0.73",
+      "ip_b": "172.16.0.72"
+    },
+    {
+      "a": "leaf_router_1_1:eth1",
+      "b": "spine_router_1_1:eth3",
+      "subnet": "172.16.0.74/31",
+      "ip_a": "172.16.0.75",
+      "ip_b": "172.16.0.74"
+    },
+    {
+      "a": "leaf_router_1_2:eth1",
+      "b": "spine_router_1_1:eth4",
+      "subnet": "172.16.0.76/31",
+      "ip_a": "172.16.0.77",
+      "ip_b": "172.16.0.76"
+    },
+    {
+      "a": "leaf_router_1_3:eth1",
+      "b": "spine_router_1_1:eth5",
+      "subnet": "172.16.0.78/31",
+      "ip_a": "172.16.0.79",
+      "ip_b": "172.16.0.78"
+    },
+    {
+      "a": "spine_router_1_0:eth0",
+      "b": "super_spine_router_0:eth4",
+      "subnet": "172.16.0.8/31",
+      "ip_a": "172.16.0.9",
+      "ip_b": "172.16.0.8"
+    },
+    {
+      "a": "leaf_router_1_0:eth2",
+      "b": "spine_router_1_2:eth2",
+      "subnet": "172.16.0.80/31",
+      "ip_a": "172.16.0.81",
+      "ip_b": "172.16.0.80"
+    },
+    {
+      "a": "leaf_router_1_1:eth2",
+      "b": "spine_router_1_2:eth3",
+      "subnet": "172.16.0.82/31",
+      "ip_a": "172.16.0.83",
+      "ip_b": "172.16.0.82"
+    },
+    {
+      "a": "leaf_router_1_2:eth2",
+      "b": "spine_router_1_2:eth4",
+      "subnet": "172.16.0.84/31",
+      "ip_a": "172.16.0.85",
+      "ip_b": "172.16.0.84"
+    },
+    {
+      "a": "leaf_router_1_3:eth2",
+      "b": "spine_router_1_2:eth5",
+      "subnet": "172.16.0.86/31",
+      "ip_a": "172.16.0.87",
+      "ip_b": "172.16.0.86"
+    },
+    {
+      "a": "leaf_router_1_0:eth3",
+      "b": "spine_router_1_3:eth2",
+      "subnet": "172.16.0.88/31",
+      "ip_a": "172.16.0.89",
+      "ip_b": "172.16.0.88"
+    },
+    {
+      "a": "leaf_router_1_1:eth3",
+      "b": "spine_router_1_3:eth3",
+      "subnet": "172.16.0.90/31",
+      "ip_a": "172.16.0.91",
+      "ip_b": "172.16.0.90"
+    },
+    {
+      "a": "leaf_router_1_2:eth3",
+      "b": "spine_router_1_3:eth4",
+      "subnet": "172.16.0.92/31",
+      "ip_a": "172.16.0.93",
+      "ip_b": "172.16.0.92"
+    },
+    {
+      "a": "leaf_router_1_3:eth3",
+      "b": "spine_router_1_3:eth5",
+      "subnet": "172.16.0.94/31",
+      "ip_a": "172.16.0.95",
+      "ip_b": "172.16.0.94"
+    },
+    {
+      "a": "client_0:eth0",
+      "b": "super_spine_router_0:eth8",
+      "subnet": "192.168.0.0/24",
+      "ip_a": "192.168.0.2",
+      "ip_b": "192.168.0.1"
+    },
+    {
+      "a": "client_1:eth0",
+      "b": "super_spine_router_1:eth8",
+      "subnet": "192.168.1.0/24",
+      "ip_a": "192.168.1.2",
+      "ip_b": "192.168.1.1"
+    }
+  ],
+  "clients_hop_le": [
+    "192.168.0.2",
+    "192.168.1.2"
+  ]
+}

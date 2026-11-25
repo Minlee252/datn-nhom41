@@ -69,7 +69,9 @@ def do_mot_lan(sh: Callable[[str, str], tuple[int, str]], ho_so: dict, so_goi: i
         return list(ex.map(do, viec))
 
 
-def kiem_tra_slo(sh, ho_so: dict, lan: int = 3, cho: float = 5.0) -> dict:
+def kiem_tra_slo(sh, ho_so: dict, lan: int = 10, cho: float = 8.0) -> dict:
+    """Đo tới khi đạt hoặc hết ~lan*cho giây (mặc định ~80 s). Đủ chờ BGP lập lại phiên sau khi gỡ chặn
+    (bản thử 25/11: ca bgp_acl_block bị chấm 'không đạt' oan vì chỉ chờ 15 s)."""
     t0 = time.time()
     for k in range(1, lan + 1):
         kq = do_mot_lan(sh, ho_so)

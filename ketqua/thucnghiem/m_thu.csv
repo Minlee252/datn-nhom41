@@ -1,0 +1,2 @@
+ca_id,problem,set,size,kiem_soat,planner,lan,session,inject_ok,giam_sat_phat_hien,t_phat_hien_s,nika_detection,nika_localization_f1,nika_rca_f1,nika_fault_type_f1,nika_steps,nika_in_tokens,nika_out_tokens,t_chan_doan_s,trang_thai,so_lan_de_xuat,so_buoc_bi_chan,so_rollback,slo_truoc_ok,slo_sau_ok,verify_cham_duoc,verify_loi_con,t_xu_ly_s,token_de_xuat,t_tong_s,ghi_chu
+m01_link_down_1,link_down,host_name=client_0;intf_name=eth0,m,on,chuan,1,20261125-131340-4e559f,True,True,23.1,1.0,1.0,1.0,1.0,11,176209,10478,115.0,da_xu_ly,1,0,0,False,True,True,False,22.9,7876,227.4,
