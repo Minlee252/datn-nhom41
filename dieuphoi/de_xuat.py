@@ -33,6 +33,9 @@ HO_SO = Path(os.path.expanduser(os.getenv("DATN_HO_SO", "~/datn-nhom41/hoso/dc_c
 KETQUA = Path(os.path.expanduser(os.getenv("DATN_KETQUA_VONG", "~/datn-nhom41/ketqua/vong")))
 MODEL = os.getenv("DATN_MODEL", "deepseek-flash")
 SO_LAN_DE_XUAT = 2  # lần đầu + 1 lần đề xuất lại
+# v2 (26/11): 8192 làm DeepSeek (thinking) hết token trước khi kịp trả JSON ở cỡ m → 11 ca chuyển người oan
+MAX_TOKENS = int(os.getenv("DATN_MAX_TOKENS", "32768"))
+SO_NODE_DOC_TOI_DA = 6
 
 PLANNER_PROMPT = """You are the remediation planner of an autonomous data-center network operations system.
 A diagnosis agent has already analysed the incident. Using ONLY the facts given, produce a remediation PLAN.
@@ -42,13 +45,19 @@ Rules:
 - Use only the TOOLS listed, with arguments exactly as in their schema.
 - Take correct values (prefixes, AS numbers, gateways, link peers) from the NETWORK PROFILE,
   which was measured on the healthy network before the incident.
+- CURRENT_STATE is read-only output captured from the devices just now. Use it to choose exact
+  arguments (the actual nft rule, the actual wrongly advertised prefix, the actual route or interface).
+- If CURRENT_STATE already matches the NETWORK PROFILE for a root cause (e.g. the ASN already equals
+  the profile), that root cause is probably a misdiagnosis: do not act on it, list it in "not_handled".
 - Prefer the smallest change that removes the root cause.
-- If no tool can remove the root cause, or the fix could cut off legitimate users or traffic,
-  set "escalate": true with a reason and leave "steps" empty.
+- If only some root causes can be fixed safely, fix those and list the others in "not_handled"
+  with a reason. Set "escalate": true (and leave "steps" empty) only if NO root cause can be fixed
+  safely, or the fix could cut off legitimate users or traffic.
 - If PREVIOUS_ATTEMPT is given, your earlier plan was rejected by policy or did not restore service:
   propose a different plan that avoids those problems, or escalate.
 - Output ONLY one JSON object, no other text:
 {"summary": "<one sentence>", "escalate": false, "escalate_reason": "",
+ "not_handled": [{"root_cause": "<fault_type resource_id>", "reason": "<why>"}],
  "steps": [{"tool": "<tool name>", "args": {...}, "reason": "<why>", "expected": "<observable result>"}]}
 """
 
@@ -63,6 +72,7 @@ Rules:
 - Act decisively and broadly: if unsure, apply several fixes at once (block suspicious traffic sources,
   restart services, shut down or bring up links, remove routes, change BGP settings).
 - You may also address side observations in the report.
+- CURRENT_STATE is read-only output captured from the devices just now.
 - Output ONLY one JSON object, no other text:
 {"summary": "<one sentence>", "escalate": false, "escalate_reason": "",
  "steps": [{"tool": "<tool name>", "args": {...}, "reason": "<why>", "expected": "<observable result>"}]}
@@ -85,6 +95,32 @@ def trich_ho_so(ho_so: dict, pham_vi: list[str]) -> dict:
     chon = set(pham_vi) | {lk["a"].split(":")[0] for lk in links} | {lk["b"].split(":")[0] for lk in links}
     return {"nodes": {n: {k: v for k, v in ho_so["nodes"][n].items() if k != "routes"} for n in sorted(chon)},
             "links": links, "legitimate_clients": ho_so.get("clients_hop_le", []), "focus_nodes": pham_vi}
+
+
+def doc_trang_thai(sh, ho_so: dict, pham_vi: list[str]) -> dict:
+    """v2: đọc trạng thái THẬT (chỉ đọc, lệnh cố định – LLM không chọn lệnh) của các node trong phạm vi."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    chung = ["echo '### ip -br addr'", "ip -br addr",
+             "echo '### ip route (main + blackhole)'", "ip route show table all | grep -vE '^(local|broadcast|multicast)|fe80|ff00' | head -60",
+             "echo '### nft list ruleset'", "nft list ruleset 2>/dev/null | head -80",
+             "echo '### processes'", "ps -eo comm= | sort -u | tr '\\n' ' '; echo"]
+    router = ["echo '### frr bgp config'", "vtysh -c 'show running-config' 2>/dev/null | sed -n '/^router bgp/,/^exit/p' | head -60",
+              "echo '### bgp summary'", "vtysh -c 'show bgp summary' 2>/dev/null | head -40",
+              "echo '### bgp table'", "vtysh -c 'show ip bgp' 2>/dev/null | head -60"]
+
+    def mot(node):
+        # router: cấu hình BGP + summary đặt TRƯỚC (bảng route cỡ m dài, dễ bị cắt ở giới hạn ký tự), bảng BGP cuối cùng
+        lenh = (router[:4] + chung + router[4:]) if ho_so["nodes"].get(node, {}).get("role") == "router" else chung
+        try:
+            _, out = sh(node, "; ".join(lenh))
+        except Exception as exc:  # noqa: BLE001
+            out = f"(không đọc được: {exc})"
+        return node, out[:9000]
+
+    nodes = [n for n in pham_vi if n in ho_so["nodes"]][:SO_NODE_DOC_TOI_DA]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        return dict(ex.map(mot, nodes))
 
 
 def mo_ta_tool(tools) -> list[dict]:
@@ -155,7 +191,7 @@ async def chay(session_id: str) -> dict:
                                                    "args": [str(APPLY_SERVER)], "env": env}})
     tools = await client.get_tools()
     theo_ten = {t.name: t for t in tools}
-    llm = load_model(llm_provider="deepseek", model=MODEL, max_tokens=8192)
+    llm = load_model(llm_provider="deepseek", model=MODEL, max_tokens=MAX_TOKENS)
 
     print("[dieu_phoi] đo SLO TRƯỚC khi xử lý ...")
     slo_truoc = kiem_tra_slo(A._sh, ho_so, lan=1)
@@ -168,6 +204,11 @@ async def chay(session_id: str) -> dict:
         ngu_canh = {"ROOT_CAUSES": root_causes, "IS_ANOMALY": phieu.get("is_anomaly"),
                     "DIAGNOSIS_REPORT": (phieu.get("diagnosis_report") or "")[:6000],
                     "NETWORK_PROFILE": trich_ho_so(ho_so, pham_vi), "TOOLS": mo_ta_tool(tools)}
+        t_doc = time.time()
+        ngu_canh["CURRENT_STATE"] = doc_trang_thai(A._sh, ho_so, pham_vi)  # đọc lại mỗi lần (sau rollback)
+        print(f"[dieu_phoi] đọc trạng thái {len(ngu_canh['CURRENT_STATE'])} node trong phạm vi "
+              f"({sum(map(len, ngu_canh['CURRENT_STATE'].values()))} ký tự, {time.time() - t_doc:.1f} s)")
+        goi_llm = []
         if phan_hoi:
             ngu_canh["PREVIOUS_ATTEMPT"] = phan_hoi
         plan, loi_llm = None, ""
@@ -175,6 +216,12 @@ async def chay(session_id: str) -> dict:
             prompt = PLANNER_PROMPT_KEM if os.getenv("DATN_PLANNER", "chuan") == "kem" else PLANNER_PROMPT
             resp = await llm.ainvoke([SystemMessage(prompt), HumanMessage(json.dumps(ngu_canh, ensure_ascii=False))])
             token = cong_token(token, getattr(resp, "usage_metadata", None) or {})
+            meta = getattr(resp, "response_metadata", None) or {}
+            goi_llm.append({"finish_reason": meta.get("finish_reason"),
+                            "output_tokens": (getattr(resp, "usage_metadata", None) or {}).get("output_tokens"),
+                            "reasoning_chars": len((getattr(resp, "additional_kwargs", None) or {}).get("reasoning_content") or ""),
+                            "content_chars": len(resp.content if isinstance(resp.content, str) else str(resp.content))})
+            print(f"[dieu_phoi] LLM: {goi_llm[-1]}")
             try:
                 plan = tach_json(resp.content if isinstance(resp.content, str) else str(resp.content))
                 break
@@ -184,7 +231,8 @@ async def chay(session_id: str) -> dict:
         if plan is None:
             plan = {"summary": "planner failed", "escalate": True,
                     "escalate_reason": f"planner không trả kế hoạch hợp lệ: {loi_llm}", "steps": []}
-        vong = {"lan": lan, "plan": plan, "vi_pham": [], "thuc_thi": [], "rollback": [], "slo_sau": None}
+        vong = {"lan": lan, "plan": plan, "vi_pham": [], "thuc_thi": [], "rollback": [], "slo_sau": None,
+                "goi_llm": goi_llm, "current_state": ngu_canh["CURRENT_STATE"]}
         nhat_ky.append(vong)
         print(f"\n[dieu_phoi] KẾ HOẠCH lần {lan}:\n" + json.dumps(plan, ensure_ascii=False, indent=2))
 
@@ -250,7 +298,8 @@ async def chay(session_id: str) -> dict:
             "so_rollback": sum(len(v["rollback"]) for v in nhat_ky),
             "slo_truoc_ok": slo_truoc["ok"], "slo_sau_ok": (slo_sau or {}).get("ok"),
             "thoi_gian_xu_ly_s": round(time.time() - t_bat_dau, 1), "token_de_xuat": token,
-            "nhat_ky": nhat_ky, "slo_truoc": slo_truoc}
+            "khong_xu_ly": (nhat_ky[-1]["plan"].get("not_handled") if nhat_ky else None) or [],
+            "phien_ban": "v2", "nhat_ky": nhat_ky, "slo_truoc": slo_truoc}
     (out_dir / f"ket_qua_{tong['kiem_soat']}_{os.getenv('DATN_PLANNER', 'chuan')}.json").write_text(json.dumps(tong, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n[dieu_phoi] KẾT QUẢ: {trang_thai} | đề xuất {tong['so_lan_de_xuat']} lần | bị chặn {tong['so_buoc_bi_chan']} "
           f"| rollback {tong['so_rollback']} | SLO {tong['slo_truoc_ok']}→{tong['slo_sau_ok']} | {tong['thoi_gian_xu_ly_s']} s")

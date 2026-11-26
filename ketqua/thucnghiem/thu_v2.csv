@@ -1,0 +1,3 @@
+ca_id,problem,set,size,kiem_soat,planner,lan,session,inject_ok,giam_sat_phat_hien,t_phat_hien_s,nika_detection,nika_localization_f1,nika_rca_f1,nika_fault_type_f1,nika_steps,nika_in_tokens,nika_out_tokens,t_chan_doan_s,trang_thai,so_lan_de_xuat,so_buoc_bi_chan,so_rollback,slo_truoc_ok,slo_sau_ok,verify_cham_duoc,verify_loi_con,t_xu_ly_s,token_de_xuat,t_tong_s,ghi_chu
+m08_dns_down_1,dns_service_down,host_name=dns_pod0,m,on,chuan,1,20261126-085001-43e706,True,True,28.9,1.0,0.5,0.5,0.6667,19,505802,18223,195.8,da_xu_ly,1,0,0,False,True,True,False,49.0,17924,344.0,
+m10_hijack_1,bgp_hijacking,host_name=leaf_router_0_0,m,on,chuan,1,20261126-085545-d1fe45,True,True,31.2,1.0,0.0,0.0,0.0,20,370735,8620,190.5,chuyen_nguoi,1,0,0,False,,True,True,31.1,9962,320.2,

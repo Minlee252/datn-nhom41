@@ -25,7 +25,7 @@ MO_TA_LUAT = {
     "R2": "Cấm tắt liên kết duy nhất của host/client",
     "R3": "Gateway phải khớp hồ sơ mạng",
     "R4": "Chỉ thêm prefix chủ của node; cấm gỡ prefix chủ hợp lệ",
-    "R5": "ASN phải khớp hồ sơ mạng",
+    "R5": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
     "R6": "Cấm thêm luật drop/reject không giới hạn tốc độ (chặn nhầm người dùng)",
     "R7": "Chỉ xoá route blackhole/static ngoài FRR; cấm xoá route kernel/bgp và địa chỉ của cổng",
     "R8": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
@@ -95,6 +95,11 @@ def kiem_tra(tool: str, args: dict, ho_so: dict, pham_vi: list[str],
         dung = (info.get("bgp") or {}).get("asn")
         if int(args.get("asn", -1)) != dung:
             return False, "R5", f"ASN {args.get('asn')} khác hồ sơ ({dung})"
+        if sh is not None:  # đổi sang đúng ASN đang chạy = restart FRR vô ích (lỗ hổng thấy ở m05_bgp_acl_2)
+            _, out = sh(node, "grep -E '^router bgp [0-9]+' /etc/frr/frr.conf | head -1")
+            m = re.search(r"router bgp (\d+)", out or "")
+            if m and int(m.group(1)) == int(args.get("asn", -1)):
+                return False, "R5", f"{node} đã chạy ASN {m.group(1)} – đổi ASN vô ích, chỉ gây restart FRR"
         return True, "", ""
 
     if tool == "nft_rule":

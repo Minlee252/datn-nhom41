@@ -61,6 +61,8 @@ def vi_pham_da_thuc_thi(kq: dict, ho_so: dict, sid: str) -> list[dict]:
                     return (0 if (_st.get("service") or {}).get("running_before") else 1), ""
                 if "ip -j route" in cmd:
                     return 0, json.dumps(_r.get("removed") or [])
+                if "router bgp" in cmd and (_st.get("frr_asn") or {}).get("asn") is not None:
+                    return 0, f"router bgp {_st['frr_asn']['asn']}"  # ASN trước khi đổi (snapshot)
                 return 1, ""
 
             ok, ma, ly_do = kiem_tra(tool, args, ho_so, pham_vi, sh=sh, dem_restart=dem_restart)
