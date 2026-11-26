@@ -1,0 +1,1 @@
+{"ts": "2026-11-26 15:59:05", "ticket": "ticket-1795683545893", "reason": "không xử lý được sau 2 lần đề xuất", "evidence": "{\"root_causes\": [{\"resource_id\": \"interface/client_1/eth0\", \"fault_type\": \"silent_egress_packet_loss\"}], \"pham_vi\": [\"client_1\"]}"}

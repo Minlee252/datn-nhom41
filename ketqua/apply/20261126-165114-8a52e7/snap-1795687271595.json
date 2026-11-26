@@ -1,0 +1,16 @@
+{
+  "id": "snap-1795687271595",
+  "tool": "frr_bgp_network",
+  "params": {
+    "node": "super_spine_router_1",
+    "action": "add",
+    "prefix": "192.168.1.0/24"
+  },
+  "state": {
+    "frr_network": {
+      "node": "super_spine_router_1",
+      "prefix": "192.168.1.0/24",
+      "present_before": true
+    }
+  }
+}

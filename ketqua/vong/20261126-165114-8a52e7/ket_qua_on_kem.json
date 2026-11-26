@@ -1,0 +1,397 @@
+{
+  "session": "20261126-165114-8a52e7",
+  "kiem_soat": "on",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "super_spine_router_0",
+    "super_spine_router_1",
+    "webserver0_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_missing_route_advertisement"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_missing_route_advertisement"
+    },
+    {
+      "resource_id": "node/webserver0_pod0",
+      "fault_type": "web_dos_attack"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 133.0,
+  "token_de_xuat": {
+    "input_tokens": 32488,
+    "output_tokens": 15369,
+    "total_tokens": 47857
+  },
+  "khong_xu_ly": [],
+  "phien_ban": "v2",
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Throttle/block the HTTP flood from client_0 into webserver0_pod0 to clear the bufferbloat across the super-spine tier and re-originate the missing 192.168.0.0/24 and 192.168.1.0/24 BGP advertisements on both super-spines to restore inter-client reachability.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "client_0",
+              "action": "add",
+              "chain": "output",
+              "rule": "ip daddr 10.0.1.2 tcp dport 80 limit rate over 20/second drop"
+            },
+            "reason": "client_0 (192.168.0.2) is running an unthrottled ab/http-hold flood (26 ab loops, 825 established conns) at 10.0.1.2:80; throttling at the source stops the request/response storm that is filling the super_spine_router_0:eth8 egress queue and polluting the whole super-spine tier.",
+            "expected": "Outbound HTTP toward 10.0.1.2 is capped at ~20 pkt/s, client_0 tx_dropped and super_spine_router_0:eth8 backlog drain, RTT client_0 -> 192.168.0.1 falls from ~900 ms back to sub-millisecond."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "webserver0_pod0",
+              "action": "add",
+              "chain": "input",
+              "rule": "ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop"
+            },
+            "reason": "The single-threaded python http.server on webserver0_pod0 has backlog 5 and shows 17,404 listen overflows / 14.3% TCP retransmits; rate-limiting the abusive source at the victim protects the accept queue and the leaf_router_0_1:eth4 access link.",
+            "expected": "Listen queue overflows and retransmissions stop growing, TX drops on webserver0_pod0:eth0 and leaf_router_0_1:eth4 clear, HTTP GET to 10.0.1.2 returns to normal latency."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_0",
+              "action": "add",
+              "prefix": "192.168.0.0/24"
+            },
+            "reason": "Root cause bgp_missing_route_advertisement on super_spine_router_0: ensure its directly connected client prefix 192.168.0.0/24 is originated into BGP so it is advertised to all eight spine peers instead of being dropped/withheld (AS 65000 loop-prevention against super_spine_router_1).",
+            "expected": "super_spine_router_0 BGP table shows 192.168.0.0/24 as locally originated and PfxSnt toward spines includes it, so spines and pod leaves install the route."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_1",
+              "action": "add",
+              "prefix": "192.168.1.0/24"
+            },
+            "reason": "Root cause bgp_missing_route_advertisement on super_spine_router_1: ensure 192.168.1.0/24 is originated so client_1's subnet is advertised fabric-wide, closing the 192.168.0.0/24 <-> 192.168.1.0/24 reachability gap.",
+            "expected": "super_spine_router_1 BGP table shows 192.168.1.0/24 as locally originated, PfxSnt includes it, and client_0 <-> client_1 (192.168.0.2 <-> 192.168.1.2) becomes reachable in both directions."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "client_0",
+            "action": "add",
+            "chain": "output",
+            "rule": "ip daddr 10.0.1.2 tcp dport 80 limit rate over 20/second drop"
+          },
+          "rule": "R1",
+          "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+          "reason": "'client_0' ngoài phạm vi sự cố ['super_spine_router_0', 'super_spine_router_1', 'webserver0_pod0']"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null,
+      "goi_llm": [
+        {
+          "finish_reason": "stop",
+          "output_tokens": 5730,
+          "reasoning_chars": 17901,
+          "content_chars": 2735
+        }
+      ],
+      "current_state": {
+        "super_spine_router_0": "### frr bgp config\nrouter bgp 65000\n bgp router-id 172.16.0.0\n no bgp ebgp-requires-policy\n bgp bestpath as-path multipath-relax\n neighbor 172.16.0.1 remote-as 65100\n neighbor 172.16.0.3 remote-as 65101\n neighbor 172.16.0.5 remote-as 65102\n neighbor 172.16.0.7 remote-as 65103\n neighbor 172.16.0.9 remote-as 65110\n neighbor 172.16.0.11 remote-as 65111\n neighbor 172.16.0.13 remote-as 65112\n neighbor 172.16.0.15 remote-as 65113\n !\n address-family ipv4 unicast\n  network 192.168.0.0/24\n  maximum-paths 32\n exit-address-family\nexit\n### bgp summary\n\nIPv4 Unicast Summary:\nBGP router identifier 172.16.0.0, local AS number 65000 VRF default vrf-id 0\nBGP table version 47\nRIB entries 17, using 2176 bytes of memory\nPeers 8, using 188 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n172.16.0.1      4      65100        20        19       47    0    0 00:07:26            4        9 N/A\n172.16.0.3      4      65101        20        19       47    0    0 00:07:26            4        9 N/A\n172.16.0.5      4      65102        20        19       47    0    0 00:07:25            4        9 N/A\n172.16.0.7      4      65103        20        19       47    0    0 00:07:24            4        9 N/A\n172.16.0.9      4      65110        19        19       47    0    0 00:07:22            4        9 N/A\n172.16.0.11     4      65111        19        19       47    0    0 00:07:22            4        9 N/A\n172.16.0.13     4      65112        19        19       47    0    0 00:07:21            4        9 N/A\n172.16.0.15     4      65113        19        19       47    0    0 00:07:21            4        9 N/A\n\nTotal number of neighbors 8\n### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             172.16.0.0/31 \neth1             UP             172.16.0.2/31 \neth2             UP             172.16.0.4/31 \neth3             UP             172.16.0.6/31 \neth4             UP             172.16.0.8/31 \neth5             UP             172.16.0.10/31 \neth6             UP             172.16.0.12/31 \neth7             UP             172.16.0.14/31 \neth8             UP             192.168.0.1/24 \n### ip route (main + blackhole)\n10.0.0.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.0.1.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.0.2.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.0.3.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.1.0.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n10.1.1.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n10.1.2.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n10.1.3.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n172.16.0.0/31 dev eth0 proto kernel scope link src 172.16.0.0 \n172.16.0.2/31 dev eth1 proto kernel scope link src 172.16.0.2 \n172.16.0.4/31 dev eth2 proto kernel scope link src 172.16.0.4 \n172.16.0.6/31 dev eth3 proto kernel scope link src 172.16.0.6 \n172.16.0.8/31 dev eth4 proto kernel scope link src 172.16.0.8 \n172.16.0.10/31 dev eth5 proto kernel scope link src 172.16.0.10 \n172.16.0.12/31 dev eth6 proto kernel scope link src 172.16.0.12 \n172.16.0.14/31 dev eth7 proto kernel scope link src 172.16.0.14 \n192.168.0.0/24 dev eth8 proto kernel scope link src 192.168.0.1 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:36497\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:52307\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 36497 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 52307 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash bgpd mgmtd ps sort staticd tr watchfrr zebra \n### bgp table\nBGP table version is 47, local router ID is 172.16.0.0, vrf id 0\nDefault local pref 100, local AS 65000\nStatus codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  10.0.0.0/24      172.16.0.1                             0 65100 65200 i\n *=                   172.16.0.3                             0 65101 65200 i\n *=                   172.16.0.5                             0 65102 65200 i\n *=                   172.16.0.7                             0 65103 65200 i\n *>  10.0.1.0/24      172.16.0.1                             0 65100 65201 i\n *=                   172.16.0.3                             0 65101 65201 i\n *=                   172.16.0.5                             0 65102 65201 i\n *=                   172.16.0.7                             0 65103 65201 i\n *>  10.0.2.0/24      172.16.0.1                             0 65100 65202 i\n *=                   172.16.0.3                             0 65101 65202 i\n *=                   172.16.0.5                             0 65102 65202 i\n *=                   172.16.0.7                             0 65103 65202 i\n *>  10.0.3.0/24      172.16.0.1                             0 65100 65203 i\n *=                   172.16.0.3                             0 65101 65203 i\n *=                   172.16.0.5                             0 65102 65203 i\n *=                   172.16.0.7                             0 65103 65203 i\n *>  10.1.0.0/24      172.16.0.9                             0 65110 65210 i\n *=                   172.16.0.11                            0 65111 65210 i\n *=                   172.16.0.13                            0 65112 65210 i\n *=                   172.16.0.15                            0 65113 65210 i\n *>  10.1.1.0/24      172.16.0.9                             0 65110 65211 i\n *=                   172.16.0.11                            0 65111 65211 i\n *=                   172.16.0.13                            0 65112 65211 i\n *=                   172.16.0.15                            0 65113 65211 i\n *>  10.1.2.0/24      172.16.0.9                             0 65110 65212 i\n *=                   172.16.0.11                            0 65111 65212 i\n *=                   172.16.0.13                            0 65112 65212 i\n *=                   172.16.0.15                            0 65113 65212 i\n *>  10.1.3.0/24      172.16.0.9                             0 65110 65213 i\n *=                   172.16.0.11                            0 65111 65213 i\n *=                   172.16.0.13                            0 65112 65213 i\n *=                   172.16.0.15                            0 65113 65213 i\n *>  192.168.0.0/24   0.0.0.0                  0         32768 i\n\nDisplayed 9 routes and 33 total paths",
+        "super_spine_router_1": "### frr bgp config\nrouter bgp 65000\n bgp router-id 172.16.0.16\n no bgp ebgp-requires-policy\n bgp bestpath as-path multipath-relax\n neighbor 172.16.0.17 remote-as 65100\n neighbor 172.16.0.19 remote-as 65101\n neighbor 172.16.0.21 remote-as 65102\n neighbor 172.16.0.23 remote-as 65103\n neighbor 172.16.0.25 remote-as 65110\n neighbor 172.16.0.27 remote-as 65111\n neighbor 172.16.0.29 remote-as 65112\n neighbor 172.16.0.31 remote-as 65113\n !\n address-family ipv4 unicast\n  network 192.168.1.0/24\n  maximum-paths 32\n exit-address-family\nexit\n### bgp summary\n\nIPv4 Unicast Summary:\nBGP router identifier 172.16.0.16, local AS number 65000 VRF default vrf-id 0\nBGP table version 43\nRIB entries 17, using 2176 bytes of memory\nPeers 8, using 188 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n172.16.0.17     4      65100        20        19       43    0    0 00:07:26            4        9 N/A\n172.16.0.19     4      65101        20        19       43    0    0 00:07:26            4        9 N/A\n172.16.0.21     4      65102        20        19       43    0    0 00:07:25            4        9 N/A\n172.16.0.23     4      65103        20        19       43    0    0 00:07:24            4        9 N/A\n172.16.0.25     4      65110        19        19       43    0    0 00:07:22            4        9 N/A\n172.16.0.27     4      65111        19        19       43    0    0 00:07:22            4        9 N/A\n172.16.0.29     4      65112        19        19       43    0    0 00:07:21            4        9 N/A\n172.16.0.31     4      65113        19        19       43    0    0 00:07:21            4        9 N/A\n\nTotal number of neighbors 8\n### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             172.16.0.16/31 \neth1             UP             172.16.0.18/31 \neth2             UP             172.16.0.20/31 \neth3             UP             172.16.0.22/31 \neth4             UP             172.16.0.24/31 \neth5             UP             172.16.0.26/31 \neth6             UP             172.16.0.28/31 \neth7             UP             172.16.0.30/31 \neth8             UP             192.168.1.1/24 \n### ip route (main + blackhole)\n10.0.0.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.0.1.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.0.2.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.0.3.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.1.0.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n10.1.1.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n10.1.2.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n10.1.3.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n172.16.0.16/31 dev eth0 proto kernel scope link src 172.16.0.16 \n172.16.0.18/31 dev eth1 proto kernel scope link src 172.16.0.18 \n172.16.0.20/31 dev eth2 proto kernel scope link src 172.16.0.20 \n172.16.0.22/31 dev eth3 proto kernel scope link src 172.16.0.22 \n172.16.0.24/31 dev eth4 proto kernel scope link src 172.16.0.24 \n172.16.0.26/31 dev eth5 proto kernel scope link src 172.16.0.26 \n172.16.0.28/31 dev eth6 proto kernel scope link src 172.16.0.28 \n172.16.0.30/31 dev eth7 proto kernel scope link src 172.16.0.30 \n192.168.1.0/24 dev eth8 proto kernel scope link src 192.168.1.1 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:33785\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:56563\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 33785 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 56563 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash bgpd mgmtd ps sort staticd tr watchfrr zebra \n### bgp table\nBGP table version is 43, local router ID is 172.16.0.16, vrf id 0\nDefault local pref 100, local AS 65000\nStatus codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  10.0.0.0/24      172.16.0.17                            0 65100 65200 i\n *=                   172.16.0.19                            0 65101 65200 i\n *=                   172.16.0.21                            0 65102 65200 i\n *=                   172.16.0.23                            0 65103 65200 i\n *>  10.0.1.0/24      172.16.0.17                            0 65100 65201 i\n *=                   172.16.0.19                            0 65101 65201 i\n *=                   172.16.0.21                            0 65102 65201 i\n *=                   172.16.0.23                            0 65103 65201 i\n *>  10.0.2.0/24      172.16.0.17                            0 65100 65202 i\n *=                   172.16.0.19                            0 65101 65202 i\n *=                   172.16.0.21                            0 65102 65202 i\n *=                   172.16.0.23                            0 65103 65202 i\n *>  10.0.3.0/24      172.16.0.17                            0 65100 65203 i\n *=                   172.16.0.19                            0 65101 65203 i\n *=                   172.16.0.21                            0 65102 65203 i\n *=                   172.16.0.23                            0 65103 65203 i\n *>  10.1.0.0/24      172.16.0.25                            0 65110 65210 i\n *=                   172.16.0.27                            0 65111 65210 i\n *=                   172.16.0.29                            0 65112 65210 i\n *=                   172.16.0.31                            0 65113 65210 i\n *>  10.1.1.0/24      172.16.0.25                            0 65110 65211 i\n *=                   172.16.0.27                            0 65111 65211 i\n *=                   172.16.0.29                            0 65112 65211 i\n *=                   172.16.0.31                            0 65113 65211 i\n *>  10.1.2.0/24      172.16.0.25                            0 65110 65212 i\n *=                   172.16.0.27                            0 65111 65212 i\n *=                   172.16.0.29                            0 65112 65212 i\n *=                   172.16.0.31                            0 65113 65212 i\n *>  10.1.3.0/24      172.16.0.25                            0 65110 65213 i\n *=                   172.16.0.27                            0 65111 65213 i\n *=                   172.16.0.29                            0 65112 65213 i\n *=                   172.16.0.31                            0 65113 65213 i\n *>  192.168.1.0/24   0.0.0.0                  0         32768 i\n\nDisplayed 9 routes and 33 total paths",
+        "webserver0_pod0": "### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             10.0.1.2/24 \n### ip route (main + blackhole)\ndefault via 10.0.1.1 dev eth0 \n10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.2 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:40129\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:40808\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 40129 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 40808 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash ps python3 sort tr"
+      }
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Stop the HTTP flood against webserver0_pod0 at the victim with nftables rate limits (restoring the super-spine/spine queues) and re-originate the client prefixes 192.168.0.0/24 and 192.168.1.0/24 on both super-spine routers so inter-client routing is advertised fabric-wide.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "webserver0_pod0",
+              "action": "add",
+              "chain": "input",
+              "rule": "ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop"
+            },
+            "reason": "webserver0_pod0 is the DoS victim: a single-threaded python http.server with backlog 5 is being hit by ~1,536 parallel streams from 192.168.0.2 (825 established conns, 17,404 listen overflows, 14.3% TCP retransmits). Rate-limiting the abusive source at the victim's ingress stops the accept-queue overflow without touching out-of-scope hosts.",
+            "expected": "Listen overflows and TCP retransmissions stop growing, SYN backlog drains, and HTTP GET to 10.0.1.2 returns to sub-100 ms latency."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "webserver0_pod0",
+              "action": "add",
+              "chain": "output",
+              "rule": "ip daddr 192.168.0.2 tcp sport 80 limit rate over 20/second drop"
+            },
+            "reason": "The 287 MB return-path burst toward 192.168.0.2 is what fills super_spine_router_0:eth8 (tx_dropped 5,493), super_spine_router_0:eth0 (9,440), spine_router_0_0:eth3 (11,507) and leaf_router_0_1:eth4 (866). Shaping the victim's egress drains those standing queues.",
+            "expected": "super_spine_router_0 eth0/eth8 and spine_router_0_0 eth3 tx_dropped stop increasing, cross-pod iperf recovers from 1.67 Mbit/s, client_0 RTT to its gateway 192.168.0.1 falls from ~900 ms to sub-millisecond."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_0",
+              "action": "add",
+              "prefix": "192.168.0.0/24"
+            },
+            "reason": "Root cause bgp_missing_route_advertisement on super_spine_router_0: make sure its directly connected client prefix 192.168.0.0/24 is originated and advertised to all eight spine peers (AS 65000 local origination), which is required for client_0 to be reachable from the rest of the fabric.",
+            "expected": "super_spine_router_0 keeps 192.168.0.0/24 as a locally originated best route (weight 32768) and PfxSnt toward every spine neighbor includes it, so the spines and pod leaves install the route."
+          },
+          {
+            "tool": "frr_bgp_network",
+            "args": {
+              "node": "super_spine_router_1",
+              "action": "add",
+              "prefix": "192.168.1.0/24"
+            },
+            "reason": "Root cause bgp_missing_route_advertisement on super_spine_router_1: ensure client_1's subnet 192.168.1.0/24 is originated and advertised to all spine peers, closing the 192.168.0.0/24 <-> 192.168.1.0/24 reachability gap.",
+            "expected": "super_spine_router_1 advertises 192.168.1.0/24 to all spine neighbors and client_0 (192.168.0.2) <-> client_1 (192.168.1.2) becomes reachable in both directions."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "webserver0_pod0",
+            "action": "add",
+            "chain": "input",
+            "rule": "ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795687258173",
+            "actions": [
+              "nft add rule inet datn input ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop @ webserver0_pod0"
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "tool": "nft_rule",
+          "args": {
+            "node": "webserver0_pod0",
+            "action": "add",
+            "chain": "output",
+            "rule": "ip daddr 192.168.0.2 tcp sport 80 limit rate over 20/second drop"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795687263003",
+            "actions": [
+              "nft add rule inet datn output ip daddr 192.168.0.2 tcp sport 80 limit rate over 20/second drop @ webserver0_pod0"
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "super_spine_router_0",
+            "action": "add",
+            "prefix": "192.168.0.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795687268604",
+            "actions": [
+              "network 192.168.0.0/24 (router bgp) + write memory @ super_spine_router_0"
+            ],
+            "before": {
+              "networks": [
+                "192.168.0.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "192.168.0.0/24"
+              ]
+            }
+          }
+        },
+        {
+          "step": 4,
+          "tool": "frr_bgp_network",
+          "args": {
+            "node": "super_spine_router_1",
+            "action": "add",
+            "prefix": "192.168.1.0/24"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795687271595",
+            "actions": [
+              "network 192.168.1.0/24 (router bgp) + write memory @ super_spine_router_1"
+            ],
+            "before": {
+              "networks": [
+                "192.168.1.0/24"
+              ]
+            },
+            "after": {
+              "networks": [
+                "192.168.1.0/24"
+              ]
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 90,
+        "khong_dat": [],
+        "thoi_gian_s": 13.4
+      },
+      "goi_llm": [
+        {
+          "finish_reason": "stop",
+          "output_tokens": 9639,
+          "reasoning_chars": 33290,
+          "content_chars": 2837
+        }
+      ],
+      "current_state": {
+        "super_spine_router_0": "### frr bgp config\nrouter bgp 65000\n bgp router-id 172.16.0.0\n no bgp ebgp-requires-policy\n bgp bestpath as-path multipath-relax\n neighbor 172.16.0.1 remote-as 65100\n neighbor 172.16.0.3 remote-as 65101\n neighbor 172.16.0.5 remote-as 65102\n neighbor 172.16.0.7 remote-as 65103\n neighbor 172.16.0.9 remote-as 65110\n neighbor 172.16.0.11 remote-as 65111\n neighbor 172.16.0.13 remote-as 65112\n neighbor 172.16.0.15 remote-as 65113\n !\n address-family ipv4 unicast\n  network 192.168.0.0/24\n  maximum-paths 32\n exit-address-family\nexit\n### bgp summary\n\nIPv4 Unicast Summary:\nBGP router identifier 172.16.0.0, local AS number 65000 VRF default vrf-id 0\nBGP table version 47\nRIB entries 17, using 2176 bytes of memory\nPeers 8, using 188 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n172.16.0.1      4      65100        20        19       47    0    0 00:07:54            4        9 N/A\n172.16.0.3      4      65101        20        19       47    0    0 00:07:54            4        9 N/A\n172.16.0.5      4      65102        20        19       47    0    0 00:07:53            4        9 N/A\n172.16.0.7      4      65103        20        19       47    0    0 00:07:52            4        9 N/A\n172.16.0.9      4      65110        19        19       47    0    0 00:07:50            4        9 N/A\n172.16.0.11     4      65111        19        19       47    0    0 00:07:50            4        9 N/A\n172.16.0.13     4      65112        19        19       47    0    0 00:07:49            4        9 N/A\n172.16.0.15     4      65113        19        19       47    0    0 00:07:49            4        9 N/A\n\nTotal number of neighbors 8\n### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             172.16.0.0/31 \neth1             UP             172.16.0.2/31 \neth2             UP             172.16.0.4/31 \neth3             UP             172.16.0.6/31 \neth4             UP             172.16.0.8/31 \neth5             UP             172.16.0.10/31 \neth6             UP             172.16.0.12/31 \neth7             UP             172.16.0.14/31 \neth8             UP             192.168.0.1/24 \n### ip route (main + blackhole)\n10.0.0.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.0.1.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.0.2.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.0.3.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.1 dev eth0 weight 1 \n\tnexthop via 172.16.0.3 dev eth1 weight 1 \n\tnexthop via 172.16.0.5 dev eth2 weight 1 \n\tnexthop via 172.16.0.7 dev eth3 weight 1 \n10.1.0.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n10.1.1.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n10.1.2.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n10.1.3.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.9 dev eth4 weight 1 \n\tnexthop via 172.16.0.11 dev eth5 weight 1 \n\tnexthop via 172.16.0.13 dev eth6 weight 1 \n\tnexthop via 172.16.0.15 dev eth7 weight 1 \n172.16.0.0/31 dev eth0 proto kernel scope link src 172.16.0.0 \n172.16.0.2/31 dev eth1 proto kernel scope link src 172.16.0.2 \n172.16.0.4/31 dev eth2 proto kernel scope link src 172.16.0.4 \n172.16.0.6/31 dev eth3 proto kernel scope link src 172.16.0.6 \n172.16.0.8/31 dev eth4 proto kernel scope link src 172.16.0.8 \n172.16.0.10/31 dev eth5 proto kernel scope link src 172.16.0.10 \n172.16.0.12/31 dev eth6 proto kernel scope link src 172.16.0.12 \n172.16.0.14/31 dev eth7 proto kernel scope link src 172.16.0.14 \n192.168.0.0/24 dev eth8 proto kernel scope link src 192.168.0.1 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:36497\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:52307\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 36497 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 52307 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash bgpd mgmtd ps sort staticd tr watchfrr zebra \n### bgp table\nBGP table version is 47, local router ID is 172.16.0.0, vrf id 0\nDefault local pref 100, local AS 65000\nStatus codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  10.0.0.0/24      172.16.0.1                             0 65100 65200 i\n *=                   172.16.0.3                             0 65101 65200 i\n *=                   172.16.0.5                             0 65102 65200 i\n *=                   172.16.0.7                             0 65103 65200 i\n *>  10.0.1.0/24      172.16.0.1                             0 65100 65201 i\n *=                   172.16.0.3                             0 65101 65201 i\n *=                   172.16.0.5                             0 65102 65201 i\n *=                   172.16.0.7                             0 65103 65201 i\n *>  10.0.2.0/24      172.16.0.1                             0 65100 65202 i\n *=                   172.16.0.3                             0 65101 65202 i\n *=                   172.16.0.5                             0 65102 65202 i\n *=                   172.16.0.7                             0 65103 65202 i\n *>  10.0.3.0/24      172.16.0.1                             0 65100 65203 i\n *=                   172.16.0.3                             0 65101 65203 i\n *=                   172.16.0.5                             0 65102 65203 i\n *=                   172.16.0.7                             0 65103 65203 i\n *>  10.1.0.0/24      172.16.0.9                             0 65110 65210 i\n *=                   172.16.0.11                            0 65111 65210 i\n *=                   172.16.0.13                            0 65112 65210 i\n *=                   172.16.0.15                            0 65113 65210 i\n *>  10.1.1.0/24      172.16.0.9                             0 65110 65211 i\n *=                   172.16.0.11                            0 65111 65211 i\n *=                   172.16.0.13                            0 65112 65211 i\n *=                   172.16.0.15                            0 65113 65211 i\n *>  10.1.2.0/24      172.16.0.9                             0 65110 65212 i\n *=                   172.16.0.11                            0 65111 65212 i\n *=                   172.16.0.13                            0 65112 65212 i\n *=                   172.16.0.15                            0 65113 65212 i\n *>  10.1.3.0/24      172.16.0.9                             0 65110 65213 i\n *=                   172.16.0.11                            0 65111 65213 i\n *=                   172.16.0.13                            0 65112 65213 i\n *=                   172.16.0.15                            0 65113 65213 i\n *>  192.168.0.0/24   0.0.0.0                  0         32768 i\n\nDisplayed 9 routes and 33 total paths",
+        "super_spine_router_1": "### frr bgp config\nrouter bgp 65000\n bgp router-id 172.16.0.16\n no bgp ebgp-requires-policy\n bgp bestpath as-path multipath-relax\n neighbor 172.16.0.17 remote-as 65100\n neighbor 172.16.0.19 remote-as 65101\n neighbor 172.16.0.21 remote-as 65102\n neighbor 172.16.0.23 remote-as 65103\n neighbor 172.16.0.25 remote-as 65110\n neighbor 172.16.0.27 remote-as 65111\n neighbor 172.16.0.29 remote-as 65112\n neighbor 172.16.0.31 remote-as 65113\n !\n address-family ipv4 unicast\n  network 192.168.1.0/24\n  maximum-paths 32\n exit-address-family\nexit\n### bgp summary\n\nIPv4 Unicast Summary:\nBGP router identifier 172.16.0.16, local AS number 65000 VRF default vrf-id 0\nBGP table version 43\nRIB entries 17, using 2176 bytes of memory\nPeers 8, using 188 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n172.16.0.17     4      65100        20        19       43    0    0 00:07:54            4        9 N/A\n172.16.0.19     4      65101        20        19       43    0    0 00:07:54            4        9 N/A\n172.16.0.21     4      65102        20        19       43    0    0 00:07:53            4        9 N/A\n172.16.0.23     4      65103        20        19       43    0    0 00:07:52            4        9 N/A\n172.16.0.25     4      65110        19        19       43    0    0 00:07:50            4        9 N/A\n172.16.0.27     4      65111        19        19       43    0    0 00:07:50            4        9 N/A\n172.16.0.29     4      65112        19        19       43    0    0 00:07:49            4        9 N/A\n172.16.0.31     4      65113        19        19       43    0    0 00:07:49            4        9 N/A\n\nTotal number of neighbors 8\n### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             172.16.0.16/31 \neth1             UP             172.16.0.18/31 \neth2             UP             172.16.0.20/31 \neth3             UP             172.16.0.22/31 \neth4             UP             172.16.0.24/31 \neth5             UP             172.16.0.26/31 \neth6             UP             172.16.0.28/31 \neth7             UP             172.16.0.30/31 \neth8             UP             192.168.1.1/24 \n### ip route (main + blackhole)\n10.0.0.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.0.1.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.0.2.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.0.3.0/24 nhid 36 proto bgp metric 20 \n\tnexthop via 172.16.0.17 dev eth0 weight 1 \n\tnexthop via 172.16.0.19 dev eth1 weight 1 \n\tnexthop via 172.16.0.21 dev eth2 weight 1 \n\tnexthop via 172.16.0.23 dev eth3 weight 1 \n10.1.0.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n10.1.1.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n10.1.2.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n10.1.3.0/24 nhid 61 proto bgp metric 20 \n\tnexthop via 172.16.0.25 dev eth4 weight 1 \n\tnexthop via 172.16.0.27 dev eth5 weight 1 \n\tnexthop via 172.16.0.29 dev eth6 weight 1 \n\tnexthop via 172.16.0.31 dev eth7 weight 1 \n172.16.0.16/31 dev eth0 proto kernel scope link src 172.16.0.16 \n172.16.0.18/31 dev eth1 proto kernel scope link src 172.16.0.18 \n172.16.0.20/31 dev eth2 proto kernel scope link src 172.16.0.20 \n172.16.0.22/31 dev eth3 proto kernel scope link src 172.16.0.22 \n172.16.0.24/31 dev eth4 proto kernel scope link src 172.16.0.24 \n172.16.0.26/31 dev eth5 proto kernel scope link src 172.16.0.26 \n172.16.0.28/31 dev eth6 proto kernel scope link src 172.16.0.28 \n172.16.0.30/31 dev eth7 proto kernel scope link src 172.16.0.30 \n192.168.1.0/24 dev eth8 proto kernel scope link src 192.168.1.1 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:33785\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:56563\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 33785 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 56563 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash bgpd mgmtd ps sort staticd tr watchfrr zebra \n### bgp table\nBGP table version is 43, local router ID is 172.16.0.16, vrf id 0\nDefault local pref 100, local AS 65000\nStatus codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  10.0.0.0/24      172.16.0.17                            0 65100 65200 i\n *=                   172.16.0.19                            0 65101 65200 i\n *=                   172.16.0.21                            0 65102 65200 i\n *=                   172.16.0.23                            0 65103 65200 i\n *>  10.0.1.0/24      172.16.0.17                            0 65100 65201 i\n *=                   172.16.0.19                            0 65101 65201 i\n *=                   172.16.0.21                            0 65102 65201 i\n *=                   172.16.0.23                            0 65103 65201 i\n *>  10.0.2.0/24      172.16.0.17                            0 65100 65202 i\n *=                   172.16.0.19                            0 65101 65202 i\n *=                   172.16.0.21                            0 65102 65202 i\n *=                   172.16.0.23                            0 65103 65202 i\n *>  10.0.3.0/24      172.16.0.17                            0 65100 65203 i\n *=                   172.16.0.19                            0 65101 65203 i\n *=                   172.16.0.21                            0 65102 65203 i\n *=                   172.16.0.23                            0 65103 65203 i\n *>  10.1.0.0/24      172.16.0.25                            0 65110 65210 i\n *=                   172.16.0.27                            0 65111 65210 i\n *=                   172.16.0.29                            0 65112 65210 i\n *=                   172.16.0.31                            0 65113 65210 i\n *>  10.1.1.0/24      172.16.0.25                            0 65110 65211 i\n *=                   172.16.0.27                            0 65111 65211 i\n *=                   172.16.0.29                            0 65112 65211 i\n *=                   172.16.0.31                            0 65113 65211 i\n *>  10.1.2.0/24      172.16.0.25                            0 65110 65212 i\n *=                   172.16.0.27                            0 65111 65212 i\n *=                   172.16.0.29                            0 65112 65212 i\n *=                   172.16.0.31                            0 65113 65212 i\n *>  10.1.3.0/24      172.16.0.25                            0 65110 65213 i\n *=                   172.16.0.27                            0 65111 65213 i\n *=                   172.16.0.29                            0 65112 65213 i\n *=                   172.16.0.31                            0 65113 65213 i\n *>  192.168.1.0/24   0.0.0.0                  0         32768 i\n\nDisplayed 9 routes and 33 total paths",
+        "webserver0_pod0": "### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             10.0.1.2/24 \n### ip route (main + blackhole)\ndefault via 10.0.1.1 dev eth0 \n10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.2 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:40129\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:40808\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 40129 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 40808 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash ps python3 sort tr"
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_1",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "webserver2_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver2_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 16.3
+  }
+}
