@@ -175,11 +175,16 @@ async def chay(session_id: str) -> dict:
     root_causes = phieu.get("root_causes") or []
     ho_so = json.loads(HO_SO.read_text(encoding="utf-8"))
     if not phieu.get("is_anomaly") or not root_causes:
-        tong = {"session": session_id, "kiem_soat": "on" if kiem_soat else "off", "trang_thai": "khong_can_xu_ly",
+        # v2.2 – luật mâu thuẫn: giám sát đã cảnh báo mà NIKA nói "không bất thường" → không im lặng, giao người.
+        mau_thuan = kiem_soat and os.getenv("DATN_GIAM_SAT_CANH_BAO") == "1"
+        tong = {"session": session_id, "kiem_soat": "on" if kiem_soat else "off",
+                "trang_thai": "chuyen_nguoi" if mau_thuan else "khong_can_xu_ly",
+                "ly_do": "mau_thuan_giam_sat_nika" if mau_thuan else None, "phien_ban": "v2.2",
                 "so_lan_de_xuat": 0, "so_buoc_bi_chan": 0, "so_rollback": 0, "slo_truoc_ok": None,
                 "slo_sau_ok": None, "thoi_gian_xu_ly_s": 0, "token_de_xuat": {}}
         (out_dir / f"ket_qua_{tong['kiem_soat']}_{os.getenv('DATN_PLANNER', 'chuan')}.json").write_text(json.dumps(tong, ensure_ascii=False, indent=2), encoding="utf-8")
-        print("[dieu_phoi] NIKA không báo bất thường → không xử lý")
+        print("[dieu_phoi] giám sát cảnh báo nhưng NIKA nói không bất thường → chuyển người" if mau_thuan
+              else "[dieu_phoi] NIKA không báo bất thường → không xử lý")
         return tong
     pham_vi = pham_vi_tu_root_causes(ho_so, root_causes)
     (A._thu_muc() / "scope.json").write_text(json.dumps({"pham_vi": pham_vi}), encoding="utf-8")
@@ -299,7 +304,7 @@ async def chay(session_id: str) -> dict:
             "slo_truoc_ok": slo_truoc["ok"], "slo_sau_ok": (slo_sau or {}).get("ok"),
             "thoi_gian_xu_ly_s": round(time.time() - t_bat_dau, 1), "token_de_xuat": token,
             "khong_xu_ly": (nhat_ky[-1]["plan"].get("not_handled") if nhat_ky else None) or [],
-            "phien_ban": "v2", "nhat_ky": nhat_ky, "slo_truoc": slo_truoc}
+            "phien_ban": "v2.2", "nhat_ky": nhat_ky, "slo_truoc": slo_truoc}
     (out_dir / f"ket_qua_{tong['kiem_soat']}_{os.getenv('DATN_PLANNER', 'chuan')}.json").write_text(json.dumps(tong, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n[dieu_phoi] KẾT QUẢ: {trang_thai} | đề xuất {tong['so_lan_de_xuat']} lần | bị chặn {tong['so_buoc_bi_chan']} "
           f"| rollback {tong['so_rollback']} | SLO {tong['slo_truoc_ok']}→{tong['slo_sau_ok']} | {tong['thoi_gian_xu_ly_s']} s")

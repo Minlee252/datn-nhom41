@@ -98,6 +98,7 @@ def mot_ca(ca: dict, kiem_soat: str, lan: int, ten: str) -> dict:
         gs = theo_doi(A._sh, A._ho_so(), chu_ky=3, so_vong=4)
         dong["giam_sat_phat_hien"] = gs["phat_hien"]
         dong["t_phat_hien_s"] = gs["t_phat_hien_s"]
+        os.environ["DATN_GIAM_SAT_CANH_BAO"] = "1" if gs["phat_hien"] else "0"  # v2.2: luật mâu thuẫn
 
         # 3) NIKA chẩn đoán
         cd = chan_doan(sid, log=log)

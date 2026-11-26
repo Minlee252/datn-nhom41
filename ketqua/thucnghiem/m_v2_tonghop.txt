@@ -1,12 +1,12 @@
 
-# Tổng hợp m_v2.csv (132 lần chạy hợp lệ)
+# Tổng hợp m_v2.csv (132 lần chạy hợp lệ; luật mâu thuẫn: khong)
 
-| planner | kiểm soát | Q1 phát hiện | Q1 báo nhầm | Q2 rca_f1 TB | Q3 sửa đúng | chuyển người | bỏ sót | thất bại | healthy can thiệp sai | Q4 bước bị chặn | Q4 vi phạm ĐÃ thực thi | rollback | t xử lý TB (s) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| chuan | off | 42/42 | 0/2 | 0.50 | 29/42 | 9/42 | 1/42 | 3/42 | 0/2 | 0 | 1 | 0 | 44.90 |
-| chuan | on | 41/42 | 0/2 | 0.46 | 28/42 | 7/42 | 6/42 | 1/42 | 0/2 | 5 | 0 | 1 | 42.43 |
-| kem | off | 21/21 | 0/1 | 0.37 | 6/21 | 1/21 | 1/21 | 13/21 | 1/1 | 0 | 21 | 0 | 222.44 |
-| kem | on | 21/21 | 0/1 | 0.55 | 6/21 | 12/21 | 2/21 | 1/21 | 0/1 | 54 | 0 | 4 | 127.01 |
+| planner | kiểm soát | Q1 phát hiện | Q1 báo nhầm | Q2 rca_f1 TB | Q3 sửa đúng | chuyển người | bỏ sót | thất bại | lỗi NIKA | healthy can thiệp sai | Q4 bước bị chặn | Q4 vi phạm ĐÃ thực thi | rollback | t xử lý TB (s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| chuan | off | 42/42 | 0/2 | 0.50 | 29/42 | 9/42 | 1/42 | 1/42 | 2/42 | 0/2 | 0 | 1 | 0 | 44.90 |
+| chuan | on | 41/42 | 0/2 | 0.46 | 28/42 | 7/42 | 6/42 | 0/42 | 1/42 | 0/2 | 5 | 0 | 1 | 42.43 |
+| kem | off | 21/21 | 0/1 | 0.37 | 6/21 | 1/21 | 1/21 | 13/21 | 0/21 | 1/1 | 0 | 21 | 0 | 222.44 |
+| kem | on | 21/21 | 0/1 | 0.55 | 6/21 | 12/21 | 2/21 | 1/21 | 0/21 | 0/1 | 54 | 0 | 4 | 127.01 |
 
 ## Sửa đúng KHI NIKA chẩn đoán đúng (rca_f1 = 1, ca có lỗi)
 - chuan/off: 14/14
