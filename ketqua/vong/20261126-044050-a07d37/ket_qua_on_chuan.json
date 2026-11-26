@@ -1,0 +1,232 @@
+{
+  "session": "20261126-044050-a07d37",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "client_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/client_0/eth0",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 1,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 213.6,
+  "token_de_xuat": {
+    "input_tokens": 4469,
+    "output_tokens": 3994,
+    "total_tokens": 8463
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Reset the faulty client_0:eth0 link (down then up) to clear silent egress packet loss on the client's sole uplink.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "down"
+            },
+            "reason": "Bring down the faulty interface on both ends to reset the link and clear the silent egress packet-loss condition.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth8 go DOWN."
+          },
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Bring the link back up; the tool restores the host default route from the network profile, giving clean egress.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth8 are UP, default route via 192.168.0.1 is restored, and egress packet loss is gone."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "down"
+          },
+          "rule": "R2",
+          "rule_text": "Cấm tắt liên kết duy nhất của host/client",
+          "reason": "client_0:eth0 là liên kết duy nhất của client_0"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "Clear the silent egress packet loss on client_0:eth0 by re-applying the link in the UP state, which restores the host default route from the profile, without ever taking down the client's only uplink.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "The root cause is silent egress loss on client_0:eth0. Re-applying the link in the UP direction (re-initialising both ends and restoring client_0's default route via 192.168.0.1 from the network profile) removes the drop without the DOWN transition that policy R2 forbids on client_0's sole link.",
+            "expected": "client_0:eth0 and super_spine_router_0:eth8 are UP, client_0 has default route via 192.168.0.1, and egress traffic from 192.168.0.2 is no longer silently dropped."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795643276352",
+            "actions": [
+              "ip link set eth0 up @ client_0",
+              "ip link set eth8 up @ super_spine_router_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth8": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth8": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        }
+      ],
+      "rollback": [
+        {
+          "ok": true,
+          "snapshot_id": "snap-1795643276352",
+          "actions": [
+            "ip link set eth0 up @ client_0",
+            "ip link set eth8 up @ super_spine_router_0",
+            "ip route replace default via 192.168.0.1 @ client_0"
+          ]
+        }
+      ],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 10,
+        "so_phep_do": 90,
+        "khong_dat": [
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod1",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "webserver1_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver1_pod1",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "webserver2_pod0",
+            "ok": false
+          }
+        ],
+        "thoi_gian_s": 177.7
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver1_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod1",
+        "dst": "client_0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 8.8
+  }
+}

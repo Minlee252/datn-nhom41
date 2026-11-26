@@ -1,0 +1,14 @@
+{
+  "id": "snap-1795628247761",
+  "tool": "frr_set_asn",
+  "params": {
+    "node": "leaf_router_0_0",
+    "asn": 65200
+  },
+  "state": {
+    "frr_asn": {
+      "node": "leaf_router_0_0",
+      "asn": 65200
+    }
+  }
+}

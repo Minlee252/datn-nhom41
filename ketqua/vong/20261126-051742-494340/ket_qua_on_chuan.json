@@ -1,0 +1,121 @@
+{
+  "session": "20261126-051742-494340",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "leaf_router_0_1",
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_1",
+      "fault_type": "bgp_missing_route_advertisement"
+    },
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 48.1,
+  "token_de_xuat": {
+    "input_tokens": 9391,
+    "output_tokens": 7362,
+    "total_tokens": 16753
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The leaf prefix advertisement can be restored, but the super-spine ASN misconfiguration cannot be safely corrected with the available tools without breaking BGP sessions to the spines.",
+        "escalate": true,
+        "escalate_reason": "Both super_spine_router_0 and super_spine_router_1 are in AS 65000, and all spine neighbors are configured to peer with AS 65000. Changing either super-spine's local ASN would cause a BGP remote-AS mismatch and drop its sessions, cutting off legitimate client traffic. No available tool can update the spine neighbors' remote-AS configuration, and the network profile does not provide distinct correct ASNs for the two super-spines.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_1",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 9.5
+  }
+}

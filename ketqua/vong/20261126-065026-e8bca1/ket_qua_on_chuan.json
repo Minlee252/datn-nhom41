@@ -1,0 +1,53 @@
+{
+  "session": "20261126-065026-e8bca1",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 129.5,
+  "token_de_xuat": {
+    "input_tokens": 24567,
+    "output_tokens": 24576,
+    "total_tokens": 49143
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "planner failed",
+        "escalate": true,
+        "escalate_reason": "planner không trả kế hoạch hợp lệ: LLM không trả JSON: ",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [],
+    "thoi_gian_s": 11.7
+  }
+}

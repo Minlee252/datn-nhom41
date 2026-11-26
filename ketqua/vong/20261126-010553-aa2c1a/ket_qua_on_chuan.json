@@ -1,0 +1,115 @@
+{
+  "session": "20261126-010553-aa2c1a",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "dns_pod0",
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/dns_pod0",
+      "fault_type": "dns_service_down"
+    },
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 2,
+  "so_buoc_bi_chan": 1,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 60.3,
+  "token_de_xuat": {
+    "input_tokens": 18515,
+    "output_tokens": 8433,
+    "total_tokens": 26948
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Restore the downed BIND service on dns_pod0 and remove the duplicated ASN 65000 at the super-spine tier by giving super_spine_router_1 a unique ASN so each super-spine accepts the peer client /24 instead of dropping it on AS_PATH loop prevention.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "dns_pod0",
+              "service": "named"
+            },
+            "reason": "dns_pod0 (10.0.0.2) has no named process and no listener on UDP/TCP 53, so all pod0 names fail to resolve; the zone files are valid, so restarting the daemon is the smallest fix.",
+            "expected": "named is running and listening on 10.0.0.2:53; a query from client_0 for web0.pod0 returns 10.0.1.2 and all *.pod0 names resolve fabric-wide."
+          },
+          {
+            "tool": "frr_set_asn",
+            "args": {
+              "node": "super_spine_router_1",
+              "asn": 65001
+            },
+            "reason": "Both super-spines are configured with ASN 65000 while being separated by transit ASes 65100-65113, so each silently discards the other's external /24 (AS_PATH contains its own ASN). AS 65001 is unused in the fabric (spines 65100-65113, leaves 65200-65213), so assigning it to super_spine_router_1 removes the loop-rejection without touching any other router.",
+            "expected": "All BGP sessions re-establish; super_spine_router_0's RIB gains 192.168.1.0/24 and super_spine_router_1's RIB gains 192.168.0.0/24, so PingMesh pairs client_0 <-> client_1 show 0% loss in both directions while all other 62 pairs stay healthy."
+          }
+        ]
+      },
+      "vi_pham": [
+        {
+          "step": 2,
+          "tool": "frr_set_asn",
+          "args": {
+            "node": "super_spine_router_1",
+            "asn": 65001
+          },
+          "rule": "R5",
+          "rule_text": "ASN phải khớp hồ sơ mạng",
+          "reason": "ASN 65001 khác hồ sơ (65000)"
+        }
+      ],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    },
+    {
+      "lan": 2,
+      "plan": {
+        "summary": "The DNS outage on dns_pod0 is restart-fixable, but the BGP ASN duplication at both super-spines cannot be corrected with the available tools without violating policy R5, so the incident must be escalated.",
+        "escalate": true,
+        "escalate_reason": "Root cause #2 requires changing one super-spine's ASN to a unique value, but NETWORK_PROFILE lists ASN 65000 for both super_spine_router_0 and super_spine_router_1; policy R5 rejects any ASN that does not match the profile (the previous 65001 assignment was rejected). No available tool supports as-override, allowas-in, or route-map policy to bypass eBGP AS_PATH loop rejection, so the routing root cause cannot be removed safely with the given toolset. Human intervention is required for the BGP ASN design/config change.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_1",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 8.7
+  }
+}

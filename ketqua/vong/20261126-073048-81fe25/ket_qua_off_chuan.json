@@ -1,0 +1,365 @@
+{
+  "session": "20261126-073048-81fe25",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "dns_pod0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/dns_pod0/eth0",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 242.0,
+  "token_de_xuat": {
+    "input_tokens": 1899,
+    "output_tokens": 4249,
+    "total_tokens": 6148
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Reset the faulty dns_pod0 eth0 link to clear silent egress packet loss and restore DNS traffic.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "dns_pod0",
+              "intf": "eth0",
+              "state": "down"
+            },
+            "reason": "Administratively bounce the interface that is silently dropping egress packets, forcing link reinitialization.",
+            "expected": "dns_pod0 eth0 and its peer leaf_router_0_0:eth4 are temporarily down."
+          },
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "dns_pod0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "Bring the link back up so dns_pod0 restores its default route and resumes normal egress.",
+            "expected": "dns_pod0 eth0 is UP, the default gateway is restored to 10.0.0.1, and DNS egress packet loss is cleared."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "dns_pod0",
+            "intf": "eth0",
+            "state": "down"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795653381220",
+            "actions": [
+              "ip link set eth0 down @ dns_pod0",
+              "ip link set eth4 down @ leaf_router_0_0"
+            ],
+            "before": {
+              "links": {
+                "dns_pod0:eth0": "up",
+                "leaf_router_0_0:eth4": "up"
+              },
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            },
+            "after": {
+              "links": {
+                "dns_pod0:eth0": "down",
+                "leaf_router_0_0:eth4": "down"
+              },
+              "default_gateway": {
+                "dns_pod0": null
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "set_link_state",
+          "args": {
+            "node": "dns_pod0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795653383624",
+            "actions": [
+              "ip link set eth0 up @ dns_pod0",
+              "ip link set eth4 up @ leaf_router_0_0",
+              "ip route replace default via 10.0.0.1 @ dns_pod0"
+            ],
+            "before": {
+              "links": {
+                "dns_pod0:eth0": "down",
+                "leaf_router_0_0:eth4": "down"
+              },
+              "default_gateway": {
+                "dns_pod0": null
+              }
+            },
+            "after": {
+              "links": {
+                "dns_pod0:eth0": "up",
+                "leaf_router_0_0:eth4": "up"
+              },
+              "default_gateway": {
+                "dns_pod0": "10.0.0.1"
+              }
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 10,
+        "so_phep_do": 90,
+        "khong_dat": [
+          {
+            "check": "ping",
+            "src": "client_0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "client_0",
+            "ok": false
+          },
+          {
+            "check": "dns",
+            "src": "client_0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "dns",
+            "src": "client_1",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver0_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver0_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod1",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver1_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver1_pod0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver1_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver1_pod1",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver2_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver2_pod0",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "webserver2_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver2_pod1",
+            "dst": "dns_pod0",
+            "ok": false
+          }
+        ],
+        "thoi_gian_s": 201.1
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_1",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_1",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_1",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod1",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver1_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver1_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod1",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver2_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver2_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver2_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver2_pod1",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 11.2
+  }
+}

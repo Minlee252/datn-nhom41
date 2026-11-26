@@ -1,0 +1,1 @@
+{"ts": "2026-11-26 01:24:40", "tool": "set_default_route", "params": {"node": "client_1", "gateway": "192.168.1.1"}, "result": {"ok": true, "snapshot_id": "snap-1795631080336", "actions": ["ip route replace default via 192.168.1.1 @ client_1"], "before": {"default_gateway": {"client_1": "192.168.1.254"}}, "after": {"default_gateway": {"client_1": "192.168.1.1"}}}}

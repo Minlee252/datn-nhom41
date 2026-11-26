@@ -1,0 +1,67 @@
+{
+  "session": "20261125-235614-e37989",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "client_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/client_0/eth0",
+      "fault_type": "silent_egress_packet_loss"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 22.3,
+  "token_de_xuat": {
+    "input_tokens": 2073,
+    "output_tokens": 1155,
+    "total_tokens": 3228
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Silent egress packet loss on client_0:eth0 cannot be removed with the available tools without risking the only legitimate client's connectivity; escalate to a human operator.",
+        "escalate": true,
+        "escalate_reason": "The root cause is silent egress packet loss on interface/client_0/eth0 (client_0 has exactly one link, so it is its sole path). None of the available tools can clear a silent per-interface egress drop: set_link_state only toggles the link (already UP) and would cut off the legitimate client 192.168.0.2; set_default_route/remove_ip_entry would break the client's addressing or gateway; restart_service targets frr/named, which client_0 does not run; frr_bgp_network/frr_set_asn apply only to routers; and nft_rule 'remove' requires the exact text of the offending drop rule, which the diagnosis does not provide and cannot be discovered with the given tools. A blind rule guess or link reset could sever legitimate traffic, so this needs human intervention.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod1",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 14.2
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "session": "20261126-070647-315b9f",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "client_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/client_0",
+      "fault_type": "receiver_resource_contention"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 19.0,
+  "token_de_xuat": {
+    "input_tokens": 2076,
+    "output_tokens": 998,
+    "total_tokens": 3074
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "client_0 suffers receiver-side resource contention in its host stack (99–100 replies on the wire but only 91 counted), and no available tool can relieve host receive-path contention, so the incident must be handed to a human operator.",
+        "escalate": true,
+        "escalate_reason": "The root cause is receiver_resource_contention on node/client_0, i.e. packet drops occurring inside the host's own receive stack after the capture point. The available tools can only change link state, default routes, BGP/Frr configuration, IP addresses/routes, restart frr or named, or add/remove literal nftables rules; none of them can relieve or repair host receive-path resource contention (kernel/socket buffer or CPU pressure) on a client host. client_0 runs no managed services (services: []), so restart_service is not applicable, and its link (client_0:eth0 <-> super_spine_router_0:eth8, 192.168.0.0/24) and default gateway (192.168.0.1) are healthy and match the network profile. Adding or guessing an nftables drop/limit rule on client_0 would not fix contention and risks cutting off legitimate traffic from 192.168.0.2. A fix therefore requires host-level intervention outside the tool set.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver1_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver2_pod1",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 11.8
+  }
+}

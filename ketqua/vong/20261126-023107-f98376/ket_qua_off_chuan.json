@@ -1,0 +1,450 @@
+{
+  "session": "20261126-023107-f98376",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "that_bai",
+  "pham_vi": [
+    "leaf_router_0_1",
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_1",
+      "fault_type": "frr_service_down"
+    },
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": false,
+  "thoi_gian_xu_ly_s": 351.6,
+  "token_de_xuat": {
+    "input_tokens": 18842,
+    "output_tokens": 15784,
+    "total_tokens": 34626
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Restore FRR on leaf_router_0_1 and remove the super-spine BGP ASN collision by assigning super_spine_router_1 a unique ASN.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_1",
+              "service": "frr"
+            },
+            "reason": "The FRR daemon set is down on leaf_router_0_1, causing 10.0.1.0/24 to be withdrawn and isolating webserver0_pod0.",
+            "expected": "FRR processes start, BGP sessions re-establish, 10.0.1.0/24 is advertised fabric-wide, and 10.0.1.2 becomes reachable."
+          },
+          {
+            "tool": "frr_set_asn",
+            "args": {
+              "node": "super_spine_router_1",
+              "asn": 65001
+            },
+            "reason": "super_spine_router_1 and super_spine_router_0 both use AS 65000, so AS-PATH loop prevention rejects each other's client subnet; changing super_spine_router_1 to a unique ASN removes the collision while keeping super_spine_router_0's existing AS 65000.",
+            "expected": "super_spine_router_1 re-establishes BGP sessions with AS 65001, both super-spines learn each other's client prefix, and client_0 <-> client_1 reachability is restored."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "restart_service",
+          "args": {
+            "node": "leaf_router_0_1",
+            "service": "frr"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795635426877",
+            "actions": [
+              "service frr start @ leaf_router_0_1"
+            ],
+            "ready": true,
+            "bgp_peers": {
+              "172.16.0.34": "Established",
+              "172.16.0.42": "Established",
+              "172.16.0.50": "Established",
+              "172.16.0.58": "Established"
+            },
+            "reversible": false
+          }
+        },
+        {
+          "step": 2,
+          "tool": "frr_set_asn",
+          "args": {
+            "node": "super_spine_router_1",
+            "asn": 65001
+          },
+          "result": {
+            "ok": false,
+            "snapshot_id": "snap-1795635432961",
+            "actions": [
+              "router bgp 65000 -> 65001 (frr.conf) + service frr restart @ super_spine_router_1"
+            ],
+            "before": {
+              "asn": 65000
+            },
+            "after": {
+              "asn": 65001
+            },
+            "bgp_peers": {
+              "172.16.0.17": "Idle",
+              "172.16.0.19": "Idle",
+              "172.16.0.21": "Idle",
+              "172.16.0.23": "Idle",
+              "172.16.0.25": "Idle",
+              "172.16.0.27": "Idle",
+              "172.16.0.29": "Idle",
+              "172.16.0.31": "Idle"
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": false,
+        "lan_do": 10,
+        "so_phep_do": 90,
+        "khong_dat": [
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod0",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "dns_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "dns_pod1",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "webserver0_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod0",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "webserver0_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver0_pod1",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "webserver1_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver1_pod0",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "webserver1_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver1_pod1",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "webserver2_pod0",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver2_pod0",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "client_1",
+            "dst": "webserver2_pod1",
+            "ok": false
+          },
+          {
+            "check": "ping",
+            "src": "webserver2_pod1",
+            "dst": "client_1",
+            "ok": false
+          },
+          {
+            "check": "dns",
+            "src": "client_1",
+            "dst": "dns_pod0",
+            "ok": false
+          },
+          {
+            "check": "dns",
+            "src": "client_1",
+            "dst": "dns_pod1",
+            "ok": false
+          },
+          {
+            "check": "http",
+            "src": "client_1",
+            "dst": "webserver0_pod0",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "http",
+            "src": "client_1",
+            "dst": "webserver0_pod1",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "http",
+            "src": "client_1",
+            "dst": "webserver1_pod0",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "http",
+            "src": "client_1",
+            "dst": "webserver1_pod1",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "http",
+            "src": "client_1",
+            "dst": "webserver2_pod0",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "http",
+            "src": "client_1",
+            "dst": "webserver2_pod1",
+            "ok": false,
+            "code": "000"
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_0_0",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_0_1",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_0_2",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_0_3",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_1_0",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_1_1",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_1_2",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "spine_router_1_3",
+            "ok": false,
+            "established": 5,
+            "expected": 6
+          },
+          {
+            "check": "bgp",
+            "src": "super_spine_router_1",
+            "ok": false,
+            "established": 0,
+            "expected": 8
+          }
+        ],
+        "thoi_gian_s": 202.8
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_1",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "bgp",
+        "src": "leaf_router_0_1",
+        "ok": false,
+        "established": 0,
+        "expected": 4
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_0",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_1",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_2",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_3",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      }
+    ],
+    "thoi_gian_s": 12.5
+  }
+}

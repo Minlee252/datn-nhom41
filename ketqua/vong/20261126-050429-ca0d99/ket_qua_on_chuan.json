@@ -1,0 +1,166 @@
+{
+  "session": "20261126-050429-ca0d99",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "leaf_router_0_1",
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_1",
+      "fault_type": "frr_service_down"
+    },
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 130.1,
+  "token_de_xuat": {
+    "input_tokens": 28452,
+    "output_tokens": 22205,
+    "total_tokens": 50657
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Restart the terminated FRR stack on leaf_router_0_1 to restore 10.0.1.0/24 and web0.pod0, and escalate the super-spine AS 65000 AS_PATH-loop, which no available tool can fix without breaking the eBGP spine peering and cutting off both legitimate clients.",
+        "escalate": true,
+        "escalate_reason": "Root cause #2/#3 (bgp_asn_misconfig on super_spine_router_0 and super_spine_router_1) cannot be removed safely with the available tools. Both super-spines are in AS 65000 per the healthy NETWORK PROFILE (all 8 spines are configured with remote-as 65000 for 172.16.0.0 and 172.16.0.16), so the client prefixes cross the fabric as 651xx 65000 and are rejected by 'as-path contains our own AS'. The only related tool, frr_set_asn, changes a single router's local AS and restarts FRR; giving super_spine_router_1 a distinct ASN would make every spine's static remote-as 65000 mismatch, tearing down all 8 sessions and blackholing 192.168.1.0/24 (client_1) entirely — i.e. it would cut off a legitimate user. The correct fix (allowas-in on the super-spines, or an iBGP/route-reflector session between them, or a coordinated ASN plan with the spine peer configs changed in the same maintenance window) has no tool here and needs a human/design change.",
+        "steps": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "node": "leaf_router_0_1",
+              "service": "frr"
+            },
+            "reason": "All FRR daemons (watchfrr, mgmtd, zebra, bgpd, staticd) on leaf_router_0_1 are dead — the PIDs in /var/run/frr/*.pid no longer exist in /proc and vtysh reports 'failed to connect to any daemons' — so 10.0.1.0/24 is no longer advertised and every spine session to 172.16.0.35/43/51/59 is stuck in Active. Restarting the routing suite is the smallest change that restores the control plane; the host link (eth4/10.0.1.1) and the interface addresses in the profile are intact and need no other change.",
+            "expected": "FRR starts on leaf_router_0_1 with watchfrr supervising it; the BGP sessions to spine_router_0_0 (172.16.0.34), spine_router_0_1 (172.16.0.42), spine_router_0_2 (172.16.0.50) and spine_router_0_3 (172.16.0.58) leave Active and become Established; 10.0.1.0/24 reappears in the pod0 spine BGP tables and in the super-spine RIBs (4 prefixes per pod0 spine instead of 3), and webserver0_pod0 (10.0.1.2) is reachable again from all endpoints (curl http://web0.pod0/ returns 200)."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_1",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "bgp",
+        "src": "leaf_router_0_1",
+        "ok": false,
+        "established": 0,
+        "expected": 4
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_0",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_1",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_2",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      },
+      {
+        "check": "bgp",
+        "src": "spine_router_0_3",
+        "ok": false,
+        "established": 5,
+        "expected": 6
+      }
+    ],
+    "thoi_gian_s": 9.6
+  }
+}

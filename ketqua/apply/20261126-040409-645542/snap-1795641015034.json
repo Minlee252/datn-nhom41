@@ -1,0 +1,16 @@
+{
+  "id": "snap-1795641015034",
+  "tool": "frr_bgp_network",
+  "params": {
+    "node": "spine_router_0_0",
+    "action": "remove",
+    "prefix": "10.1.1.0/24"
+  },
+  "state": {
+    "frr_network": {
+      "node": "spine_router_0_0",
+      "prefix": "10.1.1.0/24",
+      "present_before": false
+    }
+  }
+}

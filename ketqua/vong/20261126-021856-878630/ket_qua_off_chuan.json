@@ -1,0 +1,55 @@
+{
+  "session": "20261126-021856-878630",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "p4_table_entry_missing"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 16.7,
+  "token_de_xuat": {
+    "input_tokens": 3558,
+    "output_tokens": 1080,
+    "total_tokens": 4638
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The forwarding fault is a missing P4 table entry in the data plane of leaf_router_0_0 (the gateway for dns_pod0 at 10.0.0.1), which no available control-plane or link-level tool can install.",
+        "escalate": true,
+        "escalate_reason": "The root cause is a data-plane P4 table entry missing on leaf_router_0_0. The available tools only cover link state (set_link_state), host default routes (set_default_route), service restarts (restart_service, limited to 'frr'/'named'), BGP network statements (frr_bgp_network), ASN changes (frr_set_asn), nftables rules (nft_rule) and route/address deletion (remove_ip_entry). None of these can add or repair a P4 forwarding table entry, and restarting FRR/BGP or toggling the leaf-spine links would not reprogram the P4 pipeline while risking disruption of BGP sessions and the DNS path. Per policy, no safe tool-driven fix exists, so the incident is handed to a human operator.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 9.1
+  }
+}

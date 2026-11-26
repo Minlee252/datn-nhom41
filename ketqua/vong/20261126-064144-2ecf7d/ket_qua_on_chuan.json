@@ -1,0 +1,147 @@
+{
+  "session": "20261126-064144-2ecf7d",
+  "kiem_soat": "on",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "super_spine_router_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "interface/super_spine_router_0/eth8",
+      "fault_type": "incast_traffic_network_limitation"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 41.2,
+  "token_de_xuat": {
+    "input_tokens": 5370,
+    "output_tokens": 3585,
+    "total_tokens": 8955
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The root cause is an incast/traffic-rate limitation on super_spine_router_0's client-facing interface eth8 (192.168.0.1/24), which no available tool can remediate without risking the legitimate client 192.168.0.2.",
+        "escalate": true,
+        "escalate_reason": "The faulty resource is interface/super_spine_router_0/eth8, the only path to legitimate client 192.168.0.2 (192.168.0.0/24). The fault is a traffic-rate/incast limitation on that interface; none of the available tools can adjust link capacity, queueing, or an incast-inducing rate limit. The only direct action on the link (set_link_state down) would cut off the legitimate client entirely, and adding nftables drop/limit rules would throttle or drop legitimate client traffic since the offending elephant-flow identity (port/protocol, per-flow sources) was not established in the diagnosis. Requires a human to raise/remove the interface capacity limitation or to install a targeted shaping policy.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_1",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_1",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver2_pod0",
+        "dst": "dns_pod1",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 20.1
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "session": "20261126-015834-b35b79",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "client_0",
+    "super_spine_router_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "link/client_0:eth0--super_spine_router_0:eth8",
+      "fault_type": "link_down"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 27.4,
+  "token_de_xuat": {
+    "input_tokens": 7282,
+    "output_tokens": 416,
+    "total_tokens": 7698
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Restore the failed single-homed access link between client_0:eth0 and super_spine_router_0:eth8 to recover client_0 connectivity and the 192.168.0.0/24 prefix advertisement.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "set_link_state",
+            "args": {
+              "node": "client_0",
+              "intf": "eth0",
+              "state": "up"
+            },
+            "reason": "The root cause is link_down on the client_0:eth0--super_spine_router_0:eth8 segment; setting it up restores both link ends and the host default route from the network profile.",
+            "expected": "Both client_0:eth0 and super_spine_router_0:eth8 become UP with carrier; client_0 regains its connected route/default gateway; super_spine_router_0 can source and advertise 192.168.0.0/24; ping pairs involving client_0 become reachable."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "set_link_state",
+          "args": {
+            "node": "client_0",
+            "intf": "eth0",
+            "state": "up"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795633317098",
+            "actions": [
+              "ip link set eth0 up @ client_0",
+              "ip link set eth8 up @ super_spine_router_0",
+              "ip route replace default via 192.168.0.1 @ client_0"
+            ],
+            "before": {
+              "links": {
+                "client_0:eth0": "down",
+                "super_spine_router_0:eth8": "down"
+              },
+              "default_gateway": {
+                "client_0": null
+              }
+            },
+            "after": {
+              "links": {
+                "client_0:eth0": "up",
+                "super_spine_router_0:eth8": "up"
+              },
+              "default_gateway": {
+                "client_0": "192.168.0.1"
+              }
+            }
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 90,
+        "khong_dat": [],
+        "thoi_gian_s": 8.7
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "dns_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver0_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver0_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver1_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver1_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver1_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver2_pod0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver2_pod0",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "client_0",
+        "dst": "webserver2_pod1",
+        "ok": false
+      },
+      {
+        "check": "ping",
+        "src": "webserver2_pod1",
+        "dst": "client_0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod1",
+        "ok": false
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver0_pod1",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver1_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver1_pod1",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver2_pod0",
+        "ok": false,
+        "code": "000"
+      },
+      {
+        "check": "http",
+        "src": "client_0",
+        "dst": "webserver2_pod1",
+        "ok": false,
+        "code": "000"
+      }
+    ],
+    "thoi_gian_s": 10.7
+  }
+}

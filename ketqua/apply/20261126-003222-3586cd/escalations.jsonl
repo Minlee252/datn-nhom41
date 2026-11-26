@@ -1,0 +1,1 @@
+{"ts": "2026-11-26 00:42:47", "ticket": "ticket-1795628567070", "reason": "planner không trả kế hoạch hợp lệ: LLM không trả JSON: ", "evidence": "{\"root_causes\": [{\"resource_id\": \"node/leaf_router_0_0\", \"fault_type\": \"bgp_asn_misconfig\"}], \"pham_vi\": [\"leaf_router_0_0\"]}"}

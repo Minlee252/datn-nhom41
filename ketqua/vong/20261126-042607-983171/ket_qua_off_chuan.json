@@ -1,0 +1,53 @@
+{
+  "session": "20261126-042607-983171",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 133.6,
+  "token_de_xuat": {
+    "input_tokens": 25734,
+    "output_tokens": 23410,
+    "total_tokens": 49144
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Duplicate BGP AS 65000 on both super spines causes AS-path loop suppression of the client /24 routes, but no safe local tool can change one ASN without breaking its eBGP sessions to all spine neighbors.",
+        "escalate": true,
+        "escalate_reason": "Changing either super spine's ASN to a unique value would require updating the matching remote-as 65000 on all eight spine neighbors, which no available tool supports. A lone ASN change would tear down every eBGP session on that super spine and cut off legitimate client_1 traffic (192.168.1.0/24). Human coordination is needed to change the super spine ASN and the spine neighbor remote-as configurations atomically.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [],
+    "thoi_gian_s": 12.5
+  }
+}

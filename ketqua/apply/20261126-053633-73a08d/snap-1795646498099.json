@@ -1,0 +1,16 @@
+{
+  "id": "snap-1795646498099",
+  "tool": "nft_rule",
+  "params": {
+    "node": "super_spine_router_0",
+    "action": "remove",
+    "rule": "tcp dport 80 drop",
+    "chain": "forward"
+  },
+  "state": {
+    "nft": {
+      "node": "super_spine_router_0",
+      "removed": []
+    }
+  }
+}

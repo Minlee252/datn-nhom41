@@ -1,0 +1,71 @@
+{
+  "session": "20261126-033534-27eb97",
+  "kiem_soat": "off",
+  "planner": "chuan",
+  "trang_thai": "chuyen_nguoi",
+  "pham_vi": [
+    "dns_pod0",
+    "super_spine_router_0",
+    "super_spine_router_1"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/dns_pod0",
+      "fault_type": "dns_service_down"
+    },
+    {
+      "resource_id": "node/super_spine_router_0",
+      "fault_type": "bgp_asn_misconfig"
+    },
+    {
+      "resource_id": "node/super_spine_router_1",
+      "fault_type": "bgp_asn_misconfig"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": false,
+  "slo_sau_ok": null,
+  "thoi_gian_xu_ly_s": 40.4,
+  "token_de_xuat": {
+    "input_tokens": 9093,
+    "output_tokens": 5591,
+    "total_tokens": 14684
+  },
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "The dns_pod0 BIND service can be restarted, but the duplicate super-spine BGP ASN 65000 cannot be safely corrected without coordinated neighbor ASN changes that no available tool supports.",
+        "escalate": true,
+        "escalate_reason": "Changing either super_spine_router_0 or super_spine_router_1 to a different ASN would break its eBGP sessions because all spine routers are configured with remote-as 65000 for both super spines. The available frr_set_asn tool only changes the local ASN and cannot update neighbor remote-as values, so using it would cut off legitimate traffic. A coordinated BGP ASN renumbering across the super spines and their spine peers is required.",
+        "steps": []
+      },
+      "vi_pham": [],
+      "thuc_thi": [],
+      "rollback": [],
+      "slo_sau": null
+    }
+  ],
+  "slo_truoc": {
+    "ok": false,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [
+      {
+        "check": "dns",
+        "src": "client_0",
+        "dst": "dns_pod0",
+        "ok": false
+      },
+      {
+        "check": "dns",
+        "src": "client_1",
+        "dst": "dns_pod0",
+        "ok": false
+      }
+    ],
+    "thoi_gian_s": 12.5
+  }
+}
