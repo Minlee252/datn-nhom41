@@ -1,0 +1,36 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-112955-0711db
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127112955-0711db): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (2.3s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-112955-0711db, lab dc_clos__1127112955-0711db (48.0s)
+
+$ nika failure inject link_packet_corruption --set corruption_percentage=8 --set host_name=client_0 --set intf_name=eth0 --set observer_device=client_0 --set probe_dst_ip=10.0.1.2
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-112955-0711db -y
+Closed: 20261127-112955-0711db
+[env_stop] Stopped network environment: dc_clos (20261127-112955-0711db) (16.9s)
+[session_cleared] Cleared session 20261127-112955-0711db
+
+$ nika env run dc_clos -s m
+session_id=20261127-113037-2811fc
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127113037-2811fc): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (4.8s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-113037-2811fc, lab dc_clos__1127113037-2811fc (50.4s)
+
+$ nika failure inject link_packet_corruption --set corruption_percentage=8 --set host_name=client_0 --set intf_name=eth0 --set observer_device=client_0 --set probe_dst_ip=10.0.1.2
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-113037-2811fc -y
+Closed: 20261127-113037-2811fc
+[env_stop] Stopped network environment: dc_clos (20261127-113037-2811fc) (13.9s)
+[session_cleared] Cleared session 20261127-113037-2811fc

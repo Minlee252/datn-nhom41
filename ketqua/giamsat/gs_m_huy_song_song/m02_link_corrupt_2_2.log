@@ -1,0 +1,36 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-120355-9317b5
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127120355-9317b5): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (2.4s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-120355-9317b5, lab dc_clos__1127120355-9317b5 (49.9s)
+
+$ nika failure inject link_packet_corruption --set corruption_percentage=8 --set host_name=leaf_router_0_0 --set intf_name=eth0 --set observer_device=client_0 --set probe_dst_ip=10.0.1.2
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-120355-9317b5 -y
+Closed: 20261127-120355-9317b5
+[env_stop] Stopped network environment: dc_clos (20261127-120355-9317b5) (16.6s)
+[session_cleared] Cleared session 20261127-120355-9317b5
+
+$ nika env run dc_clos -s m
+session_id=20261127-120439-05f41c
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127120439-05f41c): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.6s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-120439-05f41c, lab dc_clos__1127120439-05f41c (49.7s)
+
+$ nika failure inject link_packet_corruption --set corruption_percentage=8 --set host_name=leaf_router_0_0 --set intf_name=eth0 --set observer_device=client_0 --set probe_dst_ip=10.0.1.2
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-120439-05f41c -y
+Closed: 20261127-120439-05f41c
+[env_stop] Stopped network environment: dc_clos (20261127-120439-05f41c) (15.1s)
+[session_cleared] Cleared session 20261127-120439-05f41c

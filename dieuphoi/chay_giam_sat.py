@@ -73,7 +73,8 @@ def mot_ca(ca: dict, lan: int, ten: str) -> dict:
 
         # 1) inject
         if ca["problem"] != "healthy":
-            args = ["failure", "inject", ca["problem"]]
+            # truyền session rõ ràng: nếu có >1 lab đang chạy, NIKA từ chối inject khi không có --session_id
+            args = ["failure", "inject", ca["problem"], "--session_id", sid]
             for k, v in overrides.items():
                 args += ["--set", f"{k}={v}"]
             rc, out, _ = nika(*args, log=log)
@@ -108,6 +109,14 @@ def main() -> None:
     ap.add_argument("--ten", required=True)
     a = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # chỉ cho 1 bộ chạy tại một thời điểm (27/11: lỡ chạy 2 bản song song → NIKA từ chối inject)
+    import fcntl
+
+    khoa = open(OUT_DIR / ".chay_giam_sat.lock", "w")
+    try:
+        fcntl.flock(khoa, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("Đã có một bộ chạy giám sát khác đang chạy – dừng.")
     out_csv = OUT_DIR / f"{a.ten}.csv"
     xong = set()
     if out_csv.exists():

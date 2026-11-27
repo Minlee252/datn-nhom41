@@ -57,7 +57,16 @@ def _doc_node(sh: Callable, node: str, info: dict) -> dict:
     la_router = info.get("role") == "router"
     if la_router:
         cmd += f"; echo '{TACH}'; vtysh -c 'show bgp summary json'; echo '{TACH}'; vtysh -c 'show running-config'"
-    _, out = sh(node, cmd, timeout=20)
+    out, loi = None, ""
+    for _ in range(2):  # thử lại 1 lần nếu lần đọc lỗi (vd bể kết nối Docker đầy)
+        try:
+            _, out = sh(node, cmd, timeout=20)
+            break
+        except Exception as exc:  # noqa: BLE001
+            loi = f"{type(exc).__name__}: {str(exc)[:80]}"
+            time.sleep(1)
+    if out is None:
+        return {"doc_loi": loi}
     phan = out.split(TACH)
     phan += [""] * (5 - len(phan))
     return {"link": _json(phan[0].strip()) or [], "route": _json(phan[1].strip()) or [],
@@ -68,7 +77,7 @@ def _doc_node(sh: Callable, node: str, info: dict) -> dict:
 def kiem_tra_thu_dong(sh: Callable, ho_so: dict) -> list[dict]:
     """Một vòng đọc thụ động; trả DANH SÁCH ĐIỂM LỆCH so với hồ sơ (rỗng = khớp hồ sơ)."""
     nodes = ho_so["nodes"]
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:  # 4 = cỡ bể kết nối Docker của NIKA
         doc = dict(zip(nodes, ex.map(lambda n: _doc_node(sh, n, nodes[n]), nodes)))
 
     lech = []
@@ -78,6 +87,9 @@ def kiem_tra_thu_dong(sh: Callable, ho_so: dict) -> list[dict]:
 
     for n, info in nodes.items():
         d = doc[n]
+        if "doc_loi" in d:  # không đọc được node: ghi 1 điểm lệch, bỏ qua các kiểm tra khác của node đó
+            them("doc_loi", n, d["doc_loi"])
+            continue
         # 1) cổng
         trang_thai = {x.get("ifname"): x.get("operstate") for x in d["link"]}
         for ifname, it in (info.get("interfaces") or {}).items():

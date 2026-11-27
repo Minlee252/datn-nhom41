@@ -1,0 +1,38 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-112708-ff3548
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127112708-ff3548): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.8s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-112708-ff3548, lab dc_clos__1127112708-ff3548 (47.5s)
+
+$ nika failure inject link_down --set host_name=client_0 --set intf_name=eth0
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika env run dc_clos -s m
+session_id=20261127-112725-354973
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127112725-354973): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (4.4s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-112725-354973, lab dc_clos__1127112725-354973 (49.6s)
+
+$ nika session close --session_id 20261127-112708-ff3548 -y
+Closed: 20261127-112708-ff3548
+[env_stop] Stopped network environment: dc_clos (20261127-112708-ff3548) (17.3s)
+[session_cleared] Cleared session 20261127-112708-ff3548
+
+$ nika failure inject link_down --set host_name=client_0 --set intf_name=eth0
+[network_change] link down on client_0:eth0
+[network_change] link down on super_spine_router_0:eth8
+[failure_injected] Failure injected: session=20261127-112725-354973, link_down: host_name=client_0, intf_name=eth0, faulty_intf=eth0 (0.7s)
+[failure_verified] Failure verified: session=20261127-112725-354973, problems=['link_down']; link_down; verified; details={host=client_0, intf=eth0, operstate=down} (0.4s)
+[failure_inject_complete] Session 20261127-112725-354973: injected ['link_down'] under dc_clos. (1.1s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=link_down
+[ground_truth_saved] Ground truth saved for session 20261127-112725-354973.
+
+$ nika session close --session_id 20261127-112725-354973 -y
+Closed: 20261127-112725-354973
+[env_stop] Stopped network environment: dc_clos (20261127-112725-354973) (14.8s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261127-112725-354973
+[session_cleared] Cleared session 20261127-112725-354973

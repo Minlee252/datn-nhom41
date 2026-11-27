@@ -1,0 +1,36 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-120645-b9d220
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127120645-b9d220): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (4.1s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-120645-b9d220, lab dc_clos__1127120645-b9d220 (49.8s)
+
+$ nika failure inject frr_service_down --set host_name=leaf_router_0_1
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-120645-b9d220 -y
+Closed: 20261127-120645-b9d220
+[env_stop] Stopped network environment: dc_clos (20261127-120645-b9d220) (17.2s)
+[session_cleared] Cleared session 20261127-120645-b9d220
+
+$ nika env run dc_clos -s m
+session_id=20261127-120726-e8377d
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127120726-e8377d): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (2.3s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-120726-e8377d, lab dc_clos__1127120726-e8377d (50.5s)
+
+$ nika failure inject frr_service_down --set host_name=leaf_router_0_1
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-120726-e8377d -y
+Closed: 20261127-120726-e8377d
+[env_stop] Stopped network environment: dc_clos (20261127-120726-e8377d) (15.8s)
+[session_cleared] Cleared session 20261127-120726-e8377d

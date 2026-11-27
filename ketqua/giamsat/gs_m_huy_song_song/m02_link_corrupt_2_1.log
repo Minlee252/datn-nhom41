@@ -1,0 +1,28 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-113116-57db33
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127113116-57db33): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.2s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-113116-57db33, lab dc_clos__1127113116-57db33 (49.6s)
+
+$ nika failure inject link_packet_corruption --set corruption_percentage=8 --set host_name=leaf_router_0_0 --set intf_name=eth0 --set observer_device=client_0 --set probe_dst_ip=10.0.1.2
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-113116-57db33 -y
+Closed: 20261127-113116-57db33
+[env_stop] Stopped network environment: dc_clos (20261127-113116-57db33) (16.8s)
+[session_cleared] Cleared session 20261127-113116-57db33
+
+$ nika env run dc_clos -s m
+session_id=20261127-113201-e06ee3
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127113201-e06ee3): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (4.4s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-113201-e06ee3, lab dc_clos__1127113201-e06ee3 (50.5s)
+
+$ nika session close --session_id 20261127-113201-e06ee3 -y
+Closed: 20261127-113201-e06ee3
+[env_stop] Stopped network environment: dc_clos (20261127-113201-e06ee3) (16.0s)
+[session_cleared] Cleared session 20261127-113201-e06ee3

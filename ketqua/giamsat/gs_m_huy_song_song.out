@@ -1,0 +1,1732 @@
+nohup: ignoring input
+
+[1/22] ===== m01_link_down_1 (link_down host_name=client_0;intf_name=eth0) lần=1
+nohup: ignoring input
+
+[1/22] ===== m01_link_down_1 (link_down host_name=client_0;intf_name=eth0) lần=1
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[1/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[2/22] ===== m01_link_down_2 (link_down host_name=leaf_router_0_0;intf_name=eth0) lần=1
+[1/22] → {"inject_ok": true, "lech_nen": 0, "chu_dong": true, "t_chu_dong_s": 26.1, "thu_dong": true, "t_thu_dong_s": 26.1, "trieu_chung_thu_dong": "cong@client_0:eth0: DOWN (hồ sơ UP); gateway@client_0:default via None (hồ sơ 192.168.0.1); cong@super_spine_router_0:eth8: DOWN (hồ sơ UP)", "ghi_chu": null}
+
+[2/22] ===== m01_link_down_2 (link_down host_name=leaf_router_0_0;intf_name=eth0) lần=1
+[2/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[3/22] ===== m02_link_corrupt_1 (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=1
+[11/27/26 11:30:07] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[2/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[3/22] ===== m02_link_corrupt_1 (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=1
+[3/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[4/22] ===== m02_link_corrupt_2 (link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=1
+[11/27/26 11:31:28] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[3/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[4/22] ===== m02_link_corrupt_2 (link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=1
+[11/27/26 11:32:07] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[4/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[5/22] ===== m03_frr_down_1 (frr_service_down host_name=leaf_router_0_0) lần=1
+[11/27/26 11:32:52] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:32:53] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+Traceback (most recent call last):
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 316, in _put_conn
+    self.pool.put(conn, block=False)
+  File "/usr/lib/python3.12/queue.py", line 137, in put
+    raise Full
+queue.Full
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_giam_sat.py", line 124, in main
+    dong = mot_ca(ca, a.lan, a.ten)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_giam_sat.py", line 65, in mot_ca
+    lech = kiem_tra_thu_dong(A._sh, ho_so)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 72, in kiem_tra_thu_dong
+    doc = dict(zip(nodes, ex.map(lambda n: _doc_node(sh, n, nodes[n]), nodes)))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 72, in <lambda>
+    doc = dict(zip(nodes, ex.map(lambda n: _doc_node(sh, n, nodes[n]), nodes)))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 60, in _doc_node
+    _, out = sh(node, cmd, timeout=20)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/apply_server.py", line 66, in _sh
+    out = _rt().exec(node, f"{{ {cmd} ; }} 2>&1; printf '\\n__rc=%s\\n' $?", timeout=timeout) or ""
+          ^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/apply_server.py", line 47, in _rt
+    return get_lab_runtime()
+           ^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 122, in get_lab_runtime
+    runtime = getattr(get_lab_api(), "runtime", None)
+                      ^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 105, in get_lab_api
+    return _cached_api(
+           ^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 94, in _cached_api
+    api = build()
+          ^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 108, in <lambda>
+    lambda: create_host_api(
+            ^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/service/lab/host_api.py", line 27, in create_host_api
+    return KatharaBaseAPI(lab_name=lab_name, session_meta=session_meta)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/service/kathara/base_api.py", line 64, in __init__
+    self.lab = self.instance.get_lab_from_api(lab_name=lab_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/Kathara.py", line 430, in get_lab_from_api
+    return self.manager.get_lab_from_api(lab_hash, lab_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/decorators.py", line 15, in exec_with_privileges
+    result = method(*args, **kw)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/docker/DockerManager.py", line 701, in get_lab_from_api
+    lab_containers = self.get_machines_api_objects(lab_hash=reconstructed_lab.hash)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/decorators.py", line 15, in exec_with_privileges
+    result = method(*args, **kw)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/docker/DockerManager.py", line 607, in get_machines_api_objects
+    return self.docker_machine.get_machines_api_objects_by_filters(lab_hash=lab_hash, user=user_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/decorators.py", line 15, in exec_with_privileges
+    result = method(*args, **kw)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/docker/DockerMachine.py", line 1018, in get_machines_api_objects_by_filters
+    return self.client.containers.list(all=True, filters=filters, ignore_removed=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/models/containers.py", line 1010, in list
+    resp = self.client.api.containers(all=all, before=before,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/api/container.py", line 212, in containers
+    res = self._result(self._get(u, params=params), True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/utils/decorators.py", line 44, in inner
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/api/client.py", line 246, in _get
+    return self.get(url, **self._set_request_timeout(kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/sessions.py", line 671, in get
+    return self.request("GET", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/sessions.py", line 827, in send
+    r.content
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/models.py", line 1042, in content
+    self._content = b"".join(self.iter_content(CONTENT_CHUNK_SIZE)) or b""
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/models.py", line 937, in generate
+    yield from self.raw.stream(chunk_size, decode_content=True)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 1284, in stream
+    yield from self.read_chunked(amt, decode_content=decode_content)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 1436, in read_chunked
+    with self._error_catcher():
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 976, in _error_catcher
+    self.release_conn()
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 814, in release_conn
+    self._pool._put_conn(self._connection)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 336, in _put_conn
+    self.pool.qsize(),
+    ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'qsize'
+[4/22] → {"inject_ok": null, "lech_nen": null, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "LOI bo chay: AttributeError: 'NoneType' object has no attribute 'qsize'"}
+
+[5/22] ===== m03_frr_down_1 (frr_service_down host_name=leaf_router_0_0) lần=1
+[5/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[6/22] ===== m03_frr_down_2 (frr_service_down host_name=leaf_router_0_1) lần=1
+[5/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[6/22] ===== m03_frr_down_2 (frr_service_down host_name=leaf_router_0_1) lần=1
+[11/27/26 11:34:57] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[6/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[7/22] ===== m04_missing_adv_1 (bgp_missing_route_advertisement host_name=leaf_router_0_0) lần=1
+[11/27/26 11:35:36] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[6/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[7/22] ===== m04_missing_adv_1 (bgp_missing_route_advertisement host_name=leaf_router_0_0) lần=1
+[11/27/26 11:36:18] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[7/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[8/22] ===== m04_missing_adv_2 (bgp_missing_route_advertisement host_name=leaf_router_0_1) lần=1
+[11/27/26 11:36:57] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[7/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[8/22] ===== m04_missing_adv_2 (bgp_missing_route_advertisement host_name=leaf_router_0_1) lần=1
+[11/27/26 11:37:41] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[8/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[9/22] ===== m05_bgp_acl_1 (bgp_acl_block host_name=leaf_router_0_0) lần=1
+[8/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[9/22] ===== m05_bgp_acl_1 (bgp_acl_block host_name=leaf_router_0_0) lần=1
+[11/27/26 11:39:03] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[9/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[10/22] ===== m05_bgp_acl_2 (bgp_acl_block host_name=leaf_router_0_1) lần=1
+[11/27/26 11:39:42] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[9/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[10/22] ===== m05_bgp_acl_2 (bgp_acl_block host_name=leaf_router_0_1) lần=1
+[11/27/26 11:40:24] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[10/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[11/22] ===== m06_http_acl_1 (http_acl_block host_name=client_0) lần=1
+[11/27/26 11:41:03] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:41:06] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[10/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[11/22] ===== m06_http_acl_1 (http_acl_block host_name=client_0) lần=1
+[11/27/26 11:41:49] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[12/22] ===== m06_http_acl_2 (http_acl_block host_name=client_1) lần=1
+[11/27/26 11:42:31] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:42:32] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:42:35] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[12/22] ===== m06_http_acl_2 (http_acl_block host_name=client_1) lần=1
+[11/27/26 11:43:10] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:43:11] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:43:12] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[12/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[13/22] ===== m07_blackhole_1 (host_static_blackhole host_name=leaf_router_0_0) lần=1
+[11/27/26 11:43:53] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[12/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[13/22] ===== m07_blackhole_1 (host_static_blackhole host_name=leaf_router_0_0) lần=1
+[11/27/26 11:44:35] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:44:36] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[13/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[14/22] ===== m07_blackhole_2 (host_static_blackhole host_name=leaf_router_0_1) lần=1
+[11/27/26 11:45:14] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:45:15] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[13/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[14/22] ===== m07_blackhole_2 (host_static_blackhole host_name=leaf_router_0_1) lần=1
+[11/27/26 11:45:58] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[14/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[15/22] ===== m08_dns_down_1 (dns_service_down host_name=dns_pod0) lần=1
+[14/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[15/22] ===== m08_dns_down_1 (dns_service_down host_name=dns_pod0) lần=1
+[11/27/26 11:47:22] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[15/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[16/22] ===== m08_dns_down_2 (dns_service_down host_name=dns_pod1) lần=1
+[11/27/26 11:48:02] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[15/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[16/22] ===== m08_dns_down_2 (dns_service_down host_name=dns_pod1) lần=1
+[11/27/26 11:48:43] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[16/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[17/22] ===== m09_gateway_1 (host_incorrect_gateway host_name=client_0) lần=1
+[11/27/26 11:49:28] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[16/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[17/22] ===== m09_gateway_1 (host_incorrect_gateway host_name=client_0) lần=1
+[11/27/26 11:50:08] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[17/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[18/22] ===== m09_gateway_2 (host_incorrect_gateway host_name=client_1) lần=1
+[17/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[18/22] ===== m09_gateway_2 (host_incorrect_gateway host_name=client_1) lần=1
+[11/27/26 11:51:33] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[18/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[19/22] ===== m10_hijack_1 (bgp_hijacking host_name=leaf_router_0_0) lần=1
+[11/27/26 11:52:13] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:52:14] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 3                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[18/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[19/22] ===== m10_hijack_1 (bgp_hijacking host_name=leaf_router_0_0) lần=1
+[11/27/26 11:52:58] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:52:59] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[19/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[20/22] ===== m10_hijack_2 (bgp_hijacking host_name=leaf_router_0_1) lần=1
+[11/27/26 11:53:39] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[19/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[20/22] ===== m10_hijack_2 (bgp_hijacking host_name=leaf_router_0_1) lần=1
+[11/27/26 11:54:22] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[20/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[21/22] ===== m11_web_dos_1 (web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin) lần=1
+[11/27/26 11:55:00] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[20/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[21/22] ===== m11_web_dos_1 (web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin) lần=1
+[11/27/26 11:55:44] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[21/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[22/22] ===== m12_healthy (healthy ) lần=1
+[21/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[22/22] ===== m12_healthy (healthy ) lần=1
+[11/27/26 11:57:08] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:57:51] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:58:20] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 11:59:02] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[22/22] → {"inject_ok": true, "lech_nen": 0, "chu_dong": false, "t_chu_dong_s": null, "thu_dong": false, "t_thu_dong_s": null, "trieu_chung_thu_dong": "", "ghi_chu": null}
+
+Đã ghi /home/minlee252/datn-nhom41/ketqua/giamsat/gs_m.csv
+
+[1/22] ===== m01_link_down_1 (link_down host_name=client_0;intf_name=eth0) lần=2
+[22/22] → {"inject_ok": true, "lech_nen": 0, "chu_dong": false, "t_chu_dong_s": null, "thu_dong": false, "t_thu_dong_s": null, "trieu_chung_thu_dong": "", "ghi_chu": null}
+
+Đã ghi /home/minlee252/datn-nhom41/ketqua/giamsat/gs_m.csv
+
+[1/22] ===== m01_link_down_1 (link_down host_name=client_0;intf_name=eth0) lần=2
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[1/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[2/22] ===== m01_link_down_2 (link_down host_name=leaf_router_0_0;intf_name=eth0) lần=2
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[1/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[2/22] ===== m01_link_down_2 (link_down host_name=leaf_router_0_0;intf_name=eth0) lần=2
+[2/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[3/22] ===== m02_link_corrupt_1 (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=2
+[11/27/26 12:02:39] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[2/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[3/22] ===== m02_link_corrupt_1 (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=2
+[11/27/26 12:03:20] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[3/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[4/22] ===== m02_link_corrupt_2 (link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=2
+[11/27/26 12:04:07] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[3/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[4/22] ===== m02_link_corrupt_2 (link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) lần=2
+[11/27/26 12:04:46] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[4/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[5/22] ===== m03_frr_down_1 (frr_service_down host_name=leaf_router_0_0) lần=2
+[11/27/26 12:05:30] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[4/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[5/22] ===== m03_frr_down_1 (frr_service_down host_name=leaf_router_0_0) lần=2
+[11/27/26 12:06:13] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[5/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[6/22] ===== m03_frr_down_2 (frr_service_down host_name=leaf_router_0_1) lần=2
+[11/27/26 12:06:53] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[5/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[6/22] ===== m03_frr_down_2 (frr_service_down host_name=leaf_router_0_1) lần=2
+[11/27/26 12:07:36] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 12:07:37] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[6/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[7/22] ===== m04_missing_adv_1 (bgp_missing_route_advertisement host_name=leaf_router_0_0) lần=2
+[11/27/26 12:08:18] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[6/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[7/22] ===== m04_missing_adv_1 (bgp_missing_route_advertisement host_name=leaf_router_0_0) lần=2
+[11/27/26 12:09:04] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 12:09:05] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[7/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[8/22] ===== m04_missing_adv_2 (bgp_missing_route_advertisement host_name=leaf_router_0_1) lần=2
+[11/27/26 12:09:43] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+Traceback (most recent call last):
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 316, in _put_conn
+    self.pool.put(conn, block=False)
+  File "/usr/lib/python3.12/queue.py", line 137, in put
+    raise Full
+queue.Full
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_giam_sat.py", line 124, in main
+    dong = mot_ca(ca, a.lan, a.ten)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_giam_sat.py", line 65, in mot_ca
+    lech = kiem_tra_thu_dong(A._sh, ho_so)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 72, in kiem_tra_thu_dong
+    doc = dict(zip(nodes, ex.map(lambda n: _doc_node(sh, n, nodes[n]), nodes)))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 72, in <lambda>
+    doc = dict(zip(nodes, ex.map(lambda n: _doc_node(sh, n, nodes[n]), nodes)))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 60, in _doc_node
+    _, out = sh(node, cmd, timeout=20)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/apply_server.py", line 66, in _sh
+    out = _rt().exec(node, f"{{ {cmd} ; }} 2>&1; printf '\\n__rc=%s\\n' $?", timeout=timeout) or ""
+          ^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/apply_server.py", line 47, in _rt
+    return get_lab_runtime()
+           ^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 122, in get_lab_runtime
+    runtime = getattr(get_lab_api(), "runtime", None)
+                      ^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 105, in get_lab_api
+    return _cached_api(
+           ^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 94, in _cached_api
+    api = build()
+          ^^^^^^^
+  File "/home/minlee252/nika/src/nika/mcp/session_context.py", line 108, in <lambda>
+    lambda: create_host_api(
+            ^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/service/lab/host_api.py", line 27, in create_host_api
+    return KatharaBaseAPI(lab_name=lab_name, session_meta=session_meta)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/src/nika/service/kathara/base_api.py", line 64, in __init__
+    self.lab = self.instance.get_lab_from_api(lab_name=lab_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/Kathara.py", line 430, in get_lab_from_api
+    return self.manager.get_lab_from_api(lab_hash, lab_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/decorators.py", line 15, in exec_with_privileges
+    result = method(*args, **kw)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/docker/DockerManager.py", line 701, in get_lab_from_api
+    lab_containers = self.get_machines_api_objects(lab_hash=reconstructed_lab.hash)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/decorators.py", line 15, in exec_with_privileges
+    result = method(*args, **kw)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/docker/DockerManager.py", line 607, in get_machines_api_objects
+    return self.docker_machine.get_machines_api_objects_by_filters(lab_hash=lab_hash, user=user_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/decorators.py", line 15, in exec_with_privileges
+    result = method(*args, **kw)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/Kathara/manager/docker/DockerMachine.py", line 1018, in get_machines_api_objects_by_filters
+    return self.client.containers.list(all=True, filters=filters, ignore_removed=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/models/containers.py", line 1010, in list
+    resp = self.client.api.containers(all=all, before=before,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/api/container.py", line 212, in containers
+    res = self._result(self._get(u, params=params), True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/utils/decorators.py", line 44, in inner
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/docker/api/client.py", line 246, in _get
+    return self.get(url, **self._set_request_timeout(kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/sessions.py", line 671, in get
+    return self.request("GET", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/sessions.py", line 827, in send
+    r.content
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/models.py", line 1042, in content
+    self._content = b"".join(self.iter_content(CONTENT_CHUNK_SIZE)) or b""
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/requests/models.py", line 937, in generate
+    yield from self.raw.stream(chunk_size, decode_content=True)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 1284, in stream
+    yield from self.read_chunked(amt, decode_content=decode_content)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 1436, in read_chunked
+    with self._error_catcher():
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 976, in _error_catcher
+    self.release_conn()
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/response.py", line 814, in release_conn
+    self._pool._put_conn(self._connection)
+  File "/home/minlee252/nika/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 336, in _put_conn
+    self.pool.qsize(),
+    ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'qsize'
+[7/22] → {"inject_ok": null, "lech_nen": null, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "LOI bo chay: AttributeError: 'NoneType' object has no attribute 'qsize'"}
+
+[8/22] ===== m04_missing_adv_2 (bgp_missing_route_advertisement host_name=leaf_router_0_1) lần=2
+[11/27/26 12:10:26] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[8/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[9/22] ===== m05_bgp_acl_1 (bgp_acl_block host_name=leaf_router_0_0) lần=2
+[8/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[9/22] ===== m05_bgp_acl_1 (bgp_acl_block host_name=leaf_router_0_0) lần=2
+[11/27/26 12:11:48] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[9/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[10/22] ===== m05_bgp_acl_2 (bgp_acl_block host_name=leaf_router_0_1) lần=2
+[9/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[10/22] ===== m05_bgp_acl_2 (bgp_acl_block host_name=leaf_router_0_1) lần=2
+[11/27/26 12:13:14] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 12:13:15] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[10/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[11/22] ===== m06_http_acl_1 (http_acl_block host_name=client_0) lần=2
+[10/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[11/22] ===== m06_http_acl_1 (http_acl_block host_name=client_0) lần=2
+[11/27/26 12:14:36] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 12:14:37] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[12/22] ===== m06_http_acl_2 (http_acl_block host_name=client_1) lần=2
+[11/27/26 12:15:17] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[12/22] ===== m06_http_acl_2 (http_acl_block host_name=client_1) lần=2
+[11/27/26 12:16:00] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[12/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[13/22] ===== m07_blackhole_1 (host_static_blackhole host_name=leaf_router_0_0) lần=2
+[11/27/26 12:16:43] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[12/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[13/22] ===== m07_blackhole_1 (host_static_blackhole host_name=leaf_router_0_0) lần=2
+[11/27/26 12:17:27] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[13/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[14/22] ===== m07_blackhole_2 (host_static_blackhole host_name=leaf_router_0_1) lần=2
+[13/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[14/22] ===== m07_blackhole_2 (host_static_blackhole host_name=leaf_router_0_1) lần=2
+[14/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[15/22] ===== m08_dns_down_1 (dns_service_down host_name=dns_pod0) lần=2
+[14/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[15/22] ===== m08_dns_down_1 (dns_service_down host_name=dns_pod0) lần=2
+[15/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[16/22] ===== m08_dns_down_2 (dns_service_down host_name=dns_pod1) lần=2
+[11/27/26 12:20:57] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[15/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[16/22] ===== m08_dns_down_2 (dns_service_down host_name=dns_pod1) lần=2
+[11/27/26 12:21:41] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[16/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[17/22] ===== m09_gateway_1 (host_incorrect_gateway host_name=client_0) lần=2
+[11/27/26 12:22:22] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 12:22:23] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[16/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[17/22] ===== m09_gateway_1 (host_incorrect_gateway host_name=client_0) lần=2
+[17/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[18/22] ===== m09_gateway_2 (host_incorrect_gateway host_name=client_1) lần=2
+[11/27/26 12:23:49] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[17/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[18/22] ===== m09_gateway_2 (host_incorrect_gateway host_name=client_1) lần=2
+[18/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[19/22] ===== m10_hijack_1 (bgp_hijacking host_name=leaf_router_0_0) lần=2
+[11/27/26 12:25:13] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[18/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[19/22] ===== m10_hijack_1 (bgp_hijacking host_name=leaf_router_0_0) lần=2
+[11/27/26 12:25:56] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[11/27/26 12:25:57] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[19/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[20/22] ===== m10_hijack_2 (bgp_hijacking host_name=leaf_router_0_1) lần=2
+[11/27/26 12:26:36] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[19/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[20/22] ===== m10_hijack_2 (bgp_hijacking host_name=leaf_router_0_1) lần=2
+[11/27/26 12:27:20] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[20/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[21/22] ===== m11_web_dos_1 (web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin) lần=2
+[11/27/26 12:28:03] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[20/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[21/22] ===== m11_web_dos_1 (web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin) lần=2
+[11/27/26 12:28:46] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[21/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[22/22] ===== m12_healthy (healthy ) lần=2
+[21/22] → {"inject_ok": false, "lech_nen": 0, "chu_dong": null, "t_chu_dong_s": null, "thu_dong": null, "t_thu_dong_s": null, "trieu_chung_thu_dong": null, "ghi_chu": "inject NIKA that bai"}
+
+[22/22] ===== m12_healthy (healthy ) lần=2
+[11/27/26 12:30:09] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+                    WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[22/22] → {"inject_ok": true, "lech_nen": 0, "chu_dong": false, "t_chu_dong_s": null, "thu_dong": false, "t_thu_dong_s": null, "trieu_chung_thu_dong": "", "ghi_chu": null}
+
+Đã ghi /home/minlee252/datn-nhom41/ketqua/giamsat/gs_m.csv
+[22/22] → {"inject_ok": true, "lech_nen": 0, "chu_dong": false, "t_chu_dong_s": null, "thu_dong": false, "t_thu_dong_s": null, "trieu_chung_thu_dong": "", "ghi_chu": null}
+
+Đã ghi /home/minlee252/datn-nhom41/ketqua/giamsat/gs_m.csv

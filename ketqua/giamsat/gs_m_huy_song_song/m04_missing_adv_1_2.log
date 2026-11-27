@@ -1,0 +1,28 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-120811-510cc8
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127120811-510cc8): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (4.3s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-120811-510cc8, lab dc_clos__1127120811-510cc8 (51.2s)
+
+$ nika failure inject bgp_missing_route_advertisement --set host_name=leaf_router_0_0
+Usage: nika failure inject [OPTIONS] PROBLEM
+Try 'nika failure inject --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Invalid value: Multiple running sessions found. Please pass --session_id to  │
+│ select one.                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+$ nika session close --session_id 20261127-120811-510cc8 -y
+Closed: 20261127-120811-510cc8
+[env_stop] Stopped network environment: dc_clos (20261127-120811-510cc8) (15.3s)
+[session_cleared] Cleared session 20261127-120811-510cc8
+
+$ nika env run dc_clos -s m
+session_id=20261127-120851-932dbe
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127120851-932dbe): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (2.4s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-120851-932dbe, lab dc_clos__1127120851-932dbe (50.2s)
+
+$ nika session close --session_id 20261127-120851-932dbe -y
+Closed: 20261127-120851-932dbe
+[env_stop] Stopped network environment: dc_clos (20261127-120851-932dbe) (17.6s)
+[session_cleared] Cleared session 20261127-120851-932dbe
