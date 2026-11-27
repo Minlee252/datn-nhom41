@@ -1,0 +1,4 @@
+ca_id,problem,set,size
+m01_link_down_1,link_down,host_name=client_0;intf_name=eth0,m
+m07_blackhole_1,host_static_blackhole,host_name=leaf_router_0_0,m
+m12_healthy,healthy,,m
