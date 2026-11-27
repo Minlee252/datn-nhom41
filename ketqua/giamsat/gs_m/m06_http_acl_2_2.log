@@ -1,0 +1,19 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-142944-5b9e81
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127142944-5b9e81): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.5s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-142944-5b9e81, lab dc_clos__1127142944-5b9e81 (48.2s)
+
+$ nika failure inject http_acl_block --session_id 20261127-142944-5b9e81 --set host_name=client_1
+[network_change] nft drop rule on client_1 table=inet/filter: tcp dport 80 drop
+[failure_injected] Failure injected: session=20261127-142944-5b9e81, http_acl_block: host_name=client_1 (1.2s)
+[failure_verified] Failure verified: session=20261127-142944-5b9e81, problems=['http_acl_block']; http_acl_block; verified; details={host=client_1, family=inet, rules_present={tcp dport 80 drop=true}} (0.4s)
+[failure_inject_complete] Session 20261127-142944-5b9e81: injected ['http_acl_block'] under dc_clos. (1.6s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=http_acl_block
+[ground_truth_saved] Ground truth saved for session 20261127-142944-5b9e81.
+
+$ nika session close --session_id 20261127-142944-5b9e81 -y
+Closed: 20261127-142944-5b9e81
+[env_stop] Stopped network environment: dc_clos (20261127-142944-5b9e81) (13.3s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261127-142944-5b9e81
+[session_cleared] Cleared session 20261127-142944-5b9e81

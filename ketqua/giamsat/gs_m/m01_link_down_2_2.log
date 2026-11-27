@@ -1,0 +1,20 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-140930-be2636
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127140930-be2636): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.7s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-140930-be2636, lab dc_clos__1127140930-be2636 (46.0s)
+
+$ nika failure inject link_down --session_id 20261127-140930-be2636 --set host_name=leaf_router_0_0 --set intf_name=eth0
+[network_change] link down on leaf_router_0_0:eth0
+[network_change] link down on spine_router_0_0:eth2
+[failure_injected] Failure injected: session=20261127-140930-be2636, link_down: host_name=leaf_router_0_0, intf_name=eth0, faulty_intf=eth0 (0.3s)
+[failure_verified] Failure verified: session=20261127-140930-be2636, problems=['link_down']; link_down; verified; details={host=leaf_router_0_0, intf=eth0, operstate=down} (0.1s)
+[failure_inject_complete] Session 20261127-140930-be2636: injected ['link_down'] under dc_clos. (0.4s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=link_down
+[ground_truth_saved] Ground truth saved for session 20261127-140930-be2636.
+
+$ nika session close --session_id 20261127-140930-be2636 -y
+Closed: 20261127-140930-be2636
+[env_stop] Stopped network environment: dc_clos (20261127-140930-be2636) (16.0s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261127-140930-be2636
+[session_cleared] Cleared session 20261127-140930-be2636

@@ -1,0 +1,50 @@
+[
+ {
+  "vong": 1,
+  "t_s": 9.7,
+  "lech_chu_dong": 7,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 2,
+  "t_s": 21.8,
+  "lech_chu_dong": 10,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 3,
+  "t_s": 34.0,
+  "lech_chu_dong": 7,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 4,
+  "t_s": 46.5,
+  "lech_chu_dong": 7,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 5,
+  "t_s": 58.6,
+  "lech_chu_dong": 4,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 6,
+  "t_s": 71.0,
+  "lech_chu_dong": 5,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 7,
+  "t_s": 83.3,
+  "lech_chu_dong": 5,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 8,
+  "t_s": 95.8,
+  "lech_chu_dong": 7,
+  "lech_thu_dong": 0
+ }
+]

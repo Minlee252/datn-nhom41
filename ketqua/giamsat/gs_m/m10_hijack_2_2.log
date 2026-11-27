@@ -1,0 +1,19 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-144334-f9a87e
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127144334-f9a87e): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.4s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-144334-f9a87e, lab dc_clos__1127144334-f9a87e (39.6s)
+
+$ nika failure inject bgp_hijacking --session_id 20261127-144334-f9a87e --set host_name=leaf_router_0_1
+[system] Injected BGP hijacking on leaf_router_0_1: 10.1.3.0/25.
+[failure_injected] Failure injected: session=20261127-144334-f9a87e, bgp_hijacking: host_name=leaf_router_0_1 (0.5s)
+[failure_verified] Failure verified: session=20261127-144334-f9a87e, problems=['bgp_hijacking']; bgp_hijacking; verified; details={host=leaf_router_0_1, target_network=10.1.3.0/25, originated_best=true, advert… (0.2s)
+[failure_inject_complete] Session 20261127-144334-f9a87e: injected ['bgp_hijacking'] under dc_clos. (0.7s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=bgp_hijacking
+[ground_truth_saved] Ground truth saved for session 20261127-144334-f9a87e.
+
+$ nika session close --session_id 20261127-144334-f9a87e -y
+Closed: 20261127-144334-f9a87e
+[env_stop] Stopped network environment: dc_clos (20261127-144334-f9a87e) (12.3s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261127-144334-f9a87e
+[session_cleared] Cleared session 20261127-144334-f9a87e

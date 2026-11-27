@@ -1,0 +1,19 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-140109-b3db61
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127140109-b3db61): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (2.5s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-140109-b3db61, lab dc_clos__1127140109-b3db61 (37.8s)
+
+$ nika failure inject web_dos_attack --session_id 20261127-140109-b3db61 --set attacker_device=client_0 --set host_name=webserver0_pod0 --set observer_device=dns_pod0 --set probe_url=http://10.0.1.2/small.bin
+[system] Started web DoS: attacker=client_0 target=webserver0_pod0 workers=12 concurrency=128 connections=193
+[failure_injected] Failure injected: session=20261127-140109-b3db61, web_dos_attack: host_name=webserver0_pod0, attacker_device=client_0 (4.5s)
+[failure_verified] Failure verified: session=20261127-140109-b3db61, problems=['web_dos_attack']; web_dos_attack; verified; details={attacker=client_0, target_ip=10.0.1.2, workers=12, ab_processes=12, target_con… (1.6s)
+[failure_inject_complete] Session 20261127-140109-b3db61: injected ['web_dos_attack'] under dc_clos. (6.1s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=web_dos_attack
+[ground_truth_saved] Ground truth saved for session 20261127-140109-b3db61.
+
+$ nika session close --session_id 20261127-140109-b3db61 -y
+Closed: 20261127-140109-b3db61
+[env_stop] Stopped network environment: dc_clos (20261127-140109-b3db61) (23.3s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261127-140109-b3db61
+[session_cleared] Cleared session 20261127-140109-b3db61

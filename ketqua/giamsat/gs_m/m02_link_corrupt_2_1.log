@@ -1,0 +1,18 @@
+
+$ nika env run dc_clos -s m
+session_id=20261127-133117-5bda6b
+[env_verify] Lab verification passed for dc_clos (dc_clos__1127133117-5bda6b): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.9s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261127-133117-5bda6b, lab dc_clos__1127133117-5bda6b (44.3s)
+
+$ nika failure inject link_packet_corruption --session_id 20261127-133117-5bda6b --set corruption_percentage=8 --set host_name=leaf_router_0_0 --set intf_name=eth0 --set observer_device=client_0 --set probe_dst_ip=10.0.1.2
+[failure_injected] Failure injected: session=20261127-133117-5bda6b, link_packet_corruption: host_name=leaf_router_0_0, intf_name=eth0 (11.3s)
+[failure_verified] Failure verified: session=20261127-133117-5bda6b, problems=['link_packet_corruption']; link_packet_corruption; verified; details={artifact={verified=true, host=leaf_router_0_0, i…, symptom={verified=true, hos… (0.2s)
+[failure_inject_complete] Session 20261127-133117-5bda6b: injected ['link_packet_corruption'] under dc_clos. (11.5s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=link_packet_corruption
+[ground_truth_saved] Ground truth saved for session 20261127-133117-5bda6b.
+
+$ nika session close --session_id 20261127-133117-5bda6b -y
+Closed: 20261127-133117-5bda6b
+[env_stop] Stopped network environment: dc_clos (20261127-133117-5bda6b) (12.2s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261127-133117-5bda6b
+[session_cleared] Cleared session 20261127-133117-5bda6b
