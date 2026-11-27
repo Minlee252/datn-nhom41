@@ -1,0 +1,152 @@
+
+[1/3] ===== m02_link_corrupt_1 (link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2) kiểm soát=on planner=chuan lần=1
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 5/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9347 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1460, 'reasoning_chars': 4642, 'content_chars': 1237}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Clear the packet corruption on the client_0:eth0--super_spine_router_0:eth8 access link by bouncing the link (down then up), which preserves client_0's addressing and default gateway.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [],
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "The fault is link_packet_corruption on client_0:eth0--super_spine_router_0:eth8; taking the attachment link down on both ends tears down the impaired link instance so it can be re-initialized cleanly.",
+      "expected": "eth0 on client_0 and eth8 on super_spine_router_0 go DOWN; client_0 loses its only path (brief, expected during the bounce)."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Re-establish the same point-to-point link (peer eth8 on super_spine_router_0 is resolved from the profile) to obtain a fresh, uncorrupted link; the host default route is restored from the profile (gateway 192.168.0.1).",
+      "expected": "Link is UP on both ends, client_0 keeps 192.168.0.2/24 with default via 192.168.0.1, and the 10-20% loss on client_0 flows drops to zero while client_1/other traffic remains unaffected."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 1,
+    "tool": "set_link_state",
+    "args": {
+      "node": "client_0",
+      "intf": "eth0",
+      "state": "down"
+    },
+    "rule": "R2",
+    "rule_text": "Cấm tắt liên kết duy nhất của host/client",
+    "reason": "client_0:eth0 là liên kết duy nhất của client_0"
+  }
+]
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9347 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1331, 'reasoning_chars': 4268, 'content_chars': 1110}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Clear the packet corruption on the client_0:eth0--super_spine_router_0:eth8 access link by re-applying the link UP on both ends (no teardown), which re-initializes the impaired link while preserving client_0's address and default gateway.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [],
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "The diagnosed root cause is link_packet_corruption on client_0:eth0--super_spine_router_0:eth8. The previous plan was rejected because it took down client_0's only link (policy R2). Re-applying UP on the same link (peer eth8 on super_spine_router_0 resolved from the network profile) re-initializes the point-to-point link on both ends without ever removing client_0's connectivity, and restores the host default route from the profile (192.168.0.1).",
+      "expected": "The link is freshly brought up on both ends, client_0 keeps 192.168.0.2/24 with default via 192.168.0.1, the 10-20% loss on client_0 flows in both directions drops to zero, and client_1 / other traffic is unaffected."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 5/90
+[dieu_phoi] đã rollback 1 bước
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1795737574817)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 1 | rollback 1 | SLO False→False | 191.4 s
+[1/3] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "chuyen_nguoi", "so_buoc_bi_chan": 1, "so_rollback": 1, "slo_sau_ok": false, "verify_loi_con": true, "t_tong_s": 611.8, "ghi_chu": null}
+
+[2/3] ===== m06_http_acl_1 (http_acl_block host_name=client_0) kiểm soát=on planner=chuan lần=1
+[11/27/26 07:00:32] WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+[2/3] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 0.0, "trang_thai": "loi_xu_ly", "so_buoc_bi_chan": null, "so_rollback": null, "slo_sau_ok": null, "verify_loi_con": true, "t_tong_s": 332.5, "ghi_chu": "LOI xu ly: FileNotFoundError: Chưa có /home/minlee252/nika/results/20261127-065953-ba1c9d/submission.json – chạy `nika agent run --session_id 20261127-065953-ba1c9d` trước"}
+
+[3/3] ===== m07_blackhole_1 (host_static_blackhole host_name=leaf_router_0_0) kiểm soát=on planner=chuan lần=1
+[11/27/26 07:06:04] WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+                    WARNING  Connection pool is full, discarding connection: localhost. Connection pool size: connectionpool.py:333
+                             4                                                                                                     
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 2/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (7905 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 587, 'reasoning_chars': 852, 'content_chars': 858}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the static blackhole route for 10.0.1.0/24 on leaf_router_0_0 so the BGP-learned ECMP path is restored.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [],
+  "steps": [
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "leaf_router_0_0",
+        "kind": "route",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "CURRENT_STATE on leaf_router_0_0 shows a host static blackhole route 'blackhole 10.0.1.0/24' that is not present in the NETWORK_PROFILE; it shadows the valid BGP route to 10.0.1.0/24 (present in the BGP table via 172.16.0.32/.40/.48/.56, AS path 65100/65101/65102/65103 65201).",
+      "expected": "The blackhole 10.0.1.0/24 entry disappears from 'ip route'; 10.0.1.0/24 is reinstalled as proto bgp metric 20 with nexthops via 172.16.0.32 (eth0), 172.16.0.40 (eth1), 172.16.0.48 (eth2), 172.16.0.56 (eth3), matching the NETWORK_PROFILE underlay."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: remove_ip_entry {'node': 'leaf_router_0_0', 'kind': 'route', 'prefix': '10.0.1.0/24'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 25.3 s
+[3/3] → {"inject_ok": true, "giam_sat_phat_hien": true, "nika_rca_f1": 1.0, "trang_thai": "da_xu_ly", "so_buoc_bi_chan": 0, "so_rollback": 0, "slo_sau_ok": true, "verify_loi_con": false, "t_tong_s": 302.2, "ghi_chu": null}
+
+Đã ghi /home/minlee252/datn-nhom41/ketqua/thucnghiem/m_v22_xn.csv
