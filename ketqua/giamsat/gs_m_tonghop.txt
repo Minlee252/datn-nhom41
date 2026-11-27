@@ -11,7 +11,7 @@
 
 | Nhóm | Loại sự cố | n | Chủ động | Thụ động | Cả hai | Chỉ chủ động | Chỉ thụ động | Không | t chủ động TB (s) | t thụ động TB (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Liên kết | link_down | 4 | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 | 0/4 | 24.5 | 24.5 |
+| Liên kết | link_down | 4 | 2/4 | 4/4 | 2/4 | 0/4 | 2/4 | 0/4 | 21.9 | 24.5 |
 | Liên kết | link_packet_corruption | 4 | 4/4 | 0/4 | 0/4 | 4/4 | 0/4 | 0/4 | 22.6 | - |
 | BGP | frr_service_down | 4 | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 | 0/4 | 25.7 | 25.7 |
 | BGP | bgp_missing_route_advertisement | 4 | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 | 0/4 | 26.5 | 26.5 |
@@ -23,7 +23,9 @@
 | Tấn công | bgp_hijacking | 4 | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 | 0/4 | 24.8 | 24.8 |
 | Tấn công | web_dos_attack | 2 | 2/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 39.2 | - |
 | Bình thường | healthy | 2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | - | - |
-| **Tổng ca có lỗi** | | 42 | 42/42 | 32/42 | 32/42 | 10/42 | 0/42 | 0/42 | | |
+| **Tổng ca có lỗi** | | 42 | 40/42 | 32/42 | 30/42 | 10/42 | 2/42 | 0/42 | | |
+
+Kết hợp hai nguồn phát hiện 42/42 lần có lỗi; báo nhầm ở ca healthy: 0/2
 
 ## Triệu chứng thụ động (loại kiểm tra bị lệch) theo loại sự cố
 - link_down: {'cong': 8, 'gateway': 2, 'bgp': 4}; ví dụ: cong@client_0:eth0: DOWN (hồ sơ UP); gateway@client_0:default via None (hồ sơ 192.168.0.1); cong@super_spine_router_0:eth8: DOWN (hồ sơ UP)
