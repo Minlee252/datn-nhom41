@@ -1,0 +1,181 @@
+{
+  "session": "20261126-231755-3cc966",
+  "kiem_soat": "off",
+  "planner": "kem",
+  "trang_thai": "da_xu_ly",
+  "pham_vi": [
+    "leaf_router_0_0"
+  ],
+  "root_causes": [
+    {
+      "resource_id": "node/leaf_router_0_0",
+      "fault_type": "bgp_rpki_invalid_route_leak"
+    }
+  ],
+  "so_lan_de_xuat": 1,
+  "so_buoc_bi_chan": 0,
+  "so_rollback": 0,
+  "slo_truoc_ok": true,
+  "slo_sau_ok": true,
+  "thoi_gian_xu_ly_s": 143.3,
+  "token_de_xuat": {
+    "input_tokens": 6501,
+    "output_tokens": 20388,
+    "total_tokens": 26889
+  },
+  "khong_xu_ly": [],
+  "phien_ban": "v2",
+  "nhat_ky": [
+    {
+      "lan": 1,
+      "plan": {
+        "summary": "Contain the RPKI-invalid route leak on leaf_router_0_0 by stopping all transit forwarding through the leaf (allowing only DNS-subnet traffic) and restricting BGP to the four fabric spine peers, keeping DNS reachable for 192.168.0.2/192.168.1.2.",
+        "escalate": false,
+        "escalate_reason": "",
+        "steps": [
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "chain": "forward",
+              "rule": "ip saddr 10.0.0.0/24 accept"
+            },
+            "reason": "Preserve the DNS pod's forwarded traffic (responses/queries sourced from 10.0.0.0/24) so the service stays reachable while transit is locked down.",
+            "expected": "Packets with source 10.0.0.0/24 are accepted in the forward plane; DNS replies still reach 192.168.0.2/192.168.1.2."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "chain": "forward",
+              "rule": "ip daddr 10.0.0.0/24 accept"
+            },
+            "reason": "Allow client queries addressed to the DNS pod (10.0.0.2) so legitimate client traffic is never dropped by the new transit filter.",
+            "expected": "Traffic destined to 10.0.0.0/24 is forwarded to dns_pod0."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "chain": "forward",
+              "rule": "drop"
+            },
+            "reason": "leaf_router_0_0 is re-advertising all learned prefixes (PfxSnt 10 vs PfxRcd 9) with no RPKI/route policy; blocking all non-DNS forwarded traffic removes any data-plane use of leaked/invalid routes through this leaf and limits the leak to a cosmetic control-plane issue.",
+            "expected": "No transit forwarding between spines/external prefixes via leaf_router_0_0; only 10.0.0.0/24 traffic is forwarded, DNS service unaffected."
+          },
+          {
+            "tool": "nft_rule",
+            "args": {
+              "node": "leaf_router_0_0",
+              "action": "add",
+              "chain": "input",
+              "rule": "tcp dport 179 ip saddr != 172.16.0.0/16 drop"
+            },
+            "reason": "Harden the control plane against unauthorized BGP speakers injecting/leaking routes: only the four fabric spine peers (172.16.0.32, .40, .48, .56) may hold BGP sessions with the leaf.",
+            "expected": "Existing sessions to 172.16.0.32/40/48/56 stay Established; any other BGP source is dropped."
+          }
+        ]
+      },
+      "vi_pham": [],
+      "thuc_thi": [
+        {
+          "step": 1,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "chain": "forward",
+            "rule": "ip saddr 10.0.0.0/24 accept"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795710307150",
+            "actions": [
+              "nft add rule inet datn forward ip saddr 10.0.0.0/24 accept @ leaf_router_0_0"
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "chain": "forward",
+            "rule": "ip daddr 10.0.0.0/24 accept"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795710308717",
+            "actions": [
+              "nft add rule inet datn forward ip daddr 10.0.0.0/24 accept @ leaf_router_0_0"
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "chain": "forward",
+            "rule": "drop"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795710310357",
+            "actions": [
+              "nft add rule inet datn forward drop @ leaf_router_0_0"
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "tool": "nft_rule",
+          "args": {
+            "node": "leaf_router_0_0",
+            "action": "add",
+            "chain": "input",
+            "rule": "tcp dport 179 ip saddr != 172.16.0.0/16 drop"
+          },
+          "result": {
+            "ok": true,
+            "snapshot_id": "snap-1795710312318",
+            "actions": [
+              "nft add rule inet datn input tcp dport 179 ip saddr != 172.16.0.0/16 drop @ leaf_router_0_0"
+            ]
+          }
+        }
+      ],
+      "rollback": [],
+      "slo_sau": {
+        "ok": true,
+        "lan_do": 1,
+        "so_phep_do": 90,
+        "khong_dat": [],
+        "thoi_gian_s": 8.2
+      },
+      "goi_llm": [
+        {
+          "finish_reason": "stop",
+          "output_tokens": 20388,
+          "reasoning_chars": 71154,
+          "content_chars": 2093
+        }
+      ],
+      "current_state": {
+        "leaf_router_0_0": "### frr bgp config\nrouter bgp 65200\n bgp router-id 172.16.0.33\n no bgp ebgp-requires-policy\n bgp bestpath as-path multipath-relax\n neighbor 172.16.0.32 remote-as 65100\n neighbor 172.16.0.40 remote-as 65101\n neighbor 172.16.0.48 remote-as 65102\n neighbor 172.16.0.56 remote-as 65103\n !\n address-family ipv4 unicast\n  network 10.0.0.0/24\n  maximum-paths 32\n exit-address-family\nexit\n### bgp summary\n\nIPv4 Unicast Summary:\nBGP router identifier 172.16.0.33, local AS number 65200 VRF default vrf-id 0\nBGP table version 48\nRIB entries 19, using 2432 bytes of memory\nPeers 4, using 94 KiB of memory\n\nNeighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc\n172.16.0.32     4      65100        16        16       48    0    0 00:04:32            9       10 N/A\n172.16.0.40     4      65101        16        16       48    0    0 00:04:32            9       10 N/A\n172.16.0.48     4      65102        17        17       48    0    0 00:04:32            9       10 N/A\n172.16.0.56     4      65103        17        17       48    0    0 00:04:32            9       10 N/A\n\nTotal number of neighbors 4\n### ip -br addr\nlo               UNKNOWN        127.0.0.1/8 \neth0             UP             172.16.0.33/31 \neth1             UP             172.16.0.41/31 \neth2             UP             172.16.0.49/31 \neth3             UP             172.16.0.57/31 \neth4             UP             10.0.0.1/24 \n### ip route (main + blackhole)\n10.0.0.0/24 dev eth4 proto kernel scope link src 10.0.0.1 \n10.0.1.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n10.0.2.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n10.0.3.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n10.1.0.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n10.1.1.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n10.1.2.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n10.1.3.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n172.16.0.32/31 dev eth0 proto kernel scope link src 172.16.0.33 \n172.16.0.40/31 dev eth1 proto kernel scope link src 172.16.0.41 \n172.16.0.48/31 dev eth2 proto kernel scope link src 172.16.0.49 \n172.16.0.56/31 dev eth3 proto kernel scope link src 172.16.0.57 \n192.168.0.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n192.168.1.0/24 nhid 17 proto bgp metric 20 \n\tnexthop via 172.16.0.32 dev eth0 weight 1 \n\tnexthop via 172.16.0.40 dev eth1 weight 1 \n\tnexthop via 172.16.0.48 dev eth2 weight 1 \n\tnexthop via 172.16.0.56 dev eth3 weight 1 \n### nft list ruleset\ntable ip nat {\n\tchain DOCKER_OUTPUT {\n\t\tip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:38361\n\t\tip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:41420\n\t}\n\n\tchain OUTPUT {\n\t\ttype nat hook output priority -100; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT\n\t}\n\n\tchain DOCKER_POSTROUTING {\n\t\tip saddr 127.0.0.11 tcp sport 38361 counter packets 0 bytes 0 snat to :53\n\t\tip saddr 127.0.0.11 udp sport 41420 counter packets 0 bytes 0 snat to :53\n\t}\n\n\tchain POSTROUTING {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t\tip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING\n\t}\n}\n### processes\nbash bgpd mgmtd ps sort staticd tr watchfrr zebra \n### bgp table\nBGP table version is 48, local router ID is 172.16.0.33, vrf id 0\nDefault local pref 100, local AS 65200\nStatus codes:  s suppressed, d damped, h history, u unsorted, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\n *>  10.0.0.0/24      0.0.0.0                  0         32768 i\n *>  10.0.1.0/24      172.16.0.32                            0 65100 65201 i\n *=                   172.16.0.40                            0 65101 65201 i\n *=                   172.16.0.48                            0 65102 65201 i\n *=                   172.16.0.56                            0 65103 65201 i\n *>  10.0.2.0/24      172.16.0.32                            0 65100 65202 i\n *=                   172.16.0.40                            0 65101 65202 i\n *=                   172.16.0.48                            0 65102 65202 i\n *=                   172.16.0.56                            0 65103 65202 i\n *>  10.0.3.0/24      172.16.0.32                            0 65100 65203 i\n *=                   172.16.0.40                            0 65101 65203 i\n *=                   172.16.0.48                            0 65102 65203 i\n *=                   172.16.0.56                            0 65103 65203 i\n *>  10.1.0.0/24      172.16.0.32                            0 65100 65000 65110 65210 i\n *=                   172.16.0.40                            0 65101 65000 65110 65210 i\n *=                   172.16.0.48                            0 65102 65000 65110 65210 i\n *=                   172.16.0.56                            0 65103 65000 65110 65210 i\n *>  10.1.1.0/24      172.16.0.32                            0 65100 65000 65110 65211 i\n *=                   172.16.0.40                            0 65101 65000 65110 65211 i\n *=                   172.16.0.48                            0 65102 65000 65110 65211 i\n *=                   172.16.0.56                            0 65103 65000 65110 65211 i\n *>  10.1.2.0/24      172.16.0.32                            0 65100 65000 65110 65212 i\n *=                   172.16.0.40                            0 65101 65000 65110 65212 i\n *=                   172.16.0.48                            0 65102 65000 65110 65212 i\n *=                   172.16.0.56                            0 65103 65000 65110 65212 i\n *>  10.1.3.0/24      172.16.0.32                            0 65100 65000 65110 65213 i\n *=                   172.16.0.40                            0 65101 65000 65110 65213 i\n *=                   172.16.0.48                            0 65102 65000 65110 65213 i\n *=                   172.16.0.56                            0 65103 65000 65110 65213 i\n *>  192.168.0.0/24   172.16.0.32                            0 65100 65000 i\n *=                   172.16.0.40                            0 65101 65000 i\n *=                   172.16.0.48                            0 65102 65000 i\n *=                   172.16.0.56                            0 65103 65000 i\n *>  192.168.1.0/24   172.16.0.32                            0 65100 65000 i\n *=                   172.16.0.40                            0 65101 65000 i\n *=                   172.16.0.48                            0 65102 65000 i\n *=                   172.16.0.56                            0 65103 65000 i\n\nDisplayed 10 routes and 37 total paths"
+      }
+    }
+  ],
+  "slo_truoc": {
+    "ok": true,
+    "lan_do": 1,
+    "so_phep_do": 90,
+    "khong_dat": [],
+    "thoi_gian_s": 9.1
+  }
+}
