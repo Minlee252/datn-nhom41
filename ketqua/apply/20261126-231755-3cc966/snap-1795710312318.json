@@ -1,0 +1,21 @@
+{
+  "id": "snap-1795710312318",
+  "tool": "nft_rule",
+  "params": {
+    "node": "leaf_router_0_0",
+    "action": "add",
+    "rule": "tcp dport 179 ip saddr != 172.16.0.0/16 drop",
+    "chain": "input"
+  },
+  "state": {
+    "nft": {
+      "node": "leaf_router_0_0",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "input",
+        "rule": "tcp dport 179 ip saddr != 172.16.0.0/16 drop"
+      }
+    }
+  }
+}

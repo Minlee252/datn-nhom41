@@ -1,0 +1,21 @@
+{
+  "id": "snap-1795710310357",
+  "tool": "nft_rule",
+  "params": {
+    "node": "leaf_router_0_0",
+    "action": "add",
+    "rule": "drop",
+    "chain": "forward"
+  },
+  "state": {
+    "nft": {
+      "node": "leaf_router_0_0",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "forward",
+        "rule": "drop"
+      }
+    }
+  }
+}

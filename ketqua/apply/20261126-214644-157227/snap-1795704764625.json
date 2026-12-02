@@ -1,0 +1,17 @@
+{
+  "id": "snap-1795704764625",
+  "tool": "remove_ip_entry",
+  "params": {
+    "node": "client_0",
+    "kind": "route",
+    "prefix": "0.0.0.0/0"
+  },
+  "state": {
+    "routes": {
+      "node": "client_0",
+      "lines": [
+        "default via 192.168.0.1 dev eth0"
+      ]
+    }
+  }
+}

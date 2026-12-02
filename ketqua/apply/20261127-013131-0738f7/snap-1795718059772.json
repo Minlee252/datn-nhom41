@@ -1,0 +1,18 @@
+{
+  "id": "snap-1795718059772",
+  "tool": "set_link_state",
+  "params": {
+    "node": "client_0",
+    "intf": "eth0",
+    "state": "up"
+  },
+  "state": {
+    "links": {
+      "client_0:eth0": "down",
+      "super_spine_router_0:eth8": "down"
+    },
+    "default_gateway": {
+      "client_0": null
+    }
+  }
+}

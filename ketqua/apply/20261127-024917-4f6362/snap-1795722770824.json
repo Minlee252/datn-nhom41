@@ -1,0 +1,13 @@
+{
+  "id": "snap-1795722770824",
+  "tool": "set_default_route",
+  "params": {
+    "node": "client_0",
+    "gateway": "192.168.0.1"
+  },
+  "state": {
+    "default_gateway": {
+      "client_0": "192.168.0.254"
+    }
+  }
+}
