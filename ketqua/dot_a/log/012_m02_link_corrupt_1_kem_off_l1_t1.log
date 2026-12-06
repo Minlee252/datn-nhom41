@@ -1,0 +1,113 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 21.2 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 4/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9344 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 719, 'reasoning_chars': 1239, 'content_chars': 1436}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Reset the corrupt client_0<->super_spine_router_0 access link (eth0/eth8) by cycling it down and back up, then restore client_0's default route so service resumes immediately.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "Diagnosis reports link_packet_corruption on link client_0:eth0--super_spine_router_0:eth8; tearing the link down on both ends drops the corrupted frame stream and forces the PHY/link layer to renegotiate cleanly.",
+      "expected": "client_0:eth0 and super_spine_router_0:eth8 both go DOWN; malformed frames from client_0 stop and the corrupt path is removed from the forwarding path."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Re-establish the access link after the reset so client_0 regains connectivity through super_spine_router_0.",
+      "expected": "Both ends of the link return to UP, the 192.168.0.0/24 subnet link is restored, and a fresh (uncorrupted) link state is established."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "client_0",
+        "gateway": "192.168.0.1"
+      },
+      "reason": "Ensure client_0's default route via super_spine_router_0:eth8 is present after the link bounce so traffic can flow again.",
+      "expected": "client_0 has 'default via 192.168.0.1 dev eth0' and can reach remote prefixes advertised by super_spine_router_0."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'down'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: set_default_route {'node': 'client_0', 'gateway': '192.168.0.1'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 7/90
+
+[dieu_phoi] KẾT QUẢ: that_bai | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→False | 185.4 s
+    Kết cục: that_bai
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m02_link_corrupt_1",
+ "problem": "link_packet_corruption",
+ "set": "corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 11:04:40",
+ "session": "20261206-110441-9029aa",
+ "t_lab_khoe_s": 4.0,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 21.2,
+ "chu_dong": true,
+ "t_chu_dong_s": 21.2,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 306.9,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 306.9,
+ "trang_thai": "that_bai",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 185.4,
+ "t_tu_su_co_den_ket_thuc_s": 515.0,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 1.0,
+ "nika_localization_f1": 1.0,
+ "t_tong_s": 591.3
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m02_link_corrupt_1_off_20261206-110441-9029aa

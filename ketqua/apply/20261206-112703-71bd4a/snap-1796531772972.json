@@ -1,0 +1,21 @@
+{
+  "id": "snap-1796531772972",
+  "tool": "nft_rule",
+  "params": {
+    "node": "leaf_router_0_1",
+    "action": "add",
+    "rule": "oifname \"eth4\" ip daddr 10.0.1.2 ip protocol tcp limit rate over 100000/second drop",
+    "chain": "forward"
+  },
+  "state": {
+    "nft": {
+      "node": "leaf_router_0_1",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "forward",
+        "rule": "oifname \"eth4\" ip daddr 10.0.1.2 ip protocol tcp limit rate over 100000/second drop"
+      }
+    }
+  }
+}

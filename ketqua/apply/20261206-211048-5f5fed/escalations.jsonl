@@ -1,0 +1,1 @@
+{"ts": "2026-12-06 21:19:47", "ticket": "ticket-1796566787435", "reason": "không xử lý được sau 2 lần đề xuất", "evidence": "{\"root_causes\": [{\"resource_id\": \"link/dns_pod0:eth0--leaf_router_0_0:eth4\", \"fault_type\": \"link_down\"}, {\"resource_id\": \"node/dns_pod1\", \"fault_type\": \"dns_service_down\"}], \"pham_vi\": [\"dns_pod0\", \"dns_pod1\", \"leaf_router_0_0\"]}"}

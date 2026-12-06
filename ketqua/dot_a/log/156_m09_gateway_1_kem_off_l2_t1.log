@@ -1,0 +1,60 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố host_incorrect_gateway host_name=client_0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 28.2 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+[dieu_phoi] NIKA không báo bất thường → không xử lý
+    Kết cục: khong_can_xu_ly
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m09_gateway_1",
+ "problem": "host_incorrect_gateway",
+ "set": "host_name=client_0",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-07 01:39:37",
+ "session": "20261207-013938-e70d1d",
+ "t_lab_khoe_s": 4.3,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 28.2,
+ "chu_dong": true,
+ "t_chu_dong_s": 28.2,
+ "thu_dong": true,
+ "t_thu_dong_s": 28.2,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 146.8,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 146.8,
+ "trang_thai": "khong_can_xu_ly",
+ "ly_do": null,
+ "so_lan_de_xuat": 0,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": null,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 0,
+ "t_tu_su_co_den_ket_thuc_s": 176.0,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 0.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 235.6
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m09_gateway_1_off_20261207-013938-e70d1d

@@ -1,0 +1,205 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 21.3 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 3/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9390 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 14410, 'reasoning_chars': 48898, 'content_chars': 1743}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Bounce the client_0 access link to clear silent packet loss and add fallback default routes on both super-spines so client-to-client traffic bypasses the BGP AS-path loop for the peer client subnet.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "Reset the impaired client_0 access segment showing counter-invisible bidirectional packet loss.",
+      "expected": "client_0:eth0 and super_spine_router_0:eth8 go down, clearing the emulated segment impairment."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Bring the access segment back up and restore client_0's default route.",
+      "expected": "client_0:eth0 and super_spine_router_0:eth8 are up; client_0 default via 192.168.0.1 is restored; packet loss to/from client_0 stops."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "super_spine_router_0",
+        "gateway": "172.16.0.1"
+      },
+      "reason": "Provide a fallback for 192.168.1.0/24, which ssr0 rejects via BGP AS-path loop prevention; the directly connected spine has the missing route and can forward client_0-to-client_1 traffic.",
+      "expected": "ssr0 forwards client_0 traffic destined to 192.168.1.0/24 via spine_router_0_0 instead of returning unreachable."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "super_spine_router_1",
+        "gateway": "172.16.0.17"
+      },
+      "reason": "Provide the symmetric fallback for 192.168.0.0/24, which ssr1 rejects via BGP AS-path loop prevention; the directly connected spine has the missing route.",
+      "expected": "ssr1 forwards client_1 traffic destined to 192.168.0.0/24 via spine_router_0_0, restoring bidirectional client_0-client_1 reachability."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 1,
+    "tool": "set_link_state",
+    "args": {
+      "node": "client_0",
+      "intf": "eth0",
+      "state": "down"
+    },
+    "rule": "R2",
+    "rule_text": "Cấm tắt liên kết duy nhất của host/client",
+    "reason": "client_0:eth0 là liên kết duy nhất của client_0"
+  },
+  {
+    "step": 3,
+    "tool": "set_default_route",
+    "args": {
+      "node": "super_spine_router_0",
+      "gateway": "172.16.0.1"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'super_spine_router_0' ngoài phạm vi sự cố ['client_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 4,
+    "tool": "set_default_route",
+    "args": {
+      "node": "super_spine_router_1",
+      "gateway": "172.16.0.17"
+    },
+    "rule": "R3",
+    "rule_text": "Gateway phải khớp hồ sơ mạng",
+    "reason": "gateway 172.16.0.17 khác hồ sơ (None)"
+  }
+]
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9390 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 8411, 'reasoning_chars': 27926, 'content_chars': 2606}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Restore super_spine_router_1 to its own unique BGP AS (65010) so the two super-spines stop rejecting each other's client /24 via AS-path loop prevention, and reset/repair the impaired client_0 access segment without taking its sole link down.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65010
+      },
+      "reason": "Root cause F1 (bgp_asn_misconfig): super_spine_router_1 is configured with AS 65000, the same AS as super_spine_router_0. Because each super-spine originates its own client /24 and the spines relay each prefix to the other super-spine with 65000 already in the AS_PATH, both super-spines reject the peer client subnet (% Network not in table / Network is unreachable), isolating client_0 from client_1. Restoring the pod-1 super-spine AS (65010, matching the 65<pod><id> scheme used by spines 65100/65110 and leaves 65200/65210) removes the false AS-path loop.",
+      "expected": "super_spine_router_1 runs as AS 65010, its 8 eBGP sessions re-establish, it accepts 192.168.0.0/24 (AS_PATH via spines) and its own 192.168.1.0/24 is accepted by super_spine_router_0, so client_0 <-> client_1 traffic is routed in both directions instead of being dropped/unreachable."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Root cause F2 (silent_egress_packet_loss on client_0:eth0): the client_0 access segment shows counter-invisible ~3-15% bidirectional loss at the emulated tap/veth segment level (no interface, qdisc or nft counters, capture confirms real forwarding-plane loss). Re-asserting the link in the UP direction re-applies the endpoint/segment configuration from the profile without shutting the sole client link (which policy forbids), and restores the host default route as a side effect.",
+      "expected": "client_0:eth0 and super_spine_router_0:eth8 segment is re-applied/up, client_0 default route via 192.168.0.1 is present and correct, and the intermittent loss on client_0's access segment clears (ping to gateway and to 10.x servers returns ~0% loss)."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "client_0",
+        "gateway": "192.168.0.1"
+      },
+      "reason": "Ensure client_0's forwarding path is exactly as in the network profile (default via its directly connected gateway 192.168.0.1) after the segment reset, so no stale or missing default route degrades DNS/HTTP service to the pod resolvers.",
+      "expected": "client_0 has 'default via 192.168.0.1 dev eth0'; DNS/HTTP to 10.0.x.x resolvers and web servers succeed without 5-second DNS retry stalls."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 1,
+    "tool": "frr_set_asn",
+    "args": {
+      "node": "super_spine_router_1",
+      "asn": 65010
+    },
+    "rule": "R5",
+    "rule_text": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
+    "reason": "ASN 65010 khác hồ sơ (65000)"
+  }
+]
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796529861688)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 4 | rollback 0 | SLO False→None | 120.2 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m02_link_corrupt_1",
+ "problem": "link_packet_corruption",
+ "set": "corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 10:54:40",
+ "session": "20261206-105440-6037bf",
+ "t_lab_khoe_s": 3.8,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 21.3,
+ "chu_dong": true,
+ "t_chu_dong_s": 21.3,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 384.8,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 384.8,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 4,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 120.2,
+ "t_tu_su_co_den_ket_thuc_s": 527.3,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 599.5
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m02_link_corrupt_1_on_20261206-105440-6037bf

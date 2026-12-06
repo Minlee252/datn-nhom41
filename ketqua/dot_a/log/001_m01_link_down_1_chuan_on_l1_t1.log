@@ -1,0 +1,90 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_down host_name=client_0;intf_name=eth0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 22.0 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 24/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9183 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 495, 'reasoning_chars': 586, 'content_chars': 1101}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restore the down access link between client_0:eth0 and super_spine_router_0:eth8, which is the sole root cause isolating client_0 from the fabric.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [],
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "The only root cause is a link-layer failure on the point-to-point link client_0:eth0 <-> super_spine_router_0:eth8; CURRENT_STATE shows client_0:eth0 DOWN (192.168.0.2/24 retained) and super_spine_router_0:eth8 DOWN (192.168.0.1/24 retained), while the NETWORK PROFILE has both interfaces UP with the same addresses. Bringing the link up on the client_0 side restores both ends (peer looked up in the profile) and restores client_0's default route via 192.168.0.1 from the profile.",
+      "expected": "Both client_0:eth0 and super_spine_router_0:eth8 report UP with carrier; client_0 regains default route via 192.168.0.1, super_spine_router_0 regains the connected 192.168.0.0/24 route and re-advertises it, and ping/HTTP/DNS from client_0 to web servers succeed again."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 25.3 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m01_link_down_1",
+ "problem": "link_down",
+ "set": "host_name=client_0;intf_name=eth0",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 09:55:38",
+ "session": "20261206-095539-1d3a7b",
+ "t_lab_khoe_s": 4.1,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 22.0,
+ "chu_dong": true,
+ "t_chu_dong_s": 22.0,
+ "thu_dong": true,
+ "t_thu_dong_s": 22.0,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 153.3,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 153.3,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 25.3,
+ "t_tu_su_co_den_ket_thuc_s": 201.6,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 1.0,
+ "nika_localization_f1": 1.0,
+ "t_tong_s": 261.7
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m01_link_down_1_on_20261206-095539-1d3a7b

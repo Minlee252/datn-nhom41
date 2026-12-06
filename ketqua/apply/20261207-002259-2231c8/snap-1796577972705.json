@@ -1,0 +1,17 @@
+{
+  "id": "snap-1796577972705",
+  "tool": "remove_ip_entry",
+  "params": {
+    "node": "leaf_router_0_1",
+    "kind": "route",
+    "prefix": "10.0.0.0/24"
+  },
+  "state": {
+    "routes": {
+      "node": "leaf_router_0_1",
+      "lines": [
+        "blackhole 10.0.0.0/24"
+      ]
+    }
+  }
+}

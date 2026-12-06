@@ -1,0 +1,1 @@
+{"ts": "2026-12-07 01:21:27", "tool": "escalate_to_human", "params": {"reason": "không xử lý được sau 2 lần đề xuất"}, "result": {"ok": true, "ticket": "ticket-1796581287708", "message": "Đã chuyển cho người vận hành."}}

@@ -1,0 +1,46 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_down host_name=leaf_router_0_0;intf_name=eth0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 26.5 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+    NIKA chẩn đoán lỗi, xem /home/minlee252/datn-nhom41/ketqua/tu_dong/m01_link_down_2_on_20261206-190559-b995b2/chay.log
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m01_link_down_2",
+ "problem": "link_down",
+ "set": "host_name=leaf_router_0_0;intf_name=eth0",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 19:05:58",
+ "session": "20261206-190559-b995b2",
+ "t_lab_khoe_s": 7.4,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 26.5,
+ "chu_dong": true,
+ "t_chu_dong_s": 26.5,
+ "thu_dong": true,
+ "t_thu_dong_s": 26.5,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 41.0,
+ "chan_doan_ok": false,
+ "t_chan_doan_s": 41.0,
+ "ghi_chu": "NIKA chan doan loi",
+ "nika_detection": 0.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 146.3
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m01_link_down_2_on_20261206-190559-b995b2

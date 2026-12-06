@@ -1,0 +1,87 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_hijacking host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 25.2 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (17813 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 3337, 'reasoning_chars': 11645, 'content_chars': 1453}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "The diagnosis blames duplicate BGP ASN 65000 on both super spines, but that ASN (and all neighbors/networks) already matches the healthy NETWORK_PROFILE for both nodes, so it is a misdiagnosis and cannot be safely acted on.",
+  "escalate": true,
+  "escalate_reason": "Both reported root causes (bgp_asn_misconfig on super_spine_router_0 and super_spine_router_1) already match the measured healthy baseline (ASN 65000, identical router-ids, neighbors and advertised networks). Changing either ASN would deviate from the profile, and no listed tool can restore client_0<->client_1 reachability by acting on a config that is already healthy. The real fault therefore lies outside the reported root causes and requires human review.",
+  "not_handled": [
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_0",
+      "reason": "CURRENT_STATE shows `router bgp 65000` with the same 8 neighbors and `network 192.168.0.0/24` as the NETWORK_PROFILE (asn 65000, router-id 172.16.0.0). No drift from the healthy baseline, so the ASN is not the injected fault; changing it would be unsafe/misguided."
+    },
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_1",
+      "reason": "CURRENT_STATE shows `router bgp 65000` with the same 8 neighbors and `network 192.168.1.0/24` as the NETWORK_PROFILE (asn 65000, router-id 172.16.0.16). No drift from the healthy baseline, so the ASN is not the injected fault; changing it would be unsafe/misguided."
+    }
+  ],
+  "steps": []
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: Both reported root causes (bgp_asn_misconfig on super_spine_router_0 and super_spine_router_1) already match the measured healthy baseline (ASN 65000, identical router-ids, neighbors and advertised networks). Changing either ASN would deviate from the profile, and no listed tool can restore client_0<->client_1 reachability by acting on a config that is already healthy. The real fault therefore lies outside the reported root causes and requires human review. (ticket-1796552671160)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→None | 26.6 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m10_hijack_2",
+ "problem": "bgp_hijacking",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 17:21:17",
+ "session": "20261206-172118-1abecf",
+ "t_lab_khoe_s": 6.1,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 25.2,
+ "chu_dong": true,
+ "t_chu_dong_s": 25.2,
+ "thu_dong": true,
+ "t_thu_dong_s": 25.2,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 89.5,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 89.5,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 26.6,
+ "t_tu_su_co_den_ket_thuc_s": 142.5,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 211.5
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m10_hijack_2_off_20261206-172118-1abecf

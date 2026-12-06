@@ -1,0 +1,99 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_missing_route_advertisement host_name=leaf_router_0_0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 25.0 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 18/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (23730 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1262, 'reasoning_chars': 2498, 'content_chars': 1842}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restore the missing `network 10.0.0.0/24` advertisement on leaf_router_0_0 to end the pod0 DNS outage; the two super-spine ASN entries match the healthy profile and are therefore not actionable misconfigs.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_0",
+      "reason": "CURRENT_STATE shows `router bgp 65000` with router-id 172.16.0.0, exactly matching the NETWORK_PROFILE ASN 65000 for this node; the ASN is not misconfigured relative to the measured healthy baseline, so there is nothing to correct and changing it would tear down 8 established eBGP sessions."
+    },
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_1",
+      "reason": "CURRENT_STATE shows `router bgp 65000` with router-id 172.16.0.16, exactly matching the NETWORK_PROFILE ASN 65000; a shared AS between the two super spines is a topology/design property (no SS-SS link, all spines peer remote-as 65000), not a deviation from the profile. Changing it would break every spine-to-super-spine session and could cut off legitimate clients, so it is left for human design review."
+    }
+  ],
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "add",
+        "prefix": "10.0.0.0/24"
+      },
+      "reason": "leaf_router_0_0's address-family ipv4 unicast has no `network` statement, so its directly connected pod0 DNS subnet 10.0.0.0/24 is never originated, while every sibling leaf advertises exactly its own /24 (profile lists networks [10.0.0.0/24] for this node).",
+      "expected": "leaf_router_0_0 originates 10.0.0.0/24; spine_router_0_0 accepts 1 prefix from 172.16.0.33 instead of 0; 10.0.0.0/24 appears in the RIB/BGP tables of the spines and super spines; dns_pod0 (10.0.0.2) becomes reachable from client_0/client_1/webservers and `dig web0.pod0` / `curl http://web0.pod0/` succeed."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: frr_bgp_network {'node': 'leaf_router_0_0', 'action': 'add', 'prefix': '10.0.0.0/24'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 29.8 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m04_missing_adv_1",
+ "problem": "bgp_missing_route_advertisement",
+ "set": "host_name=leaf_router_0_0",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 21:32:57",
+ "session": "20261206-213258-b388d6",
+ "t_lab_khoe_s": 4.0,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 25.0,
+ "chu_dong": true,
+ "t_chu_dong_s": 25.0,
+ "thu_dong": true,
+ "t_thu_dong_s": 25.0,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 166.2,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 166.2,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 29.8,
+ "t_tu_su_co_den_ket_thuc_s": 222.0,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.5,
+ "nika_localization_f1": 0.5,
+ "t_tong_s": 284.9
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m04_missing_adv_1_off_20261206-213258-b388d6

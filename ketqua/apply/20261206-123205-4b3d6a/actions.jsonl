@@ -1,0 +1,1 @@
+{"ts": "2026-12-06 12:37:01", "tool": "frr_bgp_network", "params": {"node": "leaf_router_0_0", "action": "add", "prefix": "10.0.0.0/24"}, "result": {"ok": true, "snapshot_id": "snap-1796535420730", "actions": ["network 10.0.0.0/24 (router bgp) + write memory @ leaf_router_0_0"], "before": {"networks": []}, "after": {"networks": ["10.0.0.0/24"]}}}

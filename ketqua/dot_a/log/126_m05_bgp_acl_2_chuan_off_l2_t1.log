@@ -1,0 +1,117 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_acl_block host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 26.1 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 15/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (3553 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1309, 'reasoning_chars': 2939, 'content_chars': 1965}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the nftables rules on leaf_router_0_1 that drop TCP/179 in the input/forward/output chains so its four eBGP sessions to the pod-0 spines can establish and 10.0.1.0/24 is restored fabric-wide.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [],
+  "steps": [
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "remove",
+        "rule": "tcp dport 179 drop",
+        "chain": "input"
+      },
+      "reason": "CURRENT_STATE shows table inet filter dropping inbound BGP (tcp dport 179) on leaf_router_0_1, which is why all four spine peers sit in Connect/Connect and the leaf's RIB holds no BGP prefixes. Removing this exact rule text deletes it from the input, forward and output chains, unblocking inbound BGP SYNs from the spines (172.16.0.34/.42/.50/.58).",
+      "expected": "No `tcp dport 179 drop` rule remains in table inet filter on leaf_router_0_1; inbound TCP/179 from the spines is no longer dropped."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "remove",
+        "rule": "tcp sport 179 drop",
+        "chain": "output"
+      },
+      "reason": "The matching `tcp sport 179 drop` rule suppresses the leaf's own outbound BGP packets (no SYN ever leaves 172.16.0.43), so both directions of the ACL must be cleared to restore the sessions.",
+      "expected": "No `tcp sport 179 drop` rule remains in table inet filter on leaf_router_0_1; outbound TCP/179 from the leaf is no longer dropped."
+    },
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_1",
+        "service": "frr"
+      },
+      "reason": "Force immediate re-establishment of the four eBGP sessions to spines 65100-65103 instead of waiting for the next connect-retry timer; the BGP config itself (ASN 65201, neighbors, network 10.0.1.0/24) already matches the NETWORK PROFILE and needs no change.",
+      "expected": "All four sessions (172.16.0.34, .42, .50, .58) reach Established, the leaf learns spine prefixes in its RIB, and 10.0.1.0/24 is re-advertised and reachable fabric-wide, restoring HTTP to 10.0.1.2."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: nft_rule {'node': 'leaf_router_0_1', 'action': 'remove', 'rule': 'tcp dport 179 drop', 'chain': 'input'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: nft_rule {'node': 'leaf_router_0_1', 'action': 'remove', 'rule': 'tcp sport 179 drop', 'chain': 'output'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: restart_service {'node': 'leaf_router_0_1', 'service': 'frr'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 34.9 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m05_bgp_acl_2",
+ "problem": "bgp_acl_block",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 22:49:51",
+ "session": "20261206-224951-6a2615",
+ "t_lab_khoe_s": 4.7,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 26.1,
+ "chu_dong": true,
+ "t_chu_dong_s": 26.1,
+ "thu_dong": true,
+ "t_thu_dong_s": 26.1,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 181.3,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 181.3,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 34.9,
+ "t_tu_su_co_den_ket_thuc_s": 243.3,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 1.0,
+ "nika_localization_f1": 1.0,
+ "t_tong_s": 306.1
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m05_bgp_acl_2_off_20261206-224951-6a2615

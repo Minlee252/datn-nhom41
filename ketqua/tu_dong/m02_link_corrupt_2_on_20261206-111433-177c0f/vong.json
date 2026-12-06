@@ -1,0 +1,26 @@
+[
+ {
+  "vong": 1,
+  "t_s": 9.3,
+  "lech_chu_dong": 3,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 2,
+  "t_s": 20.9,
+  "lech_chu_dong": 0,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 3,
+  "t_s": 32.5,
+  "lech_chu_dong": 1,
+  "lech_thu_dong": 0
+ },
+ {
+  "vong": 4,
+  "t_s": 44.3,
+  "lech_chu_dong": 1,
+  "lech_thu_dong": 0
+ }
+]

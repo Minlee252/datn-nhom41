@@ -1,0 +1,128 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_hijacking host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 24.6 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (5627 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 10934, 'reasoning_chars': 35389, 'content_chars': 2280}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remediate the BGP hijack of 10.1.3.0/25 (illegitimately advertised by AS 65201/leaf_router_0_1 and installed on spine_router_0_0) by withdrawing the bogus prefix at its source and clearing the poisoned route/FIB entry on the spine so traffic falls back to the legitimate /24 path.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "remove",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "leaf_router_0_1 (AS 65201) is originating the more-specific hijacked prefix 10.1.3.0/25 (its only legitimate network is 10.0.1.0/24, evidenced by PfxRcd=2 on the spine and an empty-AS-path /25). Remove the bogus network statement at the source.",
+      "expected": "leaf_router_0_1 stops advertising 10.1.3.0/25; the spine receives a withdrawal and the /25 BGP path disappears."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "leaf_router_0_1",
+        "kind": "address",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "Hedge: if the hijack was implemented by assigning 10.1.3.0/25 to an interface/loopback on leaf_router_0_1 and redistributing it, removing the address stops the origination. leaf_router_0_1 has no legitimate claim to any 10.1.3.x address.",
+      "expected": "No 10.1.3.0/25 address remains on leaf_router_0_1; no connected/redistributed route to that prefix."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "spine_router_0_0",
+        "action": "remove",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "Hedge on the diagnosed focus node: ensure spine_router_0_0 does not itself originate/leak 10.1.3.0/25 (its networks list is empty, so any such statement is malicious).",
+      "expected": "spine_router_0_0 originates no 10.1.3.0/25 and stops propagating it to super spines/leaves."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "spine_router_0_0",
+        "kind": "route",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "Immediately remove the hijacked FIB entry on spine_router_0_0 (currently 'via 172.16.0.35 dev eth3 proto bgp') so forwarded traffic to 10.1.3.0/25 falls back to the legitimate 10.1.3.0/24 multipath via the super spines and HTTP service is restored without waiting for BGP convergence.",
+      "expected": "spine_router_0_0 routing table no longer has a /25 via leaf_router_0_1; 10.1.3.0/25 traffic uses the /24 path via 172.16.0.0/172.16.0.16."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: frr_bgp_network {'node': 'leaf_router_0_1', 'action': 'remove', 'prefix': '10.1.3.0/25'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: remove_ip_entry {'node': 'leaf_router_0_1', 'kind': 'address', 'prefix': '10.1.3.0/25'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: frr_bgp_network {'node': 'spine_router_0_0', 'action': 'remove', 'prefix': '10.1.3.0/25'} → ok=False
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 4: remove_ip_entry {'node': 'spine_router_0_0', 'kind': 'route', 'prefix': '10.1.3.0/25'} → ok=False
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: that_bai | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 75.5 s
+    Kết cục: that_bai
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m10_hijack_2",
+ "problem": "bgp_hijacking",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-07 02:39:48",
+ "session": "20261207-023949-9df421",
+ "t_lab_khoe_s": 4.5,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 24.6,
+ "chu_dong": true,
+ "t_chu_dong_s": 24.6,
+ "thu_dong": true,
+ "t_thu_dong_s": 24.6,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 182.7,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 182.7,
+ "trang_thai": "that_bai",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 75.5,
+ "t_tu_su_co_den_ket_thuc_s": 283.9,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 343.9
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m10_hijack_2_off_20261207-023949-9df421

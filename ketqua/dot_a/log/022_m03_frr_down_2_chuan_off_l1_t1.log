@@ -1,0 +1,98 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố frr_service_down host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 22.6 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 15/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (19123 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 2313, 'reasoning_chars': 5958, 'content_chars': 2397}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restart the dead FRR daemon set on leaf_router_0_1 to restore its BGP sessions and re-advertise 10.0.1.0/24; leave both super-spine 'missing advertisement' root causes untouched because their current state already matches the network profile and the real shared-AS/no-iBGP defect cannot be fixed with the available tools.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [
+    {
+      "root_cause": "bgp_missing_route_advertisement node/super_spine_router_0",
+      "reason": "CURRENT_STATE matches NETWORK_PROFILE exactly (AS 65000, router-id 172.16.0.0, neighbour set 65100-65113, network statement 192.168.0.0/24 only), so the advertisement is not actually missing relative to the measured healthy state; the observed inter-pod isolation is a shared-AS/loop-prevention design issue (super-spines both AS 65000, no super-spine<->super-spine link or iBGP/RR) that no listed tool can correct safely - adding network 192.168.1.0/24 would not originate (no matching RIB entry) and changing the ASN would tear down all 8 eBGP sessions."
+    },
+    {
+      "root_cause": "bgp_missing_route_advertisement node/super_spine_router_1",
+      "reason": "CURRENT_STATE matches NETWORK_PROFILE exactly (AS 65000, router-id 172.16.0.16, same 8 spine neighbours, network statement 192.168.1.0/24 only); fabric-wide advertisement is intact and only the sibling super-spine rejects it due to AS-path loop prevention on the shared AS 65000, which requires intra-AS peering/allowas-in that the available tools do not provide."
+    }
+  ],
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_1",
+        "service": "frr"
+      },
+      "reason": "All FRR processes (mgmtd/staticd/zebra/bgpd/watchfrr) are gone on leaf_router_0_1 - only bash/ps/tr are running and '### bgp summary'/'### bgp table' are empty - so its 4 BGP sessions to 172.16.0.34/42/50/58 never come up and its connected prefix 10.0.1.0/24 is never advertised, leaving 10.0.1.2 blackholed against stale FIB nexthops. Restarting the FRR suite restores the daemons and lets zebra reprogram the stale kernel routes.",
+      "expected": "FRR processes (bgpd, zebra, staticd, mgmtd, watchfrr) running again on leaf_router_0_1, its four BGP sessions to 172.16.0.34/42/50/58 Established, 10.0.1.0/24 advertised and present in all pod0 spine RIBs, stale BGP nexthops replaced, and webserver0_pod0 (10.0.1.2, web0.pod0) reachable from both clients while the other BGP prefixes stay intact."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: restart_service {'node': 'leaf_router_0_1', 'service': 'frr'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 38.3 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m03_frr_down_2",
+ "problem": "frr_service_down",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 12:10:32",
+ "session": "20261206-121032-cd4886",
+ "t_lab_khoe_s": 4.1,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 22.6,
+ "chu_dong": true,
+ "t_chu_dong_s": 22.6,
+ "thu_dong": true,
+ "t_thu_dong_s": 22.6,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 184.5,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 184.5,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 38.3,
+ "t_tu_su_co_den_ket_thuc_s": 246.7,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.5,
+ "nika_localization_f1": 0.5,
+ "t_tong_s": 308.7
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m03_frr_down_2_off_20261206-121032-cd4886

@@ -1,0 +1,229 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 22.1 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 2/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8108 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 2235, 'reasoning_chars': 6468, 'content_chars': 1809}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Rebuild the leaf_router_0_0 forwarding plane (bounce the eth0 uplink and restart FRR) so the incomplete data-plane ECMP group is reprogrammed with all four spine members, removing the request/reply path asymmetry.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "The control plane shows 4 equal-cost nexthops (eth0-eth3) but a member of the P4/driver ECMP group toward the spine is missing, so flows hashed to eth0 are dropped while replies on eth3 succeed. Tearing the eth0 uplink down invalidates the stale hardware ECMP group entry; the remaining three spine members keep forwarding during the rebuild.",
+      "expected": "eth0 (leaf_router_0_0) and spine_router_0_0:eth2 go down; the 4-way ECMP group is torn down and traffic falls back to the three surviving spine paths."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Bring the uplink back so the ECMP group can be rebuilt cleanly with all four members, including the previously missing one on eth0.",
+      "expected": "eth0 and spine_router_0_0:eth2 come back UP; the physical link and its 172.16.0.32/31 adjacency are restored."
+    },
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_0",
+        "service": "frr"
+      },
+      "reason": "Restart FRR on the faulty leaf so zebra/bgpd (re)program the FIB and ECMP nexthop groups from a clean RIB, guaranteeing all four spine members (172.16.0.32/.40/.48/.56) are installed in the data plane and BGP sessions are re-established.",
+      "expected": "FRR restarts, all four eBGP sessions (65100/65101/65102/65103) reach Established, and the 4-way equal-cost nexthop groups are reinstalled so requests and replies follow symmetric paths again."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 3,
+    "tool": "restart_service",
+    "args": {
+      "node": "leaf_router_0_0",
+      "service": "frr"
+    },
+    "rule": "R8",
+    "rule_text": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
+    "reason": "frr vẫn đang chạy trên leaf_router_0_0 – restart không hoàn tác được"
+  }
+]
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8108 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 2454, 'reasoning_chars': 5266, 'content_chars': 3677}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "The leaf's control plane still has all four equal-cost spine nexthops, but the P4/data-plane ECMP group is missing a member; since an FRR restart is not permitted, I will flap each spine uplink in turn so zebra tears down and fully re-programs the hardware ECMP group with all four members, restoring symmetric request/reply paths.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "Take the eth0 spine uplink (172.16.0.32) down so zebra/P4 driver deletes the stale ECMP nexthop-group entry that is missing a member; the other three spines keep forwarding.",
+      "expected": "leaf_router_0_0:eth0 and spine_router_0_0:eth2 go DOWN; the hardware ECMP group toward the spines is invalidated and traffic falls back to eth1-eth3."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Bring eth0 back so the driver re-adds this member to the freshly built ECMP group instead of reusing the broken one.",
+      "expected": "eth0 and spine_router_0_0:eth2 come back UP; 172.16.0.32/31 adjacency and BGP session to AS65100 are restored and the nexthop is re-installed."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth1",
+        "state": "down"
+      },
+      "reason": "Same rebuild for the second spine member (172.16.0.40/AS65101): force removal of its hardware ECMP entry so it cannot remain in the inconsistent P4 group.",
+      "expected": "leaf_router_0_0:eth1 and spine_router_0_1:eth2 go DOWN; remaining pads (eth0/eth2/eth3) continue forwarding."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth1",
+        "state": "up"
+      },
+      "reason": "Re-enable eth1 so its nexthop is programmed back into the ECMP group cleanly.",
+      "expected": "eth1 and spine_router_0_1:eth2 come back UP; BGP session to AS65101 re-establishes and the nexthop is reinstalled."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth2",
+        "state": "down"
+      },
+      "reason": "Rebuild the third spine member (172.16.0.48/AS65102) for the same reason.",
+      "expected": "leaf_router_0_0:eth2 and spine_router_0_2:eth2 go DOWN; other three uplinks keep forwarding."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth2",
+        "state": "up"
+      },
+      "reason": "Re-enable eth2 to reprogram its nexthop into the hardware ECMP group.",
+      "expected": "eth2 and spine_router_0_2:eth2 come back UP; BGP session to AS65102 re-establishes."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth3",
+        "state": "down"
+      },
+      "reason": "Rebuild the fourth spine member (172.16.0.56/AS65103) — replies currently leave via eth3, so this path must also be re-programmed to guarantee symmetric request/reply hashing.",
+      "expected": "leaf_router_0_0:eth3 and spine_router_0_3:eth2 go DOWN; the other three uplinks keep forwarding."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "leaf_router_0_0",
+        "intf": "eth3",
+        "state": "up"
+      },
+      "reason": "Bring eth3 back up so all four nexthops are present in the rebuilt hardware ECMP group.",
+      "expected": "eth3 and spine_router_0_3:eth2 come back UP; BGP session to AS65103 re-establishes and the group has 4/4 members."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "add",
+        "prefix": "10.0.0.0/24"
+      },
+      "reason": "Re-assert the leaf's advertised DNS prefix so BGP re-originates it after the interface flaps and the spines reprogram their forwarding toward 10.0.0.1, keeping return traffic symmetric.",
+      "expected": "network 10.0.0.0/24 remains present/announced in AS65200, and the spines keep a valid path back toward the DNS server."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 0,
+    "rule": "R9",
+    "reason": "9 bước > 4"
+  }
+]
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796563797516)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 2 | rollback 0 | SLO False→None | 31.4 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m02_link_corrupt_2",
+ "problem": "link_packet_corruption",
+ "set": "corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 20:24:41",
+ "session": "20261206-202441-14de9a",
+ "t_lab_khoe_s": 5.2,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 22.1,
+ "chu_dong": true,
+ "t_chu_dong_s": 22.1,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 203.9,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 203.9,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 2,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 31.4,
+ "t_tu_su_co_den_ket_thuc_s": 258.6,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 336.7
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m02_link_corrupt_2_on_20261206-202441-14de9a

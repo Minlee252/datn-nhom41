@@ -1,0 +1,82 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 29.4 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=True, không đạt 0/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8361 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1663, 'reasoning_chars': 5578, 'content_chars': 983}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "The only reported root cause is already consistent with the healthy baseline, so no safe remediation action is available and the incident needs human review.",
+  "escalate": true,
+  "escalate_reason": "CURRENT_STATE for super_spine_router_0 already matches NETWORK_PROFILE: BGP network 192.168.0.0/24 is configured, locally originated in the BGP table, and advertised to all 8 peers (PfxSnt 9). The diagnosed bgp_missing_route_advertisement is therefore likely a misdiagnosis, and no safe fix can be applied without further human investigation of the actual anomaly.",
+  "not_handled": [
+    {
+      "root_cause": "bgp_missing_route_advertisement node/super_spine_router_0",
+      "reason": "The healthy profile requires network 192.168.0.0/24 on super_spine_router_0, and CURRENT_STATE already has that network statement, shows it in the BGP table as locally originated, and reports it being sent to all peers. The root cause is already satisfied, so no change should be made."
+    }
+  ],
+  "steps": []
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: CURRENT_STATE for super_spine_router_0 already matches NETWORK_PROFILE: BGP network 192.168.0.0/24 is configured, locally originated in the BGP table, and advertised to all 8 peers (PfxSnt 9). The diagnosed bgp_missing_route_advertisement is therefore likely a misdiagnosis, and no safe fix can be applied without further human investigation of the actual anomaly. (ticket-1796531203856)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO True→None | 17.8 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m02_link_corrupt_2",
+ "problem": "link_packet_corruption",
+ "set": "corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 11:20:39",
+ "session": "20261206-112040-4c6536",
+ "t_lab_khoe_s": 5.8,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 29.4,
+ "chu_dong": true,
+ "t_chu_dong_s": 29.4,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 252.5,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 252.5,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": true,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 17.8,
+ "t_tu_su_co_den_ket_thuc_s": 301.5,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 383.0
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m02_link_corrupt_2_off_20261206-112040-4c6536

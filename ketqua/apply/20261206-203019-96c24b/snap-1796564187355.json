@@ -1,0 +1,14 @@
+{
+  "id": "snap-1796564187355",
+  "tool": "restart_service",
+  "params": {
+    "node": "spine_router_0_0",
+    "service": "frr"
+  },
+  "state": {
+    "service": {
+      "node": "spine_router_0_0",
+      "running_before": true
+    }
+  }
+}

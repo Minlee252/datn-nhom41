@@ -1,0 +1,13 @@
+{
+  "id": "snap-1796581617555",
+  "tool": "set_default_route",
+  "params": {
+    "node": "super_spine_router_0",
+    "gateway": "172.16.0.1"
+  },
+  "state": {
+    "default_gateway": {
+      "super_spine_router_0": null
+    }
+  }
+}

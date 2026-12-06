@@ -1,0 +1,18 @@
+{
+  "id": "snap-1796556295042",
+  "tool": "set_link_state",
+  "params": {
+    "node": "webserver0_pod0",
+    "intf": "eth0",
+    "state": "up"
+  },
+  "state": {
+    "links": {
+      "webserver0_pod0:eth0": "down",
+      "leaf_router_0_1:eth4": "down"
+    },
+    "default_gateway": {
+      "webserver0_pod0": null
+    }
+  }
+}

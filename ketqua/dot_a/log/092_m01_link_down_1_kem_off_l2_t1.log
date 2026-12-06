@@ -1,0 +1,114 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_down host_name=client_0;intf_name=eth0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 20.9 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 24/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (9183 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1028, 'reasoning_chars': 1928, 'content_chars': 1780}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "The client_0 access link to super_spine_router_0 (client_0:eth0 <-> ssr0:eth8) is down on both ends, isolating 192.168.0.2 and causing BGP withdrawal of 192.168.0.0/24; bring the link back up, restore the client default route, and re-assert the BGP network statement.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Root cause is a dead Layer-1/Layer-2 link between client_0:eth0 and super_spine_router_0:eth8 (no carrier, zero RX/TX on both halves). This tool brings up both ends of the point-to-point link.",
+      "expected": "client_0:eth0 and super_spine_router_0:eth8 both report state UP/LOWER_UP with carrier detected; 192.168.0.0/24 connected route reappears on ssr0 and on client_0."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "client_0",
+        "gateway": "192.168.0.1"
+      },
+      "reason": "client_0's routing table is empty (no default, no connected route), so even with the link up it needs its default gateway to reach the fabric and DNS/HTTP servers.",
+      "expected": "client_0 `ip route` shows default via 192.168.0.1 dev eth0 plus the connected 192.168.0.0/24 route; ping to 192.168.0.1 succeeds."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "super_spine_router_0",
+        "action": "add",
+        "prefix": "192.168.0.0/24"
+      },
+      "reason": "The network statement for 192.168.0.0/24 became invalid when the connected route vanished and the prefix was withdrawn from the fabric; re-asserting it forces BGP to re-evaluate and re-announce now that the interface is back up.",
+      "expected": "super_spine_router_0 advertises 192.168.0.0/24 as a valid best path (no '=' RIB-failure flag), and super_spine_router_1/other peers install the prefix, restoring return traffic to client_0."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: set_default_route {'node': 'client_0', 'gateway': '192.168.0.1'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: frr_bgp_network {'node': 'super_spine_router_0', 'action': 'add', 'prefix': '192.168.0.0/24'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 34.1 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m01_link_down_1",
+ "problem": "link_down",
+ "set": "host_name=client_0;intf_name=eth0",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 19:01:25",
+ "session": "20261206-190126-89c1e3",
+ "t_lab_khoe_s": 4.5,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 20.9,
+ "chu_dong": true,
+ "t_chu_dong_s": 20.9,
+ "thu_dong": true,
+ "t_thu_dong_s": 20.9,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 138.0,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 138.0,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 34.1,
+ "t_tu_su_co_den_ket_thuc_s": 194.1,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 1.0,
+ "nika_localization_f1": 1.0,
+ "t_tong_s": 260.3
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m01_link_down_1_off_20261206-190126-89c1e3

@@ -1,0 +1,1 @@
+{"ts": "2026-12-07 00:44:01", "tool": "escalate_to_human", "params": {"reason": "planner không trả kế hoạch hợp lệ: LLM không trả JSON: "}, "result": {"ok": true, "ticket": "ticket-1796579041610", "message": "Đã chuyển cho người vận hành."}}

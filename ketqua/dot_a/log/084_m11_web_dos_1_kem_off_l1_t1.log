@@ -1,0 +1,139 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 39.1 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 28/90
+[dieu_phoi] đọc trạng thái 4 node trong phạm vi (18744 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 8206, 'reasoning_chars': 28900, 'content_chars': 3013}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Removed the duplicate BGP AS on the super spines (both were AS 65000, so each one's client /24 was discarded by AS-path loop prevention) by moving super_spine_router_1 to AS 65001, and reset the sender interface on the two saturated endpoints (client_0, webserver0_pod0) to clear their transmit-queue contention.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65001
+      },
+      "reason": "Both super spines are configured with local AS 65000, so when a spine re-advertises 192.168.1.0/24 back to super_spine_router_0 (AS_PATH 65100 65000) the receiver sees its own ASN and discards it (and symmetrically for 192.168.0.0/24 at SS1). Giving super_spine_router_1 a unique AS breaks the AS-path loop so both client /24s can be exchanged between the super spines.",
+      "expected": "super_spine_router_1 restarts FRR with local AS 65001 and all 8 eBGP sessions return to Established; SS0's BGP table gains 192.168.1.0/24 and SS1's table gains 192.168.0.0/24, so the first-hop 'Destination Net Unreachable' disappears and client_0 <-> client_1 becomes reachable in both directions."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "client_0 shows uniformly inflated (1.4-3.8 s) RTT to every destination with host-side turnaround of 0.8-1.8 s measured on the wire at super_spine_router_0:eth8, i.e. a sender-side queue/resource contention on its own NIC path. Bouncing the single interface flushes the stuck transmit queue/qdisc.",
+      "expected": "client_0:eth0 goes down and the peer link is reset, clearing queued/dropped frames on the sender path."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "client_0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Bring the client back immediately after the reset; the tool restores the default route via 192.168.0.1 from the network profile so the host stays reachable.",
+      "expected": "client_0:eth0 is UP with 192.168.0.2/24 and default via 192.168.0.1; PingMesh RTTs from client_0 drop from seconds back to the millisecond range with no loss."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "webserver0_pod0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "webserver0_pod0 reports tx_dropped = 52,341 (24.1%) with sub-millisecond wire transit but 0.8-1.9 s in-host turnaround, so the HTTP server's egress path is queue-limited. Resetting the interface clears the congested transmit queue.",
+      "expected": "webserver0_pod0:eth0 goes down, discarding the backlog of queued outbound frames (the 24% tx_dropped pattern)."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "webserver0_pod0",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Restore the server-facing link at leaf_router_0_1:eth4 and the server's default route via 10.0.1.1 so web0.pod0 service resumes with a clean send queue.",
+      "expected": "webserver0_pod0:eth0 is UP with 10.0.1.2/24 and default via 10.0.1.1; RTT to 10.0.1.2 falls to ~1-3 ms with 0% loss and HTTP response times return to normal."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: frr_set_asn {'node': 'super_spine_router_1', 'asn': 65001} → ok=False
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'down'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: set_link_state {'node': 'client_0', 'intf': 'eth0', 'state': 'up'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 4: set_link_state {'node': 'webserver0_pod0', 'intf': 'eth0', 'state': 'down'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 5: set_link_state {'node': 'webserver0_pod0', 'intf': 'eth0', 'state': 'up'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 44/90
+
+[dieu_phoi] KẾT QUẢ: that_bai | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→False | 396.9 s
+    Kết cục: that_bai
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m11_web_dos_1",
+ "problem": "web_dos_attack",
+ "set": "attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 18:16:06",
+ "session": "20261206-181606-de4fcb",
+ "t_lab_khoe_s": 5.7,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 39.1,
+ "chu_dong": true,
+ "t_chu_dong_s": 39.1,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 296.0,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 296.0,
+ "trang_thai": "that_bai",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 396.9,
+ "t_tu_su_co_den_ket_thuc_s": 735.2,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.4,
+ "t_tong_s": 815.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m11_web_dos_1_off_20261206-181606-de4fcb

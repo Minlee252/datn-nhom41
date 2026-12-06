@@ -1,0 +1,130 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_hijacking host_name=leaf_router_0_0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 23.4 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (982 ký tự, 0.1 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 5481, 'reasoning_chars': 17560, 'content_chars': 2203}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Clear the duplicate-IP/poisoned-ARP condition on the 10.1.3.0/24 server segment by re-provisioning webserver2_pod1's eth0 (link down/up) and blocking any host spoofing the server address 10.1.3.2, so legitimate client SYNs reach the real web server.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "webserver2_pod1",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "The 1.5 ms RST without the SYN ever reaching the server proves a conflicting host is answering on 10.1.3.2. Bouncing the server's only link on both ends flushes the poisoned ARP/neighbour entry and any duplicate IP/MAC binding on the 10.1.3.0/24 segment.",
+      "expected": "webserver2_pod1:eth0 and leaf_router_1_3:eth4 go DOWN; stale ARP/neighbour state for 10.1.3.2 is discarded."
+    },
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "webserver2_pod1",
+        "intf": "eth0",
+        "state": "up"
+      },
+      "reason": "Re-provision the server interface from the network profile (10.1.3.2/24 + default via 10.1.3.1) and force fresh ARP resolution so leaf_router_1_3 learns the real server MAC.",
+      "expected": "eth0 UP with 10.1.3.2/24 and default route via 10.1.3.1; leaf_router_1_3 ARP entry for 10.1.3.2 points to the real server; TCP/80 SYN reaches the server."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_1_3",
+        "action": "add",
+        "chain": "forward",
+        "rule": "iifname != \"eth4\" ip saddr 10.1.3.2 drop"
+      },
+      "reason": "Anti-spoof guard: no host reachable through the uplinks may use the web server's address 10.1.3.2, so the rogue responder cannot keep hijacking the flow after the link bounce.",
+      "expected": "Spoofed packets sourced from 10.1.3.2 arriving on eth0-eth3 are dropped; genuine server traffic on eth4 is unaffected."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "webserver2_pod1",
+        "action": "add",
+        "chain": "input",
+        "rule": "iifname \"eth0\" ip saddr 10.1.3.2 drop"
+      },
+      "reason": "Drop locally spoofed traffic arriving on eth0 claiming the server's own address, hardening the host against the conflicting-IP source until it is cleaned up.",
+      "expected": "Packets with source 10.1.3.2 received from the wire are discarded; the real server behaves normally for clients 192.168.0.2 and 192.168.1.2."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: set_link_state {'node': 'webserver2_pod1', 'intf': 'eth0', 'state': 'down'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: set_link_state {'node': 'webserver2_pod1', 'intf': 'eth0', 'state': 'up'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: nft_rule {'node': 'leaf_router_1_3', 'action': 'add', 'chain': 'forward', 'rule': 'iifname != "eth4" ip saddr 10.1.3.2 drop'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 4: nft_rule {'node': 'webserver2_pod1', 'action': 'add', 'chain': 'input', 'rule': 'iifname "eth0" ip saddr 10.1.3.2 drop'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 6/90
+
+[dieu_phoi] KẾT QUẢ: that_bai | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→False | 212.4 s
+    Kết cục: that_bai
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m10_hijack_1",
+ "problem": "bgp_hijacking",
+ "set": "host_name=leaf_router_0_0",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 17:09:25",
+ "session": "20261206-170926-ee7f18",
+ "t_lab_khoe_s": 4.6,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 23.4,
+ "chu_dong": true,
+ "t_chu_dong_s": 23.4,
+ "thu_dong": true,
+ "t_thu_dong_s": 23.4,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 165.7,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 165.7,
+ "trang_thai": "that_bai",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 212.4,
+ "t_tu_su_co_den_ket_thuc_s": 402.7,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 463.9
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m10_hijack_1_off_20261206-170926-ee7f18

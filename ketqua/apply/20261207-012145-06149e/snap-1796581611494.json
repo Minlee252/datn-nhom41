@@ -1,0 +1,14 @@
+{
+  "id": "snap-1796581611494",
+  "tool": "restart_service",
+  "params": {
+    "node": "dns_pod1",
+    "service": "named"
+  },
+  "state": {
+    "service": {
+      "node": "dns_pod1",
+      "running_before": false
+    }
+  }
+}

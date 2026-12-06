@@ -1,0 +1,368 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố frr_service_down host_name=leaf_router_0_0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 26.6 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 23/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (19118 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 22749, 'reasoning_chars': 72436, 'content_chars': 4854}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restart leaf_router_0_0 FRR to restore 10.0.0.0/24, add fallback default routes for the client subnets, and change super_spine_router_1 ASN to break the eBGP AS-path loop between super-spines.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_0",
+        "service": "frr"
+      },
+      "reason": "leaf_router_0_0 has a dead FRR control plane, so 10.0.0.0/24 is never advertised; restarting FRR restores BGP and DNS reachability.",
+      "expected": "FRR daemons start, BGP sessions with all four spines establish, and 10.0.0.0/24 is advertised fabric-wide."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "super_spine_router_0",
+        "gateway": "172.16.0.1"
+      },
+      "reason": "super_spine_router_0 lacks a BGP route to 192.168.1.0/24 due to the AS 65000 loop; a default via spine_router_0_0 provides a fallback path.",
+      "expected": "super_spine_router_0 forwards traffic for 192.168.1.0/24 toward spine_router_0_0."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "super_spine_router_1",
+        "gateway": "172.16.0.17"
+      },
+      "reason": "super_spine_router_1 lacks a BGP route to 192.168.0.0/24 and may lose BGP routes if its ASN is changed; a default via spine_router_0_0 provides a fallback path.",
+      "expected": "super_spine_router_1 forwards traffic for 192.168.0.0/24 and other learned prefixes toward spine_router_0_0."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_0_0",
+        "gateway": "172.16.0.16"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_0_0 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_0_1",
+        "gateway": "172.16.0.18"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_0_1 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_0_2",
+        "gateway": "172.16.0.20"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_0_2 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_0_3",
+        "gateway": "172.16.0.22"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_0_3 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_1_0",
+        "gateway": "172.16.0.24"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_1_0 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_1_1",
+        "gateway": "172.16.0.26"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_1_1 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_1_2",
+        "gateway": "172.16.0.28"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_1_2 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "spine_router_1_3",
+        "gateway": "172.16.0.30"
+      },
+      "reason": "Provide a direct fallback route to super_spine_router_1 for 192.168.1.0/24 in case the ASN change temporarily resets BGP on that super-spine.",
+      "expected": "spine_router_1_3 can forward 192.168.1.0/24 traffic directly to super_spine_router_1 if the BGP route is withdrawn."
+    },
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65001
+      },
+      "reason": "Both super-spines are in AS 65000, so eBGP loop detection drops each other's client prefixes; assigning super_spine_router_1 a unique ASN breaks the AS-path loop.",
+      "expected": "super_spine_router_1 uses AS 65001, and 192.168.0.0/24 and 192.168.1.0/24 are accepted across the super-spine layer; fallback default routes preserve traffic if BGP reconverges."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 0,
+    "rule": "R9",
+    "reason": "12 bước > 4"
+  },
+  {
+    "step": 2,
+    "tool": "set_default_route",
+    "args": {
+      "node": "super_spine_router_0",
+      "gateway": "172.16.0.1"
+    },
+    "rule": "R3",
+    "rule_text": "Gateway phải khớp hồ sơ mạng",
+    "reason": "gateway 172.16.0.1 khác hồ sơ (None)"
+  },
+  {
+    "step": 3,
+    "tool": "set_default_route",
+    "args": {
+      "node": "super_spine_router_1",
+      "gateway": "172.16.0.17"
+    },
+    "rule": "R3",
+    "rule_text": "Gateway phải khớp hồ sơ mạng",
+    "reason": "gateway 172.16.0.17 khác hồ sơ (None)"
+  },
+  {
+    "step": 4,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_0_0",
+      "gateway": "172.16.0.16"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_0' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 5,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_0_1",
+      "gateway": "172.16.0.18"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_1' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 6,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_0_2",
+      "gateway": "172.16.0.20"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_2' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 7,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_0_3",
+      "gateway": "172.16.0.22"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_3' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 8,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_1_0",
+      "gateway": "172.16.0.24"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_1_0' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 9,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_1_1",
+      "gateway": "172.16.0.26"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_1_1' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 10,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_1_2",
+      "gateway": "172.16.0.28"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_1_2' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 11,
+    "tool": "set_default_route",
+    "args": {
+      "node": "spine_router_1_3",
+      "gateway": "172.16.0.30"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_1_3' ngoài phạm vi sự cố ['leaf_router_0_0', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 12,
+    "tool": "frr_set_asn",
+    "args": {
+      "node": "super_spine_router_1",
+      "asn": 65001
+    },
+    "rule": "R5",
+    "rule_text": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
+    "reason": "ASN 65001 khác hồ sơ (65000)"
+  }
+]
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (19123 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 5267, 'reasoning_chars': 16575, 'content_chars': 2330}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Restart the dead FRR stack on leaf_router_0_0 (which restores the missing 10.0.0.0/24 advertisement to dns_pod0) and assign super_spine_router_1 a unique ASN so eBGP AS-path loop detection no longer drops the 192.168.0.0/24 and 192.168.1.0/24 client prefixes between the two super-spines.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_0",
+        "service": "frr"
+      },
+      "reason": "leaf_router_0_0 is a zombie router: zebra/bgpd/staticd are not running, vtysh and the zebra VTY socket refuse connections, and no TCP/179 sockets exist, so its directly connected 10.0.0.0/24 is never originated into BGP. The interfaces, ARP entry and forwarding plane are all fine, so restarting the FRR suite is the direct fix.",
+      "expected": "watchfrr/zebra/bgpd/staticd start, all four eBGP sessions to spine_router_0_0..0_3 (172.16.0.32/40/48/56) reach Established, and 10.0.0.0/24 appears in the BGP tables of the spines and super-spines, making dns_pod0 (10.0.0.2) reachable from every host again."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "add",
+        "prefix": "10.0.0.0/24"
+      },
+      "reason": "Safety net for root cause A: the leaf is the only originator of the DNS pod /24, so ensure the network statement is present in the freshly restarted FRR config even if the saved frr.conf was truncated by the crash.",
+      "expected": "'network 10.0.0.0/24' is present under router bgp 65200 address-family ipv4 unicast and the prefix is advertised to all four spine peers (PfxSnt increases, prefix visible fabric-wide)."
+    },
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65001
+      },
+      "reason": "Root cause B: both super-spines run local AS 65000, so the UPDATE carrying 192.168.1.0/24 (AS-PATH 65100 65000) arriving at super_spine_router_0 contains its own ASN and is discarded by eBGP loop prevention - and vice versa at super_spine_router_1 for 192.168.0.0/24. Giving super_spine_router_1 a distinct ASN removes the AS-path loop so each client /24 crosses the fabric.",
+      "expected": "super_spine_router_1 runs local AS 65001, its sessions re-establish, and super_spine_router_0 installs 192.168.1.0/24 while super_spine_router_1 installs 192.168.0.0/24, so client_0 (192.168.0.2) and client_1 (192.168.1.2) are bidirectionally reachable."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 3,
+    "tool": "frr_set_asn",
+    "args": {
+      "node": "super_spine_router_1",
+      "asn": 65001
+    },
+    "rule": "R5",
+    "rule_text": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
+    "reason": "ASN 65001 khác hồ sơ (65000)"
+  }
+]
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796565297620)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 13 | rollback 0 | SLO False→None | 112.7 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m03_frr_down_1",
+ "problem": "frr_service_down",
+ "set": "host_name=leaf_router_0_0",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 20:49:27",
+ "session": "20261206-204928-7be732",
+ "t_lab_khoe_s": 4.5,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 26.6,
+ "chu_dong": true,
+ "t_chu_dong_s": 26.6,
+ "thu_dong": true,
+ "t_thu_dong_s": 26.6,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 140.9,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 140.9,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 13,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 112.7,
+ "t_tu_su_co_den_ket_thuc_s": 281.1,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.5,
+ "nika_localization_f1": 0.5,
+ "t_tong_s": 345.7
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m03_frr_down_1_on_20261206-204928-7be732

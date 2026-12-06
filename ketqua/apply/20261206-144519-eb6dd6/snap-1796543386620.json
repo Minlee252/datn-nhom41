@@ -1,0 +1,16 @@
+{
+  "id": "snap-1796543386620",
+  "tool": "nft_rule",
+  "params": {
+    "node": "leaf_router_0_1",
+    "action": "remove",
+    "rule": "tcp dport 80 reject",
+    "chain": "forward"
+  },
+  "state": {
+    "nft": {
+      "node": "leaf_router_0_1",
+      "removed": []
+    }
+  }
+}

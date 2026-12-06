@@ -1,0 +1,195 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_hijacking host_name=leaf_router_0_0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 24.3 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (26011 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 10952, 'reasoning_chars': 37707, 'content_chars': 2379}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the hijacked 10.1.3.0/25 loopback/network origination from leaf_router_0_0 to restore webserver2_pod1 (10.1.3.2), and de-duplicate the super-spine ASN by moving super_spine_router_1 to a distinct AS so the two super-spines stop dropping each other's client /24 by AS-path loop prevention.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "leaf_router_0_0",
+        "kind": "address",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "The loopback address 10.1.3.0/25 on leaf_router_0_0 (AS 65200) is carved out of pod1's server subnet and is the source of the fabric-wide longest-prefix hijack of webserver2_pod1 (10.1.3.2). Removing it stops leaf_router_0_0 from answering for 10.1.3.0/25 and lets 10.1.3.0/24 win again everywhere, including on the victim's own leaf leaf_router_1_3.",
+      "expected": "10.1.3.0/25 disappears from lo on leaf_router_0_0; the /25 BGP route is withdrawn fabric-wide; leaf_router_1_3 reinstalls the connected 10.1.3.0/24 and delivers traffic on-link to webserver2_pod1 (HTTP 200 to 10.1.3.2 from client_0)."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "remove",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "Remove the `network 10.1.3.0/25` statement so the hijacked /25 cannot be re-originated into BGP from pod0's leaf now or on any later FRR restart.",
+      "expected": "leaf_router_0_0's BGP config no longer contains `network 10.1.3.0/25`; only 10.0.0.0/24 remains originated, and no /25 for 10.1.3.0/25 exists in any router's BGP table."
+    },
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65001
+      },
+      "reason": "Both super-spines are AS 65000 with no mutual peering and no allowas-in, so each rejects the other's directly connected client /24 (192.168.0.0/24 from super_spine_router_0, 192.168.1.0/24 from super_spine_router_1) as an AS-path loop, isolating client_0 from client_1. Giving super_spine_router_1 a distinct ASN removes the loop so the spines can re-advertise both client prefixes and each super-spine accepts the other's.",
+      "expected": "super_spine_router_1 runs as AS 65001, BGP sessions to the spines re-establish, super_spine_router_0 installs 192.168.1.0/24 (path 651xx 65001) and super_spine_router_1 installs 192.168.0.0/24 (path 651xx 65000), so client_0 (192.168.0.2) and client_1 (192.168.1.2) can ping each other in both directions."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 3,
+    "tool": "frr_set_asn",
+    "args": {
+      "node": "super_spine_router_1",
+      "asn": 65001
+    },
+    "rule": "R5",
+    "rule_text": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
+    "reason": "ASN 65001 khác hồ sơ (65000)"
+  }
+]
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (26008 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 8155, 'reasoning_chars': 26448, 'content_chars': 2162}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Remove the hijacked 10.1.3.0/25 origination from leaf_router_0_0 and add fallback default routes on both super-spines via a shared spine to restore client_0-to-client_1 reachability despite the AS-path loop.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "remove",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "The `network 10.1.3.0/25` statement on leaf_router_0_0 is originating pod1's server subnet from pod0's leaf and causing the fabric-wide longest-prefix hijack of webserver2_pod1.",
+      "expected": "leaf_router_0_0 stops originating 10.1.3.0/25 and the /25 is withdrawn from BGP fabric-wide."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "leaf_router_0_0",
+        "kind": "address",
+        "prefix": "10.1.3.0/25"
+      },
+      "reason": "The loopback address 10.1.3.0/25 is carved out of 10.1.3.0/24 and makes leaf_router_0_0 answer for webserver2_pod1's address. Removing it lets the legitimate connected /24 win again, including on leaf_router_1_3.",
+      "expected": "10.1.3.0/25 disappears from leaf_router_0_0 loopback, leaf_router_1_3 reinstalls its connected 10.1.3.0/24, and HTTP to 10.1.3.2 succeeds from client_0."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "super_spine_router_0",
+        "gateway": "172.16.0.1"
+      },
+      "reason": "super_spine_router_0 lacks 192.168.1.0/24 because it rejects the path containing its own AS 65000. A default route via directly connected spine_router_0_0, which holds both client /24s, allows traffic from client_0 to client_1 to transit the spine.",
+      "expected": "super_spine_router_0 installs a default route via 172.16.0.1 and forwards 192.168.1.2 traffic to spine_router_0_0 toward super_spine_router_1."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "super_spine_router_1",
+        "gateway": "172.16.0.17"
+      },
+      "reason": "super_spine_router_1 lacks 192.168.0.0/24 for the same AS-path-loop reason. A default route via the same directly connected spine provides the reverse path for client_1 to client_0.",
+      "expected": "super_spine_router_1 installs a default route via 172.16.0.17 and forwards 192.168.0.2 traffic to spine_router_0_0 toward super_spine_router_0, restoring bidirectional client_0-client_1 reachability."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 3,
+    "tool": "set_default_route",
+    "args": {
+      "node": "super_spine_router_0",
+      "gateway": "172.16.0.1"
+    },
+    "rule": "R3",
+    "rule_text": "Gateway phải khớp hồ sơ mạng",
+    "reason": "gateway 172.16.0.1 khác hồ sơ (None)"
+  },
+  {
+    "step": 4,
+    "tool": "set_default_route",
+    "args": {
+      "node": "super_spine_router_1",
+      "gateway": "172.16.0.17"
+    },
+    "rule": "R3",
+    "rule_text": "Gateway phải khớp hồ sơ mạng",
+    "reason": "gateway 172.16.0.17 khác hồ sơ (None)"
+  }
+]
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796551748491)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 3 | rollback 0 | SLO False→None | 98.5 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m10_hijack_1",
+ "problem": "bgp_hijacking",
+ "set": "host_name=leaf_router_0_0",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 17:04:09",
+ "session": "20261206-170410-c70bd3",
+ "t_lab_khoe_s": 4.4,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 24.3,
+ "chu_dong": true,
+ "t_chu_dong_s": 24.3,
+ "thu_dong": true,
+ "t_thu_dong_s": 24.3,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 129.1,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 129.1,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 3,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 98.5,
+ "t_tu_su_co_den_ket_thuc_s": 253.0,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.5,
+ "nika_localization_f1": 0.5,
+ "t_tong_s": 314.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m10_hijack_1_on_20261206-170410-c70bd3

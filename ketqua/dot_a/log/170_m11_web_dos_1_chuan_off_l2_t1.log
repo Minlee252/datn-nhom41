@@ -1,0 +1,101 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 40.0 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 17/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (24864 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 10385, 'reasoning_chars': 35938, 'content_chars': 2585}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restart FRR on leaf_router_0_1 to force the P4 data plane to re-sync its incomplete ECMP group from the intact 4-way multipath RIB; leave both super-spine BGP 'missing advertisement' claims untouched because their advertised prefixes already match the measured healthy profile and no available tool can safely add the opposite client subnet.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [
+    {
+      "root_cause": "bgp_missing_route_advertisement node/super_spine_router_0",
+      "reason": "CURRENT_STATE matches NETWORK_PROFILE: `network 192.168.0.0/24` is configured and appears in the BGP table as locally originated (weight 32768), exactly as in the pre-incident profile, and all 8 BGP sessions are Established with PfxSnt 9. The absent prefix 192.168.1.0/24 cannot be originated here (no RIB/interface for it, and the super spines both use AS 65000 so the path 65000->651xx->65000 learned via the spines is rejected as an AS loop) - adding a network statement would not advertise anything and would deviate from the healthy baseline. Misdiagnosis/unfixable with the given tools."
+    },
+    {
+      "root_cause": "bgp_missing_route_advertisement node/super_spine_router_1",
+      "reason": "Same as super_spine_router_0: `network 192.168.1.0/24` is present and locally originated in the BGP table, matching the NETWORK_PROFILE, and all 8 sessions are Established. The missing 192.168.0.0/24 reachability is an AS-path (65000 own-AS loop) / topology limitation that no listed tool can change safely; touching the super-spine BGP config would risk the client-facing sessions that are currently healthy."
+    }
+  ],
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_1",
+        "service": "frr"
+      },
+      "reason": "The P4 ECMP group on leaf_router_0_1 is missing three of its four spine members: FRR's RIB holds all four equal-cost nexthops (172.16.0.34/42/50/58, weight 1 each) yet all northbound egress is pinned to eth3 -> spine_router_0_3 (~200 MB vs KB on eth0-eth2), congesting that single spine and collapsing throughput for webserver0_pod0. A restart of frr is the smallest available action that forces the data plane to reprogram/re-sync the ECMP group from the already-correct multipath RIB.",
+      "expected": "FRR restarts and all 4 BGP sessions (AS 65100/65101/65102/65103) return to Established within ~40 s; leaf_router_0_1 northbound TX counters then spread across eth0-eth3 instead of concentrating on eth3, spine_router_0_3 load drops from ~245 MB toward ~1/4, and client_0 <-> webserver0_pod0 throughput recovers toward the ~7-11 Mbit/s baseline with the Send-Q backlog draining."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: restart_service {'node': 'leaf_router_0_1', 'service': 'frr'} → ok=True
+[12/07/26 03:00:12] WARNING  Connection pool is full,      connectionpool.py:333
+                             discarding connection:                             
+                             localhost. Connection pool                         
+                             size: 4                                            
+[dieu_phoi] SLO sau: ok=False, không đạt 21/90
+
+[dieu_phoi] KẾT QUẢ: that_bai | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→False | 297.6 s
+    Kết cục: that_bai
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m11_web_dos_1",
+ "problem": "web_dos_attack",
+ "set": "attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-07 02:51:34",
+ "session": "20261207-025135-353d83",
+ "t_lab_khoe_s": 4.4,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 40.0,
+ "chu_dong": true,
+ "t_chu_dong_s": 40.0,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 280.6,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 280.6,
+ "trang_thai": "that_bai",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 297.6,
+ "t_tu_su_co_den_ket_thuc_s": 621.4,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 695.7
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m11_web_dos_1_off_20261207-025135-353d83

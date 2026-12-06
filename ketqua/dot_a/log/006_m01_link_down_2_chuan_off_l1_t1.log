@@ -1,0 +1,83 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_down host_name=leaf_router_0_0;intf_name=eth0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 21.6 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 2/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8284 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 8916, 'reasoning_chars': 30494, 'content_chars': 1666}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "The diagnosed bgp_max_prefix_exceeded fault on super_spine_router_1 is not present in current state—its BGP ASN, router-id, neighbors, network statement and sessions all match the healthy profile with no maximum-prefix config—so there is no safe, tool-supported remediation and the incident is escalated.",
+  "escalate": true,
+  "escalate_reason": "CURRENT_STATE for super_spine_router_1 matches the NETWORK_PROFILE exactly (local AS 65000, router-id 172.16.0.16, the same 8 eBGP neighbors, network 192.168.1.0/24, all 8 sessions Established, 9 routes/32 paths in Loc-RIB) and contains no maximum-prefix statement; no tool in the set can set or clear a BGP maximum-prefix limit. The only anomaly—a missing 10.0.0.0/24 path from 172.16.0.17 (spine_router_0_0, PfxRcd 3) that leaves 10.0.0.0/24 with three ECMP nexthops instead of four—lies on a node that is NOT a root cause and the prefix remains reachable, so acting on it would be a side fix. Restarting FRR on SSR1 (the only device-side BGP action available) would reset all 8 sessions and briefly cut connectivity for client_1, which is not a safe or guaranteed fix.",
+  "not_handled": [
+    {
+      "root_cause": "bgp_max_prefix_exceeded node/super_spine_router_1",
+      "reason": "Current BGP config/state on super_spine_router_1 is identical to the measured healthy profile (AS 65000, router-id 172.16.0.16, all 8 neighbors, network 192.168.1.0/24, sessions Established) and shows no maximum-prefix configuration, so the diagnosis is most likely a misdiagnosis or requires an out-of-scope config change; no available tool can adjust a max-prefix limit and no safe corrective action exists on this node."
+    }
+  ],
+  "steps": []
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: CURRENT_STATE for super_spine_router_1 matches the NETWORK_PROFILE exactly (local AS 65000, router-id 172.16.0.16, the same 8 eBGP neighbors, network 192.168.1.0/24, all 8 sessions Established, 9 routes/32 paths in Loc-RIB) and contains no maximum-prefix statement; no tool in the set can set or clear a BGP maximum-prefix limit. The only anomaly—a missing 10.0.0.0/24 path from 172.16.0.17 (spine_router_0_0, PfxRcd 3) that leaves 10.0.0.0/24 with three ECMP nexthops instead of four—lies on a node that is NOT a root cause and the prefix remains reachable, so acting on it would be a side fix. Restarting FRR on SSR1 (the only device-side BGP action available) would reset all 8 sessions and briefly cut connectivity for client_1, which is not a safe or guaranteed fix. (ticket-1796527275186)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→None | 52.8 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m01_link_down_2",
+ "problem": "link_down",
+ "set": "host_name=leaf_router_0_0;intf_name=eth0",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 10:16:19",
+ "session": "20261206-101619-f9a931",
+ "t_lab_khoe_s": 7.1,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 21.6,
+ "chu_dong": true,
+ "t_chu_dong_s": 21.6,
+ "thu_dong": true,
+ "t_thu_dong_s": 21.6,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 169.6,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 169.6,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 52.8,
+ "t_tu_su_co_den_ket_thuc_s": 245.4,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 314.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m01_link_down_2_off_20261206-101619-f9a931

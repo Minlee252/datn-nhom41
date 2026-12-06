@@ -1,0 +1,3 @@
+{"ts": "2026-12-06 16:12:12", "tool": "nft_rule", "params": {"node": "webserver0_pod0", "action": "remove", "rule": "tcp dport 80 drop", "chain": "input"}, "result": {"ok": false, "snapshot_id": "snap-1796548332205", "removed": [], "still_present": [], "error": "không tìm thấy luật khớp"}}
+{"ts": "2026-12-06 16:14:57", "tool": "rollback", "params": {"snapshot_id": "snap-1796548332205"}, "result": {"ok": true, "snapshot_id": "snap-1796548332205", "actions": []}}
+{"ts": "2026-12-06 16:14:57", "tool": "escalate_to_human", "params": {"reason": "không xử lý được sau 2 lần đề xuất"}, "result": {"ok": true, "ticket": "ticket-1796548497805", "message": "Đã chuyển cho người vận hành."}}

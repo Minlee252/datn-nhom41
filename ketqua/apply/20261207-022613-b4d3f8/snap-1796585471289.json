@@ -1,0 +1,17 @@
+{
+  "id": "snap-1796585471289",
+  "tool": "remove_ip_entry",
+  "params": {
+    "node": "super_spine_router_1",
+    "kind": "route",
+    "prefix": "10.1.3.0/25"
+  },
+  "state": {
+    "routes": {
+      "node": "super_spine_router_1",
+      "lines": [
+        "10.1.3.0/25"
+      ]
+    }
+  }
+}

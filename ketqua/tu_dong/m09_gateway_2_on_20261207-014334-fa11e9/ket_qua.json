@@ -1,0 +1,19 @@
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m09_gateway_2",
+ "problem": "host_incorrect_gateway",
+ "set": "host_name=client_1",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-07 01:43:33",
+ "session": "20261207-014334-fa11e9",
+ "t_lab_khoe_s": 4.6,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "nika_detection": 0.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 73.1
+}

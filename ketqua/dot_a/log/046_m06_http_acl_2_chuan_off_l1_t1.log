@@ -1,0 +1,86 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố http_acl_block host_name=client_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 26.7 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/90
+[dieu_phoi] đọc trạng thái 2 node trong phạm vi (16765 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 2506, 'reasoning_chars': 8353, 'content_chars': 1775}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Both flagged bgp_asn_misconfig root causes are contradicted by the measured healthy network profile, which shows both super-spines legitimately running AS 65000, so no ASN change can be made safely and the incident must be escalated.",
+  "escalate": true,
+  "escalate_reason": "The diagnosis attributes the client-to-client outage to duplicate BGP AS 65000 on super_spine_router_0 and super_spine_router_1, but CURRENT_STATE matches NETWORK_PROFILE exactly for both (local AS 65000, router-ids 172.16.0.0/172.16.0.16, and the correct origin networks 192.168.0.0/24 and 192.168.1.0/24). Per the profile, AS 65000 is the healthy baseline, not a misconfiguration. Changing either super-spine's ASN would deviate from the measured baseline and, because all eight spine neighbors are configured with remote-as 65000, would tear down every spine↔super-spine session, cutting off the legitimate clients 192.168.0.2 and 192.168.1.2. No available tool can fix the apparent AS-path transit issue without this risk, so the root causes are not actionable and human investigation of the real cause is required.",
+  "not_handled": [
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_0",
+      "reason": "CURRENT_STATE AS 65000 matches the NETWORK_PROFILE AS 65000 for this node; the ASN is the healthy baseline, so this is a misdiagnosis. Changing it would break all 8 spine BGP sessions (neighbors configured remote-as 65000) and cut off legitimate client traffic."
+    },
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_1",
+      "reason": "CURRENT_STATE AS 65000 matches the NETWORK_PROFILE AS 65000 for this node; the ASN is the healthy baseline, so this is a misdiagnosis. Changing it would break all 8 spine BGP sessions and cut off legitimate client traffic."
+    }
+  ],
+  "steps": []
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: The diagnosis attributes the client-to-client outage to duplicate BGP AS 65000 on super_spine_router_0 and super_spine_router_1, but CURRENT_STATE matches NETWORK_PROFILE exactly for both (local AS 65000, router-ids 172.16.0.0/172.16.0.16, and the correct origin networks 192.168.0.0/24 and 192.168.1.0/24). Per the profile, AS 65000 is the healthy baseline, not a misconfiguration. Changing either super-spine's ASN would deviate from the measured baseline and, because all eight spine neighbors are configured with remote-as 65000, would tear down every spine↔super-spine session, cutting off the legitimate clients 192.168.0.2 and 192.168.1.2. No available tool can fix the apparent AS-path transit issue without this risk, so the root causes are not actionable and human investigation of the real cause is required. (ticket-1796542614198)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→None | 27.0 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m06_http_acl_2",
+ "problem": "http_acl_block",
+ "set": "host_name=client_1",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 14:34:03",
+ "session": "20261206-143404-37b607",
+ "t_lab_khoe_s": 4.2,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 26.7,
+ "chu_dong": true,
+ "t_chu_dong_s": 26.7,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 72.1,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 72.1,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 27.0,
+ "t_tu_su_co_den_ket_thuc_s": 127.2,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 186.1
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m06_http_acl_2_off_20261206-143404-37b607

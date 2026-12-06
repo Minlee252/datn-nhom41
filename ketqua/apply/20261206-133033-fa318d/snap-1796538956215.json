@@ -1,0 +1,38 @@
+{
+  "id": "snap-1796538956215",
+  "tool": "nft_rule",
+  "params": {
+    "node": "leaf_router_0_0",
+    "action": "remove",
+    "rule": "tcp sport 179 drop",
+    "chain": "input"
+  },
+  "state": {
+    "nft": {
+      "node": "leaf_router_0_0",
+      "removed": [
+        {
+          "family": "inet",
+          "table": "filter",
+          "chain": "input",
+          "rule": "tcp sport 179 drop",
+          "handle": 7
+        },
+        {
+          "family": "inet",
+          "table": "filter",
+          "chain": "forward",
+          "rule": "tcp sport 179 drop",
+          "handle": 8
+        },
+        {
+          "family": "inet",
+          "table": "filter",
+          "chain": "output",
+          "rule": "tcp sport 179 drop",
+          "handle": 9
+        }
+      ]
+    }
+  }
+}

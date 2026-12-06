@@ -1,0 +1,101 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_missing_route_advertisement host_name=leaf_router_0_0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 25.7 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát off) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 18/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8011 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1718, 'reasoning_chars': 4681, 'content_chars': 1510}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restore pod-0 connectivity by originating the missing 10.0.0.0/24 prefix in BGP on leaf_router_0_0 (AS 65200), which black-holes dns_pod0 and breaks fabric-wide DNS for pod-0 names.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_0",
+        "action": "add",
+        "prefix": "10.0.0.0/24"
+      },
+      "reason": "Diagnosis confirms leaf_router_0_0 has NO `network` statement in address-family ipv4 unicast while its twin leaves (e.g. leaf_router_1_0 -> 10.1.0.0/24) do; the connected 10.0.0.0/24 (dev eth4) therefore never enters BGP, the prefix is absent from every spine/super-spine/leaf RIB, and 10.0.0.2 (dns_pod0) is unreachable in both directions, breaking all pod-0 name resolution and stalling every uncached lookup.",
+      "expected": "leaf_router_0_0 originates 10.0.0.0/24 into BGP; the prefix is advertised to all four spines (PfxSnt increases by 1 from 9 to 10) and propagates to spines, super spines and the other leaves; dns_pod0 becomes reachable from all endpoints and pod-0 DNS lookups resolve again."
+    },
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_0",
+        "service": "frr"
+      },
+      "reason": "Ensure the new network statement is fully committed to the running configuration and that all four eBGP sessions with the spines re-establish cleanly and re-advertise the full table including 10.0.0.0/24.",
+      "expected": "FRR restarts, all four neighbors (172.16.0.32/40/48/56) return to Established within ~40 s, and PfxSnt shows 10 prefixes."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: frr_bgp_network {'node': 'leaf_router_0_0', 'action': 'add', 'prefix': '10.0.0.0/24'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: restart_service {'node': 'leaf_router_0_0', 'service': 'frr'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→True | 39.4 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m04_missing_adv_1",
+ "problem": "bgp_missing_route_advertisement",
+ "set": "host_name=leaf_router_0_0",
+ "size": "m",
+ "kiem_soat": "off",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 12:47:01",
+ "session": "20261206-124701-c7029d",
+ "t_lab_khoe_s": 4.7,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 25.7,
+ "chu_dong": true,
+ "t_chu_dong_s": 25.7,
+ "thu_dong": true,
+ "t_thu_dong_s": 25.7,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 181.7,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 181.7,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 39.4,
+ "t_tu_su_co_den_ket_thuc_s": 248.2,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 1.0,
+ "nika_localization_f1": 1.0,
+ "t_tong_s": 315.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m04_missing_adv_1_off_20261206-124701-c7029d

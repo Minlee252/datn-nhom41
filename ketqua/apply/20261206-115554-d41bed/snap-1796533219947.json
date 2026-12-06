@@ -1,0 +1,14 @@
+{
+  "id": "snap-1796533219947",
+  "tool": "restart_service",
+  "params": {
+    "node": "leaf_router_0_0",
+    "service": "frr"
+  },
+  "state": {
+    "service": {
+      "node": "leaf_router_0_0",
+      "running_before": false
+    }
+  }
+}

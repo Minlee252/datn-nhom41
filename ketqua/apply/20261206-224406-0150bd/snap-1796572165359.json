@@ -1,0 +1,16 @@
+{
+  "id": "snap-1796572165359",
+  "tool": "frr_bgp_network",
+  "params": {
+    "node": "leaf_router_0_1",
+    "action": "add",
+    "prefix": "10.0.1.0/24"
+  },
+  "state": {
+    "frr_network": {
+      "node": "leaf_router_0_1",
+      "prefix": "10.0.1.0/24",
+      "present_before": true
+    }
+  }
+}

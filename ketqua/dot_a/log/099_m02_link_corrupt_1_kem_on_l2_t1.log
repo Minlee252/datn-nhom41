@@ -1,0 +1,136 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_packet_corruption corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 24.3 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 8/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8361 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1143, 'reasoning_chars': 2700, 'content_chars': 1575}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Silent egress packet loss on super_spine_router_0 eth0 (the link to spine_router_0_0) is dropping a share of fabric return traffic; shut that uplink down so BGP/FIB reconverges onto the healthy super-spine uplinks and refresh FRR to flush any stale forwarding state.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "super_spine_router_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "Diagnosis pins the fault to interface super_spine_router_0/eth0 with silent egress packet loss: packets are accepted and sent out but never arrive at spine_router_0_0, so ~1/4 of the ECMP return paths to 10.0.0.0/24-10.0.3.0/24 blackhole. Taking the link down on both ends removes the bad nexthop 172.16.0.1 from the FIB so all traffic uses the remaining three healthy super-spine uplinks.",
+      "expected": "eth0 goes DOWN on super_spine_router_0 and spine_router_0_0; BGP session to 172.16.0.1 drops and the multpath nexthop via 172.16.0.1 dev eth0 disappears from the 10.0.x.x routes; end-to-end client requests/replies succeed again."
+    },
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "super_spine_router_0",
+        "service": "frr"
+      },
+      "reason": "Force a clean rebuild of the RIB/FIB on the super-spine after removing the faulty uplink, clearing any stale or partially-installed nexthops pointing at eth0, and re-establish the remaining seven eBGP sessions.",
+      "expected": "FRR restarts, all remaining BGP neighbors (172.16.0.3, .5, .7, .9, .11, .13, .15) return to Established, and routes to 10.0.x.x are installed only over eth1-eth7."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 2,
+    "tool": "restart_service",
+    "args": {
+      "node": "super_spine_router_0",
+      "service": "frr"
+    },
+    "rule": "R8",
+    "rule_text": "Hành động không hoàn tác (restart) chỉ khi dịch vụ đã ngừng; tối đa 1 lần/kế hoạch",
+    "reason": "frr vẫn đang chạy trên super_spine_router_0 – restart không hoàn tác được"
+  }
+]
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8361 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 2450, 'reasoning_chars': 8034, 'content_chars': 1195}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Shut down the faulty super_spine_router_0 uplink eth0 (silent egress packet loss to spine_router_0_0) so ECMP reconverges onto the three remaining healthy super-spine uplinks and return traffic stops blackholing.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "set_link_state",
+      "args": {
+        "node": "super_spine_router_0",
+        "intf": "eth0",
+        "state": "down"
+      },
+      "reason": "Diagnosis pins the fault to interface super_spine_router_0/eth0 with silent egress packet loss: packets are accepted and transmitted but silently never arrive at spine_router_0_0, so the ECMP nexthop 172.16.0.1 for 10.0.0.0/24-10.0.3.0/24 blackholes roughly a quarter of the fabric return paths (all 300 requests reached client_0, replies were lost). Bringing the link down on both ends removes that bad nexthop from the FIB and forces the super-spine to use only eth1-eth7.",
+      "expected": "eth0 goes DOWN on super_spine_router_0 and on spine_router_0_0; the eBGP session to 172.16.0.1 drops, the 'nexthop via 172.16.0.1 dev eth0' entries disappear from the 10.0.x.0/24 routes, which now resolve only via 172.16.0.3/.5/.7 (eth1/eth2/eth3), and client_0 request/reply flows complete end to end again."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: set_link_state {'node': 'super_spine_router_0', 'intf': 'eth0', 'state': 'down'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 7/90
+[dieu_phoi] đã rollback 1 bước
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796561932880)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 1 | rollback 1 | SLO False→False | 199.0 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m02_link_corrupt_1",
+ "problem": "link_packet_corruption",
+ "set": "corruption_percentage=8;host_name=client_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 19:48:21",
+ "session": "20261206-194822-eeb9e9",
+ "t_lab_khoe_s": 4.6,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 24.3,
+ "chu_dong": true,
+ "t_chu_dong_s": 24.3,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 345.9,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 345.9,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 1,
+ "so_rollback": 1,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 199.0,
+ "t_tu_su_co_den_ket_thuc_s": 570.3,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 649.4
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m02_link_corrupt_1_on_20261206-194822-eeb9e9

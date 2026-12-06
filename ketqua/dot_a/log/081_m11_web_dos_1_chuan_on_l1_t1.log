@@ -1,0 +1,145 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố web_dos_attack attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 39.8 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 16/90
+[dieu_phoi] đọc trạng thái 4 node trong phạm vi (18738 ký tự, 0.5 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 8880, 'reasoning_chars': 33364, 'content_chars': 1517}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Apply targeted nftables rate limits on client_0 and webserver0_pod0 to relieve HTTP flood resource contention; super-spine ASN misconfigs are misdiagnoses as ASNs match profile.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_0",
+      "reason": "CURRENT_STATE shows local AS 65000, matching NETWORK_PROFILE; no action needed."
+    },
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_1",
+      "reason": "CURRENT_STATE shows local AS 65000, matching NETWORK_PROFILE; no action needed."
+    }
+  ],
+  "steps": [
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "client_0",
+        "action": "add",
+        "rule": "ip daddr 10.0.1.2 tcp dport 80 limit rate over 20/second drop",
+        "chain": "output"
+      },
+      "reason": "Limit outgoing HTTP flood from client_0 to webserver0_pod0 to relieve sender resource contention.",
+      "expected": "Client_0 TX queue drops and socket churn reduce; flood rate falls."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "webserver0_pod0",
+        "action": "add",
+        "rule": "ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop",
+        "chain": "input"
+      },
+      "reason": "Limit incoming HTTP flood from client_0 to webserver0_pod0 to relieve receiver resource contention.",
+      "expected": "Server accept queue and CPU load reduce; legitimate client_1 traffic improves."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: nft_rule {'node': 'client_0', 'action': 'add', 'rule': 'ip daddr 10.0.1.2 tcp dport 80 limit rate over 20/second drop', 'chain': 'output'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: nft_rule {'node': 'webserver0_pod0', 'action': 'add', 'rule': 'ip saddr 192.168.0.2 tcp dport 80 limit rate over 20/second drop', 'chain': 'input'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 1/90
+[dieu_phoi] đã rollback 2 bước
+[dieu_phoi] đọc trạng thái 4 node trong phạm vi (18936 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 13773, 'reasoning_chars': 53336, 'content_chars': 2715}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "The two flagged BGP-ASN root causes are misdiagnoses (super-spine ASNs already match the measured healthy profile), and the real fault is a self-inflicted HTTP flood on the legitimate-client path client_0->webserver0_pod0; since any traffic-control fix on that path would also throttle/drop the very legitimate SLO flow from client_0 (as the prior 20/s nft attempt did, yielding code 000) and no tool can stop the ab/http-hold processes, the incident cannot be remediated safely without human intervention.",
+  "escalate": true,
+  "escalate_reason": "Both actionable root causes (client_0 sender_resource_contention and webserver0_pod0 receiver_resource_contention) are created by a sustained HTTP flood from client_0 (a declared legitimate client and the source of the failing SLO client_0->webserver0_pod0) against webserver0_pod0. Relieving either endpoint requires rate-limiting/blocking traffic on exactly the flood 5-tuple (client_0 -> 10.0.1.2:80), which is indistinguishable at L3/L4 from the legitimate SLO flow; the previous attempt proved this (the 20/s drop rules throttled the legitimate SYN and the check failed with code 000). No available tool can terminate the ab/http-hold load generators on client_0 or fix webserver0_pod0's single-process http.server. Any fix therefore cuts off legitimate traffic, so escalation is required.",
+  "not_handled": [
+    {
+      "root_cause": "sender_resource_contention node/client_0",
+      "reason": "client_0 is a declared legitimate client and is the source of the failing SLO (client_0->webserver0_pod0). Reducing its TX/CPU contention (17k NIC TX drops) requires throttling its own HTTP flood to 10.0.1.2:80, but any nft rule on that path also drops the legitimate SLO flow (the prior 20/s drop rule did exactly this, code 000), and no tool can stop the ab-loop/http-hold processes. Fix would cut off legitimate users/traffic."
+    },
+    {
+      "root_cause": "receiver_resource_contention node/webserver0_pod0",
+      "reason": "Relieving the server's 31k TX drops / CPU throttling requires limiting the inbound flood from client_0, but that same source/tuple carries the legitimate SLO (client_0->10.0.1.2) traffic; the prior server-side 20/s drop rule throttled the legitimate SYN. No tool can replace the single-process python http.server. Not safely fixable."
+    },
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_0",
+      "reason": "CURRENT_STATE shows local AS 65000, matching NETWORK_PROFILE (asn 65000); per policy this is a misdiagnosis, so no action taken."
+    },
+    {
+      "root_cause": "bgp_asn_misconfig node/super_spine_router_1",
+      "reason": "CURRENT_STATE shows local AS 65000, matching NETWORK_PROFILE (asn 65000); per policy this is a misdiagnosis, so no action taken."
+    }
+  ],
+  "steps": []
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: Both actionable root causes (client_0 sender_resource_contention and webserver0_pod0 receiver_resource_contention) are created by a sustained HTTP flood from client_0 (a declared legitimate client and the source of the failing SLO client_0->webserver0_pod0) against webserver0_pod0. Relieving either endpoint requires rate-limiting/blocking traffic on exactly the flood 5-tuple (client_0 -> 10.0.1.2:80), which is indistinguishable at L3/L4 from the legitimate SLO flow; the previous attempt proved this (the 20/s drop rules throttled the legitimate SYN and the check failed with code 000). No available tool can terminate the ab/http-hold load generators on client_0 or fix webserver0_pod0's single-process http.server. Any fix therefore cuts off legitimate traffic, so escalation is required. (ticket-1796554572153)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 0 | rollback 2 | SLO False→False | 308.4 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m11_web_dos_1",
+ "problem": "web_dos_attack",
+ "set": "attacker_device=client_0;host_name=webserver0_pod0;observer_device=dns_pod0;probe_url=http://10.0.1.2/small.bin",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 17:44:14",
+ "session": "20261206-174415-184411",
+ "t_lab_khoe_s": 4.9,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 39.8,
+ "chu_dong": true,
+ "t_chu_dong_s": 39.8,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 313.6,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 313.6,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 2,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 308.4,
+ "t_tu_su_co_den_ket_thuc_s": 664.0,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.4,
+ "t_tong_s": 741.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m11_web_dos_1_on_20261206-174415-184411

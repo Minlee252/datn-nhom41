@@ -1,0 +1,153 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_missing_route_advertisement host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 22.9 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 10/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (23730 ký tự, 0.4 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 12769, 'reasoning_chars': 44119, 'content_chars': 1711}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "修复 leaf_router_0_1 缺失的 10.0.1.0/24 前缀宣告以恢复 webserver0_pod0，并纠正 super_spine_router_1 与 super_spine_router_0 同 AS 导致的 AS-PATH 环路抑制，恢复 client_0↔client_1 互通。",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "根因一：leaf_router_0_1 的 address-family 中缺少 network 10.0.1.0/24（直连网段 10.0.1.0/24 存在但未注入 BGP），导致该前缀在全 Fabric 不存在，webserver0_pod0 被路由黑洞隔离。",
+      "expected": "leaf_router_0_1 的 BGP 表中出现 *> 10.0.1.0/24（0.0.0.0, weight 32768），并向 4 个 spine 邻居（PfxSnt 由 9 → 10）宣告；各 spine/super-spine 及全网学到 10.0.1.0/24，webserver0_pod0(10.0.1.2) 全网可达，client_0 访问 web0.pod0 HTTP 200。"
+    },
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65001
+      },
+      "reason": "根因二：super_spine_router_0 与 super_spine_router_1 同属 AS 65000，两台各自宣告 192.168.0.0/24、192.168.1.0/24；经 spine 中转后对端看到的 AS_PATH 含自身 AS 65000，被标准 eBGP 环路检测丢弃（ss0 无 192.168.1.0/24、ss1 无 192.168.0.0/24），且无 allowas-in/as-override 可用。将 super_spine_router_1 改为独立 AS 65001 消除 AS-PATH 环路抑制。",
+      "expected": "super_spine_router_1 以 AS 65001 重建与 8 个 spine 邻居的会话并保持 Established；super_spine_router_0 学到 192.168.1.0/24（AS_PATH 无 65000 自身），super_spine_router_1 学到 192.168.0.0/24，client_0 ↔ client_1 双向 ping 通，超链路 traceroute 不再出现 `!N`/Destination Net Unreachable。"
+    },
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "spine_router_0_0",
+        "service": "frr"
+      },
+      "reason": "次级异常：spine_router_0_0 与 leaf_router_0_1(172.16.0.35) 会话 Up 但入向前缀为 0（其余 spine 均 9 条），疑似该会话入向更新卡死；重启 FRR 强制重新收敛，确保新增的 10.0.1.0/24 与该 leaf 的全部前缀被正确接收。",
+      "expected": "spine_router_0_0 与 super-spine 及 4 台 pod0 leaf 的 BGP 会话全部重新 Established，PfxRcd 由 0 恢复为与其它 spine 一致的 9~10 条，包含 10.0.1.0/24。"
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 2,
+    "tool": "frr_set_asn",
+    "args": {
+      "node": "super_spine_router_1",
+      "asn": 65001
+    },
+    "rule": "R5",
+    "rule_text": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
+    "reason": "ASN 65001 khác hồ sơ (65000)"
+  },
+  {
+    "step": 3,
+    "tool": "restart_service",
+    "args": {
+      "node": "spine_router_0_0",
+      "service": "frr"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_0' ngoài phạm vi sự cố ['leaf_router_0_1', 'super_spine_router_0', 'super_spine_router_1']"
+  }
+]
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (23730 ký tự, 0.3 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 8510, 'reasoning_chars': 29919, 'content_chars': 1532}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Restore the fabric-wide missing prefix by adding `network 10.0.1.0/24` to leaf_router_0_1's BGP address-family, making webserver0_pod0 (10.0.1.2) reachable from all pods/DNS/HTTP paths again (the super-spine 192.168.x mutual-loss is an AS 65000 same-AS design conflict whose ASN-change remedy is barred by the ASN/profile change policy).",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "Root cause #1 (service outage): leaf_router_0_1 has eth4 UP 10.0.1.1/24 with the connected route in the RIB, but its BGP address-family contains only `maximum-paths 32` and no `network` statement (unlike the healthy sibling leaf_router_0_0 which has `network 10.0.0.0/24`). Hence `show ip bgp 10.0.1.0/24` is 'Network not in table' and the prefix is never injected into the fabric — no spine or super-spine has a route, so webserver0_pod0 is black-holed fabric-wide (HTTP clients get 000/timeout even though DNS resolves 10.0.1.2). Adding the network statement is the exact, in-profile, in-scope fix.",
+      "expected": "leaf_router_0_1's BGP table gains `*> 10.0.1.0/24  0.0.0.0  0  32768 i` and PfxSnt on all four spine neighbors goes 9 → 10; spine_router_0_0/0_1/0_2/0_3 and both super-spines install 10.0.1.0/24 (each with 4-way ECMP), 'Network is unreachable' disappears, webserver0_pod0 answers ping from all PingMesh peers and client_0's HTTP GET to 10.0.3.x web / web0.pod0 returns 200 with normal RTT."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: frr_bgp_network {'node': 'leaf_router_0_1', 'action': 'add', 'prefix': '10.0.1.0/24'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 2 lần | bị chặn 2 | rollback 0 | SLO False→True | 127.9 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = False
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m04_missing_adv_2",
+ "problem": "bgp_missing_route_advertisement",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 13:01:17",
+ "session": "20261206-130118-326725",
+ "t_lab_khoe_s": 3.8,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 22.9,
+ "chu_dong": true,
+ "t_chu_dong_s": 22.9,
+ "thu_dong": true,
+ "t_thu_dong_s": 22.9,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 200.7,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 200.7,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 2,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 127.9,
+ "t_tu_su_co_den_ket_thuc_s": 354.2,
+ "verify_cham_duoc": true,
+ "verify_loi_con": false,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.5,
+ "nika_localization_f1": 0.5,
+ "t_tong_s": 420.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m04_missing_adv_2_on_20261206-130118-326725

@@ -1,0 +1,37 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố healthy  …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    Không có cảnh báo → không kích hoạt NIKA
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m12_healthy",
+ "problem": "healthy",
+ "set": "",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 18:39:33",
+ "session": "20261206-183933-dd82bd",
+ "t_lab_khoe_s": 4.4,
+ "lech_nen": 0,
+ "phat_hien": false,
+ "t_phat_hien_s": null,
+ "chu_dong": false,
+ "t_chu_dong_s": null,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 20,
+ "nguon_kich_hoat": [],
+ "ghi_chu": "Không có cảnh báo → không kích hoạt NIKA",
+ "nika_detection": null,
+ "nika_rca_f1": null,
+ "nika_localization_f1": null,
+ "t_tong_s": 293.8
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m12_healthy_on_20261206-183933-dd82bd

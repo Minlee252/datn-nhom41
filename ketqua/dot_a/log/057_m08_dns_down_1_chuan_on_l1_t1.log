@@ -1,0 +1,83 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố dns_service_down host_name=dns_pod0 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 21.3 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 2/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8099 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 3561, 'reasoning_chars': 11381, 'content_chars': 841}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "The diagnosed bgp_missing_route_advertisement on leaf_router_0_0 is not reproduced in the live state — the 10.0.0.0/24 network statement is already present and being advertised (PfxSnt 10 to every spine), matching the network profile, so no change is required.",
+  "escalate": false,
+  "escalate_reason": "",
+  "not_handled": [
+    {
+      "root_cause": "bgp_missing_route_advertisement node/leaf_router_0_0",
+      "reason": "CURRENT_STATE already matches NETWORK_PROFILE: router bgp 65200 with router-id 172.16.0.33, correct neighbors (65100/65101/65102/65103), and 'network 10.0.0.0/24' present; the BGP table shows 10.0.0.0/24 locally originated as best (32768) and PfxSnt=10 to all four spines. The reported 9-vs-10 difference is just PfxRcd=9 vs PfxSnt=10 (own prefix added), which is expected — no missing advertisement to fix."
+    }
+  ],
+  "steps": []
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 1 lần đề xuất (ticket-1796546440275)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 1 lần | bị chặn 0 | rollback 0 | SLO False→None | 25.5 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m08_dns_down_1",
+ "problem": "dns_service_down",
+ "set": "host_name=dns_pod0",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 15:36:35",
+ "session": "20261206-153636-f51332",
+ "t_lab_khoe_s": 4.3,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 21.3,
+ "chu_dong": true,
+ "t_chu_dong_s": 21.3,
+ "thu_dong": true,
+ "t_thu_dong_s": 21.3,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 150.2,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 150.2,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 1,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 25.5,
+ "t_tu_su_co_den_ket_thuc_s": 198.4,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 260.0
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m08_dns_down_1_on_20261206-153636-f51332

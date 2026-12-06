@@ -1,0 +1,1 @@
+{"ts": "2026-12-06 20:21:18", "session": "20261206-201951-e537fd", "nguon": "chu_dong", "t_phat_hien_s": 21.5, "vong": 2, "muc_do": "cao", "so_lech": 1, "trieu_chung": [{"check": "ping", "src": "webserver0_pod0", "dst": "dns_pod0", "ok": false}]}

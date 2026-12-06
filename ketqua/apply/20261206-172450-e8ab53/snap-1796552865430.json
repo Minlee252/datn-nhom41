@@ -1,0 +1,15 @@
+{
+  "id": "snap-1796552865430",
+  "tool": "remove_ip_entry",
+  "params": {
+    "node": "client_0",
+    "kind": "route",
+    "prefix": "192.168.1.0/24"
+  },
+  "state": {
+    "routes": {
+      "node": "client_0",
+      "lines": []
+    }
+  }
+}

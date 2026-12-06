@@ -1,0 +1,14 @@
+
+$ nika env run dc_clos -s m
+session_id=20261207-032712-febe8c
+[env_verify] Lab verification passed for dc_clos (dc_clos__1207032712-febe8c): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.2s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261207-032712-febe8c, lab dc_clos__1207032712-febe8c (36.2s)
+
+$ nika session close --session_id 20261207-032712-febe8c -y
+Closed: 20261207-032712-febe8c
+[env_stop] Stopped network environment: dc_clos (20261207-032712-febe8c) (11.8s)
+[session_cleared] Cleared session 20261207-032712-febe8c
+
+$ nika eval metrics --session_id 20261207-032712-febe8c
+[system] ERROR Submission file not found: /home/minlee252/nika/results/20261207-032712-febe8c/submission.json
+[system] ERROR Ground truth unreadable for 20261207-032712-febe8c: [Errno 2] No such file or directory: '/home/minlee252/nika/results/20261207-032712-febe8c/ground_truth.json'

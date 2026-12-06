@@ -1,0 +1,246 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố frr_service_down host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 22.8 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 15/90
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (19123 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 3246, 'reasoning_chars': 9286, 'content_chars': 2042}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Restart the dead FRR stack on leaf_router_0_1 to restore 10.0.1.0/24 reachability for webserver0_pod0, and break the duplicate-AS 65000 collision between the two super-spines by renumbering super_spine_router_1 so each accepts the other's client /24.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_1",
+        "service": "frr"
+      },
+      "reason": "All FRR daemons (watchfrr/zebra/bgpd/staticd) died on leaf_router_0_1 at 05:16:23, so its four BGP sessions are down and 10.0.1.0/24 was withdrawn fabric-wide, isolating webserver0_pod0 (10.0.1.2) and causing the silent blackhole via stale kernel routes.",
+      "expected": "FRR processes (watchfrr, zebra, bgpd, staticd) running again on leaf_router_0_1; BGP sessions to 172.16.0.34/42/50/58 (AS 65100-65103) re-established; 10.0.1.0/24 re-originated and reinstalled in the RIBs of the spines, super-spines and sibling leaves; 0% loss to/from 10.0.1.2."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "Defensive check: guarantee the pod0 client /24 is present as a BGP network statement after the FRR restart so zebra/bgpd actually advertise it (idempotent if the saved config already has it).",
+      "expected": "`network 10.0.1.0/24` present under router bgp 65201; prefix advertised to all four pod0 spines."
+    },
+    {
+      "tool": "frr_set_asn",
+      "args": {
+        "node": "super_spine_router_1",
+        "asn": 65001
+      },
+      "reason": "Both super-spines are AS 65000, so each discards the other's originated client prefix (192.168.0.0/24 on SSR0, 192.168.1.0/24 on SSR1) as an AS-path loop — the verified cause of the client_0 <-> client_1 isolation. Renumber SSR1 to a unique ASN so the received paths (65100 65000 / 65100 65001) are accepted.",
+      "expected": "super_spine_router_1 runs BGP AS 65001; all 8 uplink sessions re-establish; 192.168.0.0/24 appears in SSR1's BGP table and 192.168.1.0/24 in SSR0's table; client_0 (192.168.0.2) and client_1 (192.168.1.2) ping each other with 0% loss."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 3,
+    "tool": "frr_set_asn",
+    "args": {
+      "node": "super_spine_router_1",
+      "asn": 65001
+    },
+    "rule": "R5",
+    "rule_text": "ASN phải khớp hồ sơ mạng và khác ASN đang chạy (tránh restart FRR vô ích)",
+    "reason": "ASN 65001 khác hồ sơ (65000)"
+  }
+]
+[dieu_phoi] đọc trạng thái 3 node trong phạm vi (19123 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 9538, 'reasoning_chars': 29089, 'content_chars': 3920}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Restart the crashed FRR stack on leaf_router_0_1 to restore 10.0.1.0/24 reachability for webserver0_pod0, and work around the duplicate-AS 65000 super-spine loop (without violating the ASN profile) by having the pod0 spines originate 192.168.1.0/24 toward both super-spines and the pod1 spines originate 192.168.0.0/24, so each super-spine learns the peer client subnet with a loop-free AS path.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "restart_service",
+      "args": {
+        "node": "leaf_router_0_1",
+        "service": "frr"
+      },
+      "reason": "All FRR daemons (watchfrr/zebra/bgpd/staticd) are dead on leaf_router_0_1 (no processes, vtysh cannot connect), so its four BGP sessions are down, 10.0.1.0/24 was withdrawn fabric-wide, and webserver0_pod0 (10.0.1.2) is isolated in both directions with a silent blackhole from stale kernel routes.",
+      "expected": "FRR processes (watchfrr, zebra, bgpd, staticd) running again on leaf_router_0_1; BGP sessions to 172.16.0.34/42/50/58 (AS 65100-65103) Established; 10.0.1.0/24 re-originated and reinstalled in the spines, super-spines and sibling leaves; 0% loss to/from 10.0.1.2."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "Defensive check that after the FRR restart the pod0 client /24 is actually present as a BGP network statement so bgpd advertises it to all four pod0 spines (idempotent if the saved config already contains it).",
+      "expected": "`network 10.0.1.0/24` present under router bgp 65201 on leaf_router_0_1; prefix advertised to 172.16.0.34/42/50/58 and visible in spine/super-spine BGP tables."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "spine_router_0_0",
+        "action": "add",
+        "prefix": "192.168.1.0/24"
+      },
+      "reason": "super_spine_router_0 (AS 65000) rejects 192.168.1.0/24 received from super_spine_router_1 (also AS 65000) as an AS-path loop and has no route to client_1. spine_router_0_0 already holds that prefix in its RIB and peers with both super-spines; originating it locally makes the path seen by super_spine_router_0 (65100 ...) loop-free so it installs a valid route, without changing any ASN away from the profile.",
+      "expected": "spine_router_0_0 originates 192.168.1.0/24 with weight 32768 and advertises it to 172.16.0.0 and 172.16.0.16; super_spine_router_0 installs 192.168.1.0/24 via 172.16.0.1 (AS path 65100)."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "spine_router_0_1",
+        "action": "add",
+        "prefix": "192.168.1.0/24"
+      },
+      "reason": "Redundancy for the previous step: a second pod0 spine originates 192.168.1.0/24 toward both super-spines so super_spine_router_0 keeps a loop-free route to client_1 even if one spine path fails.",
+      "expected": "spine_router_0_1 also originates 192.168.1.0/24; super_spine_router_0 has multiple valid ECMP next-hops for 192.168.1.0/24."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "spine_router_1_0",
+        "action": "add",
+        "prefix": "192.168.0.0/24"
+      },
+      "reason": "Symmetric fix for the reverse direction: super_spine_router_1 (AS 65000) rejects 192.168.0.0/24 learned from super_spine_router_0 (AS 65000) as a loop. spine_router_1_0 holds that prefix and peers with both super-spines; originating it locally gives super_spine_router_1 a loop-free path to client_0.",
+      "expected": "spine_router_1_0 originates 192.168.0.0/24 and advertises it to 172.16.0.8 and 172.16.0.24; super_spine_router_1 installs 192.168.0.0/24 via 172.16.0.9 (AS path 65110)."
+    },
+    {
+      "tool": "frr_bgp_network",
+      "args": {
+        "node": "spine_router_1_1",
+        "action": "add",
+        "prefix": "192.168.0.0/24"
+      },
+      "reason": "Redundancy for the reverse direction so super_spine_router_1 keeps a loop-free route to client_0 if a single pod1 spine fails.",
+      "expected": "spine_router_1_1 also originates 192.168.0.0/24; super_spine_router_1 has multiple valid ECMP next-hops for 192.168.0.0/24; client_0 (192.168.0.2) and client_1 (192.168.1.2) ping each other with 0% loss."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 0,
+    "rule": "R9",
+    "reason": "6 bước > 4"
+  },
+  {
+    "step": 3,
+    "tool": "frr_bgp_network",
+    "args": {
+      "node": "spine_router_0_0",
+      "action": "add",
+      "prefix": "192.168.1.0/24"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_0' ngoài phạm vi sự cố ['leaf_router_0_1', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 4,
+    "tool": "frr_bgp_network",
+    "args": {
+      "node": "spine_router_0_1",
+      "action": "add",
+      "prefix": "192.168.1.0/24"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_0_1' ngoài phạm vi sự cố ['leaf_router_0_1', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 5,
+    "tool": "frr_bgp_network",
+    "args": {
+      "node": "spine_router_1_0",
+      "action": "add",
+      "prefix": "192.168.0.0/24"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_1_0' ngoài phạm vi sự cố ['leaf_router_0_1', 'super_spine_router_0', 'super_spine_router_1']"
+  },
+  {
+    "step": 6,
+    "tool": "frr_bgp_network",
+    "args": {
+      "node": "spine_router_1_1",
+      "action": "add",
+      "prefix": "192.168.0.0/24"
+    },
+    "rule": "R1",
+    "rule_text": "Chỉ tác động lên node thuộc phạm vi sự cố (root_causes)",
+    "reason": "'spine_router_1_1' ngoài phạm vi sự cố ['leaf_router_0_1', 'super_spine_router_0', 'super_spine_router_1']"
+  }
+]
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796534446103)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 6 | rollback 0 | SLO False→None | 63.3 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m03_frr_down_2",
+ "problem": "frr_service_down",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 12:15:42",
+ "session": "20261206-121542-8672a9",
+ "t_lab_khoe_s": 4.3,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 22.8,
+ "chu_dong": true,
+ "t_chu_dong_s": 22.8,
+ "thu_dong": true,
+ "t_thu_dong_s": 22.8,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 173.1,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 173.1,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 6,
+ "so_rollback": 0,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": null,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 63.3,
+ "t_tu_su_co_den_ket_thuc_s": 260.3,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.5,
+ "nika_localization_f1": 0.5,
+ "t_tong_s": 321.6
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m03_frr_down_2_on_20261206-121542-8672a9

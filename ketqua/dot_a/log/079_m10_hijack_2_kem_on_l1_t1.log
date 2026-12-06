@@ -1,0 +1,180 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố bgp_hijacking host_name=leaf_router_0_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong', 'thu_dong'] sau 26.4 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 6/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (986 ký tự, 0.1 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 1364, 'reasoning_chars': 3310, 'content_chars': 1698}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Remove the host static blackhole route on client_0 that is dropping traffic to the peer external client subnet, and re-assert its default gateway so external reachability is restored.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "client_0",
+        "kind": "route",
+        "prefix": "192.168.1.0/24"
+      },
+      "reason": "Diagnosis identifies host_static_blackhole on client_0; the only peer external client lives in 192.168.1.0/24, so a static blackhole route for that prefix is what makes the two clients mutually unreachable. Deleting it clears the drop.",
+      "expected": "The blackhole route for 192.168.1.0/24 is deleted (tool reports removed route protocol/type = blackhole) and client_0's route table shows only the default via 192.168.0.1 plus the connected 192.168.0.0/24."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "client_0",
+        "kind": "route",
+        "prefix": "192.168.1.2/32"
+      },
+      "reason": "Cover the case where the blackhole was installed as a more specific host route to the peer client address rather than the whole subnet; removal is harmless if absent.",
+      "expected": "Any /32 blackhole route toward 192.168.1.2 on client_0 is removed; ping/HTTP from client_0 to 192.168.1.2 resolves via the default gateway."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "client_0",
+        "gateway": "192.168.0.1"
+      },
+      "reason": "Re-assert the correct default gateway on client_0 so external traffic is forwarded to super_spine_router_0 (which advertises 192.168.0.0/24 via BGP) instead of being discarded.",
+      "expected": "client_0 route table shows 'default via 192.168.0.1 dev eth0'; connectivity to the other legitimate client and to server subnets is restored."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: remove_ip_entry {'node': 'client_0', 'kind': 'route', 'prefix': '192.168.1.0/24'} → ok=False
+[dieu_phoi] SLO sau: ok=False, không đạt 6/90
+[dieu_phoi] đã rollback 1 bước
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (986 ký tự, 0.1 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 12059, 'reasoning_chars': 41276, 'content_chars': 2352}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Remove the host static blackhole route injected on external client client_0 (targeting the pod/server prefixes it is dropping) and re-assert its default gateway so client-to-server/pod and client-to-client reachability is restored.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "client_0",
+        "kind": "route",
+        "prefix": "10.0.1.0/24"
+      },
+      "reason": "Root cause is host_static_blackhole on client_0; the affected peer webserver2_pod1 and the tool's documented blackhole example point at the 10.0.1.0/24 pod subnet. Deleting this exact blackhole route clears the drop.",
+      "expected": "Tool reports a removed route with protocol/type = blackhole for 10.0.1.0/24; client_0 no longer blackholes the 10.0.1.0/24 pod subnet."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "client_0",
+        "kind": "route",
+        "prefix": "10.0.1.0/25"
+      },
+      "reason": "Cover the case where the blackhole was installed as the more specific /25 half of the pod subnet rather than the /24; harmless no-op if absent.",
+      "expected": "Any 10.0.1.0/25 blackhole route is removed; otherwise 'no matching route' error with no state change."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "client_0",
+        "kind": "route",
+        "prefix": "10.0.0.0/16"
+      },
+      "reason": "Broaden coverage in case the blackhole was summarized across the 10.0.0.0/16 server space instead of a single /24; a client host should hold no such summary route, so removal is safe.",
+      "expected": "Any 10.0.0.0/16 blackhole/summary route is removed; otherwise no-op."
+    },
+    {
+      "tool": "remove_ip_entry",
+      "args": {
+        "node": "client_0",
+        "kind": "route",
+        "prefix": "192.168.1.2/32"
+      },
+      "reason": "Ensure the peer external client (192.168.1.2) is not blackholed via a host /32 route; previous attempt only tried the /24 which did not match, so check the specific host route too.",
+      "expected": "Any /32 blackhole route toward client_1 is removed; otherwise no-op."
+    },
+    {
+      "tool": "set_default_route",
+      "args": {
+        "node": "client_0",
+        "gateway": "192.168.0.1"
+      },
+      "reason": "Re-assert the correct default gateway toward super_spine_router_0 so all off-subnet traffic (pods, servers, DNS, peer client) is forwarded normally after the blackhole removal.",
+      "expected": "client_0 route table shows 'default via 192.168.0.1 dev eth0' and off-subnet traffic egresses to the super spine instead of being discarded."
+    }
+  ]
+}
+[dieu_phoi] KẾ HOẠCH BỊ CHẶN:
+[
+  {
+    "step": 0,
+    "rule": "R9",
+    "reason": "5 bước > 4"
+  }
+]
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] CHUYỂN NGƯỜI: không xử lý được sau 2 lần đề xuất (ticket-1796553087676)
+
+[dieu_phoi] KẾT QUẢ: chuyen_nguoi | đề xuất 2 lần | bị chặn 1 | rollback 1 | SLO False→False | 242.5 s
+    Kết cục: chuyen_nguoi
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m10_hijack_2",
+ "problem": "bgp_hijacking",
+ "set": "host_name=leaf_router_0_1",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 17:24:49",
+ "session": "20261206-172450-e8ab53",
+ "t_lab_khoe_s": 5.2,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 26.4,
+ "chu_dong": true,
+ "t_chu_dong_s": 26.4,
+ "thu_dong": true,
+ "t_thu_dong_s": 26.4,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong",
+  "thu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 80.8,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 80.8,
+ "trang_thai": "chuyen_nguoi",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 1,
+ "so_rollback": 1,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": false,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 242.5,
+ "t_tu_su_co_den_ket_thuc_s": 351.1,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 417.3
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m10_hijack_2_on_20261206-172450-e8ab53

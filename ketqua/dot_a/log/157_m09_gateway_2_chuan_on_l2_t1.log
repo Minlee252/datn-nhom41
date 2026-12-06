@@ -1,0 +1,49 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố host_incorrect_gateway host_name=client_1 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m09_gateway_2",
+ "problem": "host_incorrect_gateway",
+ "set": "host_name=client_1",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "chuan",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-07 01:43:33",
+ "session": "20261207-014334-fa11e9",
+ "t_lab_khoe_s": 4.6,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "nika_detection": 0.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 73.1
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m09_gateway_2_on_20261207-014334-fa11e9
+Traceback (most recent call last):
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_tu_dong.py", line 194, in <module>
+    main()
+  File "/home/minlee252/datn-nhom41/dieuphoi/chay_tu_dong.py", line 134, in main
+    gs = theo_doi_day_du(A._sh, ho_so, chu_ky=a.chu_ky, so_vong=a.so_vong, session=sid,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 156, in theo_doi_day_du
+    loi = {"chu_dong": [x for x in f_cd.result() if not x["ok"]], "thu_dong": f_td.result()}
+                                                                              ^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/minlee252/datn-nhom41/mcp/giam_sat_thu_dong.py", line 107, in kiem_tra_thu_dong
+    if r.get("type") in TRANG_THAI_HONG and r.get("dst") not in hs_hong:
+       ^^^^^
+AttributeError: 'str' object has no attribute 'get'

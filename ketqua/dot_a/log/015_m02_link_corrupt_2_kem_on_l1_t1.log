@@ -1,0 +1,158 @@
+[1] Dựng lab dc_clos cỡ m …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[2] Chờ lab khỏe (tối đa 120 s) …
+[3] Gây sự cố link_packet_corruption corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2 …
+[4] Giám sát v2.3, dừng ở cảnh báo đầu tiên (tối đa 20 vòng) …
+    CẢNH BÁO từ ['chu_dong'] sau 20.8 s
+[5] Cảnh báo kích hoạt NIKA chẩn đoán …
+[6] Bộ điều phối xử lý (kiểm soát on) …
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] đo SLO TRƯỚC khi xử lý ...
+[dieu_phoi] SLO trước: ok=False, không đạt 1/90
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8099 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 2790, 'reasoning_chars': 9524, 'content_chars': 1628}
+
+[dieu_phoi] KẾ HOẠCH lần 1:
+{
+  "summary": "Mitigate the many-to-one incast burst toward webserver0_pod0 by policing excessive new-flow arrivals on leaf_router_0_1's server-facing path so its receive buffers stop overflowing, without touching the healthy BGP/ECMP fabric.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "rule": "ip daddr 10.0.1.2 tcp dport 80 ct state new limit rate over 50/second drop",
+        "chain": "forward"
+      },
+      "reason": "Incast on eth4 (10.0.1.0/24 -> webserver0_pod0) is caused by a synchronized burst of many simultaneous new connections/requests, not by link loss on the leaf uplinks. Capping the arrival rate of NEW flows to the server keeps established flows (and thus real application traffic) intact while preventing buffer overrun/tail-drop that produced the 5-9% host-observed loss.",
+      "expected": "Burst of concurrent new sessions to 10.0.1.2:80 is throttled to ~50/s; established connections keep their bandwidth and host-reported packet loss drops toward zero."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "rule": "ip daddr 10.0.1.2 ct state new limit rate over 200/second drop",
+        "chain": "forward"
+      },
+      "reason": "Second, protocol-agnostic guard on the same egress: any non-HTTP incast pattern (other TCP services on the web server) is capped as well, ensuring the eth4 egress queue toward the server cannot be oversubscribed by a synchronized sender fan-in.",
+      "expected": "Aggregate new-flow rate to 10.0.1.2 stays bounded on all ports; egress queue on eth4 no longer saturates and the reported 5-9% loss disappears."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: nft_rule {'node': 'leaf_router_0_1', 'action': 'add', 'rule': 'ip daddr 10.0.1.2 tcp dport 80 ct state new limit rate over 50/second drop', 'chain': 'forward'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: nft_rule {'node': 'leaf_router_0_1', 'action': 'add', 'rule': 'ip daddr 10.0.1.2 ct state new limit rate over 200/second drop', 'chain': 'forward'} → ok=True
+[dieu_phoi] SLO sau: ok=False, không đạt 2/90
+[dieu_phoi] đã rollback 2 bước
+[dieu_phoi] đọc trạng thái 1 node trong phạm vi (8198 ký tự, 0.2 s)
+[dieu_phoi] LLM: {'finish_reason': 'stop', 'output_tokens': 14294, 'reasoning_chars': 51756, 'content_chars': 2518}
+
+[dieu_phoi] KẾ HOẠCH lần 2:
+{
+  "summary": "Mitigate the many-to-one incast toward the single-homed webserver by policing aggregate TCP egress on leaf_router_0_1's eth4 (byte-rate + packet-rate) and capping HTTP connection-setup bursts, while excluding ICMP so health pings stay lossless.",
+  "escalate": false,
+  "escalate_reason": "",
+  "steps": [
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "rule": "oifname \"eth4\" ip daddr 10.0.1.2 ip protocol tcp limit rate over 100 mbytes/second drop",
+        "chain": "forward"
+      },
+      "reason": "The incast is a bandwidth/many-to-one limitation on the server-facing interface eth4 (10.0.1.0/24 -> 10.0.1.2). Connection-rate limiting alone (previous attempt) could not stop established-flow incast, so the server's receive buffers kept overflowing and pings kept losing packets. Policing aggregate TCP egress to ~800 Mbps keeps offered load below the single-homed server's capacity, eliminating the buffer overrun. Matching only TCP leaves ICMP untouched so the failing ping SLO checks can recover.",
+      "expected": "Aggregate TCP rate toward 10.0.1.2 is capped (~800 Mbps); eth4 egress no longer overdrives the server's buffers; host-observed loss drops toward zero; ICMP pings traverse unaffected."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "rule": "oifname \"eth4\" ip daddr 10.0.1.2 ip protocol tcp limit rate over 100000/second drop",
+        "chain": "forward"
+      },
+      "reason": "Incast is fundamentally a synchronized microburst phenomenon: even under a byte cap, a high-pps burst can momentarily drain the tail queue. A packet-rate cap on the same TCP egress bounds microburst pps while again excluding ICMP so health probes are never dropped.",
+      "expected": "TCP packet rate toward 10.0.1.2 is bounded at ~100k pps; transient synchronized bursts no longer cause tail drops; ping loss remains zero."
+    },
+    {
+      "tool": "nft_rule",
+      "args": {
+        "node": "leaf_router_0_1",
+        "action": "add",
+        "rule": "ip daddr 10.0.1.2 tcp dport 80 ct state new limit rate over 1000/second drop",
+        "chain": "forward"
+      },
+      "reason": "Classic TCP incast is triggered by synchronized short requests that open many connections and burst first-window segments. Capping new HTTP session arrivals to the webserver at a generous 1000/s prevents connection-storm incast without throttling normal traffic, complementing the byte/pps policers.",
+      "expected": "New HTTP connection rate to 10.0.1.2:80 is bounded at ~1000/s; connection-setup storms no longer saturate eth4; combined with the rate caps, host loss returns to ~0 and application throughput remains healthy."
+    }
+  ]
+}
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 1: nft_rule {'node': 'leaf_router_0_1', 'action': 'add', 'rule': 'oifname "eth4" ip daddr 10.0.1.2 ip protocol tcp limit rate over 100 mbytes/second drop', 'chain': 'forward'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 2: nft_rule {'node': 'leaf_router_0_1', 'action': 'add', 'rule': 'oifname "eth4" ip daddr 10.0.1.2 ip protocol tcp limit rate over 100000/second drop', 'chain': 'forward'} → ok=True
+/home/minlee252/nika/.venv/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+[dieu_phoi] bước 3: nft_rule {'node': 'leaf_router_0_1', 'action': 'add', 'rule': 'ip daddr 10.0.1.2 tcp dport 80 ct state new limit rate over 1000/second drop', 'chain': 'forward'} → ok=True
+[dieu_phoi] SLO sau: ok=True, không đạt 0/90
+
+[dieu_phoi] KẾT QUẢ: da_xu_ly | đề xuất 2 lần | bị chặn 0 | rollback 2 | SLO False→True | 363.7 s
+    Kết cục: da_xu_ly
+[7] Giám khảo: lỗi còn = True
+
+== KẾT QUẢ ==
+{
+ "phien_ban": "v2.4",
+ "ca_id": "m02_link_corrupt_2",
+ "problem": "link_packet_corruption",
+ "set": "corruption_percentage=8;host_name=leaf_router_0_0;intf_name=eth0;observer_device=client_0;probe_dst_ip=10.0.1.2",
+ "size": "m",
+ "kiem_soat": "on",
+ "planner": "kem",
+ "ho_so": "/home/minlee252/datn-nhom41/hoso/dc_clos_m.json",
+ "bat_dau": "2026-12-06 11:27:03",
+ "session": "20261206-112703-71bd4a",
+ "t_lab_khoe_s": 4.2,
+ "lech_nen": 0,
+ "inject_ok": true,
+ "phat_hien": true,
+ "t_phat_hien_s": 20.8,
+ "chu_dong": true,
+ "t_chu_dong_s": 20.8,
+ "thu_dong": false,
+ "t_thu_dong_s": null,
+ "so_vong_giam_sat": 2,
+ "nguon_kich_hoat": [
+  "chu_dong"
+ ],
+ "t_kich_hoat_den_chan_doan_xong_s": 203.6,
+ "chan_doan_ok": true,
+ "t_chan_doan_s": 203.6,
+ "trang_thai": "da_xu_ly",
+ "so_lan_de_xuat": 2,
+ "so_buoc_bi_chan": 0,
+ "so_rollback": 2,
+ "slo_truoc_ok": false,
+ "slo_sau_ok": true,
+ "xu_ly_phien_ban": "v2.2",
+ "t_xu_ly_s": 363.7,
+ "t_tu_su_co_den_ket_thuc_s": 589.2,
+ "verify_cham_duoc": true,
+ "verify_loi_con": true,
+ "nika_detection": 1.0,
+ "nika_rca_f1": 0.0,
+ "nika_localization_f1": 0.0,
+ "t_tong_s": 662.5
+}
+Thư mục: /home/minlee252/datn-nhom41/ketqua/tu_dong/m02_link_corrupt_2_on_20261206-112703-71bd4a

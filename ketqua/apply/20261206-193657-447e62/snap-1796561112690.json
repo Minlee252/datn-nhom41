@@ -1,0 +1,16 @@
+{
+  "id": "snap-1796561112690",
+  "tool": "set_link_state",
+  "params": {
+    "node": "leaf_router_0_0",
+    "intf": "eth0",
+    "state": "down"
+  },
+  "state": {
+    "links": {
+      "leaf_router_0_0:eth0": "up",
+      "spine_router_0_0:eth2": "up"
+    },
+    "default_gateway": {}
+  }
+}

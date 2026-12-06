@@ -1,0 +1,21 @@
+{
+  "id": "snap-1796552043710",
+  "tool": "nft_rule",
+  "params": {
+    "node": "webserver2_pod1",
+    "action": "add",
+    "rule": "iifname \"eth0\" ip saddr 10.1.3.2 drop",
+    "chain": "input"
+  },
+  "state": {
+    "nft": {
+      "node": "webserver2_pod1",
+      "added": {
+        "family": "inet",
+        "table": "datn",
+        "chain": "input",
+        "rule": "iifname \"eth0\" ip saddr 10.1.3.2 drop"
+      }
+    }
+  }
+}

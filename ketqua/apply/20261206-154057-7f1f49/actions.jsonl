@@ -1,0 +1,1 @@
+{"ts": "2026-12-06 15:44:12", "tool": "restart_service", "params": {"node": "dns_pod0", "service": "named"}, "result": {"ok": true, "snapshot_id": "snap-1796546648267", "actions": ["systemctl start named @ dns_pod0"], "ready": true, "bgp_peers": {}, "reversible": false}}
