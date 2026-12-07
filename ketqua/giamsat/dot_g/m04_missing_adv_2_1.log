@@ -1,0 +1,19 @@
+
+$ nika env run dc_clos -s m
+session_id=20261207-091432-81790b
+[env_verify] Lab verification passed for dc_clos (dc_clos__1207091432-81790b): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (3.0s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261207-091432-81790b, lab dc_clos__1207091432-81790b (59.1s)
+
+$ nika failure inject bgp_missing_route_advertisement --session_id 20261207-091432-81790b --set host_name=leaf_router_0_1
+[system] Injected BGP missing route on leaf_router_0_1 (withdrew BGP networks ['10.0.1.0/24']).
+[failure_injected] Failure injected: session=20261207-091432-81790b, bgp_missing_route_advertisement: host_name=leaf_router_0_1 (2.0s)
+[failure_verified] Failure verified: session=20261207-091432-81790b, problems=['bgp_missing_route_advertisement']; bgp_missing_route_advertisement; verified; details={host=leaf_router_0_1, mode=bgp_network, bgp_network_count=0, ospf_network_coun… (0.6s)
+[failure_inject_complete] Session 20261207-091432-81790b: injected ['bgp_missing_route_advertisement'] under dc_clos. (2.6s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=bgp_missing_route_advertisement
+[ground_truth_saved] Ground truth saved for session 20261207-091432-81790b.
+
+$ nika session close --session_id 20261207-091432-81790b -y
+Closed: 20261207-091432-81790b
+[env_stop] Stopped network environment: dc_clos (20261207-091432-81790b) (13.7s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261207-091432-81790b
+[session_cleared] Cleared session 20261207-091432-81790b

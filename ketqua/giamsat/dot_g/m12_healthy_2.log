@@ -1,0 +1,10 @@
+
+$ nika env run dc_clos -s m
+session_id=20261207-104236-e8859a
+[env_verify] Lab verification passed for dc_clos (dc_clos__1207104236-e8859a): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (5.4s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261207-104236-e8859a, lab dc_clos__1207104236-e8859a (60.9s)
+
+$ nika session close --session_id 20261207-104236-e8859a -y
+Closed: 20261207-104236-e8859a
+[env_stop] Stopped network environment: dc_clos (20261207-104236-e8859a) (16.1s)
+[session_cleared] Cleared session 20261207-104236-e8859a

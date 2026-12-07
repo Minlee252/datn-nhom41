@@ -1,0 +1,19 @@
+
+$ nika env run dc_clos -s m
+session_id=20261207-092832-26441c
+[env_verify] Lab verification passed for dc_clos (dc_clos__1207092832-26441c): scenario=dc_clos; passed; ok=[nodes_deployed, bgp_sessions_established, client_ipv4]; details={node_count=28, bgp_session_count=96, failures={bgp_not_established={}, client_… (4.1s)
+[env_start] Started network environment: dc_clos (backend=kathara, size=m) — session 20261207-092832-26441c, lab dc_clos__1207092832-26441c (49.4s)
+
+$ nika failure inject host_static_blackhole --session_id 20261207-092832-26441c --set host_name=leaf_router_0_0
+[system] Injected addition of blackhole route 10.0.1.0/24 on leaf_router_0_0.
+[failure_injected] Failure injected: session=20261207-092832-26441c, host_static_blackhole: host_name=leaf_router_0_0 (0.3s)
+[failure_verified] Failure verified: session=20261207-092832-26441c, problems=['host_static_blackhole']; host_static_blackhole; verified; details={host=leaf_router_0_0, network=10.0.1.0/24, route_output=blackhole 10.0.1.0/24} (0.1s)
+[failure_inject_complete] Session 20261207-092832-26441c: injected ['host_static_blackhole'] under dc_clos. (0.4s)
+[fault_presence_recheck] Fault artifact present: phase=post_inject fault=host_static_blackhole
+[ground_truth_saved] Ground truth saved for session 20261207-092832-26441c.
+
+$ nika session close --session_id 20261207-092832-26441c -y
+Closed: 20261207-092832-26441c
+[env_stop] Stopped network environment: dc_clos (20261207-092832-26441c) (16.0s)
+[failures_ended] Marked 1 failure record(s) as ended for session 20261207-092832-26441c
+[session_cleared] Cleared session 20261207-092832-26441c
