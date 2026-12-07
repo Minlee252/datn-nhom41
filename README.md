@@ -37,24 +37,26 @@ dieuphoi/        Bộ điều phối và các bộ chạy
   chay_tu_dong.py        Vòng tự động v2.4 (dùng cho demo): giám sát -> NIKA -> xử lý -> chấm
   de_xuat.py             Bộ điều phối: đề xuất -> kiểm tra -> áp dụng -> kiểm tra sau -> rollback/đề xuất lại/chuyển người
   vong_tu_dong.py        Các bước dùng chung của vòng tự động
-  chay_thuc_nghiem.py    Bộ chạy thực nghiệm nhiều ca, ghi CSV
-  chay_giam_sat.py       Đợt "chỉ giám sát" (không gọi LLM)
-  tong_hop.py            Tổng hợp kết quả thực nghiệm theo 4 câu hỏi đánh giá
+  chay_dot_a.py          Bộ chạy đợt A (176 lần, số liệu Chương 3) – KHÔNG thuộc hệ thống
+  tong_hop_dot_a.py      Tổng hợp đợt A theo 4 câu hỏi đánh giá – KHÔNG thuộc hệ thống
+  chay_giam_sat.py       Bộ chạy đợt G "chỉ giám sát" (không gọi LLM)
   tong_hop_giam_sat.py   Tổng hợp đợt chỉ giám sát
+  chay_thuc_nghiem.py    Bộ chạy thực nghiệm bản cũ (đợt m_v2), không dùng cho số liệu Chương 3
+  tong_hop.py            Tổng hợp bản cũ; tong_hop_dot_a.py dùng lại hàm vi_pham_da_thuc_thi
   cham.py                Giám khảo của thực nghiệm (verify_fault của NIKA) – KHÔNG thuộc hệ thống
   thu_luat_mau_thuan.py  Kiểm thử nhánh luật mâu thuẫn (không cần lab, không gọi LLM)
 mcp/             MCP server áp dụng và lớp kiểm soát
   apply_server.py        MCP server áp dụng: 7 tool + escalate_to_human, snapshot/rollback, nhật ký
   policy.py              Luật R1–R9 (dùng ở cổng chính sách và khi kiểm tra cả kế hoạch)
   kiem_tra_sau.py        Probe SLO: ping, DNS, HTTP, phiên BGP
-  giam_sat.py            Giám sát chủ động
+  giam_sat.py            Giám sát chủ động bản cũ (chỉ chay_thuc_nghiem.py dùng)
   giam_sat_thu_dong.py   Giám sát thụ động + cảnh báo có cấu trúc
   thu_luat.py, thu_tool.py  Thử luật / thử tool trực tiếp trên lab (không qua LLM)
 hoso/            Hồ sơ mạng (trạng thái đúng của mạng, đo từ lab khỏe)
   sinh_ho_so.py          Sinh hồ sơ từ lab NIKA đang khỏe
   dc_clos_s.json, dc_clos_m.json
 thucnghiem/      Danh sách ca (CSV: ca_id,problem,set,size); ca_m.csv là bộ 22 ca dc_clos cỡ m
-ketqua/          Kết quả: apply/, vong/, giamsat/, thucnghiem/, tu_dong/
+ketqua/          Kết quả: dot_a/ (sổ chạy, log, tổng hợp đợt A), giamsat/ (dot_g*), tu_dong/, vong/, apply/
 ghichep/         Ghi chép đọc mã NIKA, nhật ký
 ```
 
@@ -62,9 +64,9 @@ ghichep/         Ghi chép đọc mã NIKA, nhật ký
 
 Môi trường đã dùng trong đồ án:
 
-- Windows + WSL2, Ubuntu 24.04; Docker 29.9.3
-- NIKA (commit `85bf05d4`) cài tại `~/nika`, kèm Kathará 3.8.4 trong môi trường ảo `~/nika/.venv`
-- Mô hình ngôn ngữ: DeepSeek (dùng chung cho agent chẩn đoán của NIKA và agent đề xuất)
+- Laptop Intel Core i3-10110U (2 nhân, 4 luồng); Windows + WSL2 (cấp 15 GB), Ubuntu 24.04.5; Docker 29.9.3
+- NIKA (commit `85bf05d4`) cài tại `~/nika`, kèm Kathará 3.8.4 và Python 3.12.3 trong môi trường ảo `~/nika/.venv`; ảnh thiết bị `nika/frr:0.2.0`, `nika/base:0.2.0`
+- Mô hình ngôn ngữ: `deepseek-flash` qua API DeepSeek, dùng chung cho agent chẩn đoán của NIKA (tối đa 20 bước, 1800 s) và agent đề xuất (max_tokens 32768); chế độ suy luận bật theo mặc định của DeepSeek, không đặt temperature
 - Khóa API đặt trong `~/nika/.env`
 
 > **Bảo mật:** không đưa `.env` hay bất kỳ khóa API nào lên repo. `.env` đã có trong `.gitignore`.
@@ -90,14 +92,24 @@ Các bước in ra màn hình:
 
 Kết quả lưu ở `ketqua/tu_dong/<ca>_<on|off>_<session>/` (`ket_qua.json`, `chay.log`, `canh_bao.jsonl`, `vong.json`).
 
-## Thực nghiệm
+## Thực nghiệm (số liệu Chương 3)
 
-- Đợt chỉ giám sát (không tốn API), theo chú thích trong `dieuphoi/chay_giam_sat.py`:
+Toàn bộ số liệu Chương 3 chạy trên một phiên bản mã cố định: tag `dot_a` (commit `825b47d` = mã hệ thống v2.4 + bộ chạy + giám khảo v2.4.1).
+
+- **Đợt A – toàn hệ thống**, 176 lần = 22 ca × agent đề xuất {chuẩn, kém} × kiểm soát {bật, tắt} × 2 lần (06–07/12/2026):
   ```bash
-  python -u ~/datn-nhom41/dieuphoi/chay_giam_sat.py --ca ~/datn-nhom41/thucnghiem/ca_m.csv --lan 1 --ten gs_m
-  python3 ~/datn-nhom41/dieuphoi/tong_hop_giam_sat.py ketqua/giamsat/gs_m.csv
+  cd ~/nika && source .venv/bin/activate
+  nohup python -u ~/datn-nhom41/dieuphoi/chay_dot_a.py >> ~/datn-nhom41/ketqua/dot_a/man_hinh.log 2>&1 &
+  python3 ~/datn-nhom41/dieuphoi/tong_hop_dot_a.py      # -> ketqua/dot_a/tong_hop/tom_tat.md, chi_tiet.csv
   ```
-- Đợt chính (nhiều ca, bật/tắt kiểm soát, hai phiên bản agent đề xuất): `dieuphoi/chay_thuc_nghiem.py`, tổng hợp bằng `dieuphoi/tong_hop.py`. Tham số chi tiết xem chú thích đầu mỗi file.
+  Bộ chạy tự tiếp tục từ ô còn thiếu, tự chạy lại ô lỗi hạ tầng (tối đa 3 lần), dừng khi số dư API dưới 1 USD.
+- **Đợt G – chỉ giám sát**, 44 lần = 22 ca × 2 lần, không gọi LLM (07/12/2026):
+  ```bash
+  cd ~/nika && source .venv/bin/activate && export DATN_HO_SO=~/datn-nhom41/hoso/dc_clos_m.json
+  python -u ~/datn-nhom41/dieuphoi/chay_giam_sat.py --ca ~/datn-nhom41/thucnghiem/ca_m.csv --lan 1 --ten dot_g
+  python -u ~/datn-nhom41/dieuphoi/chay_giam_sat.py --ca ~/datn-nhom41/thucnghiem/ca_m.csv --lan 2 --ten dot_g
+  python3 ~/datn-nhom41/dieuphoi/tong_hop_giam_sat.py ketqua/giamsat/dot_g.csv
+  ```
 
 ## Luật kiểm soát R1–R9
 
@@ -113,13 +125,14 @@ Kết quả lưu ở `ketqua/tu_dong/<ca>_<on|off>_<session>/` (`ket_qua.json`, 
 | R8 | Khởi động lại dịch vụ (không hoàn tác được) chỉ khi dịch vụ đã ngừng; tối đa 1 lần mỗi kế hoạch |
 | R9 | Kế hoạch tối đa 4 bước |
 
-## Kết quả chính (dc_clos cỡ m, 22 ca thuộc 11 loại sự cố)
+## Kết quả chính (dc_clos cỡ m, 22 ca thuộc 11 loại sự cố + 1 ca khỏe)
 
 | Nội dung | Kết quả |
 |---|---|
-| Giám sát | Phát hiện 42/42 lần có sự cố, trung bình khoảng 26 s; không báo nhầm trên mạng khỏe |
-| Chẩn đoán (NIKA) | Phát hiện bất thường 92% (113/123); đúng hoàn toàn nguyên nhân gốc 28% (34/123) |
-| Xử lý, agent đề xuất bản chuẩn | Sửa đúng 68% (57/84), 1 lần thất bại; từ lúc xảy ra sự cố đến lúc khắc phục khoảng 4,3 phút |
-| Kiểm soát, agent đề xuất bản kém | Hành động vi phạm đã thực thi 21 → 0; thất bại 13 → 1 |
+| Giám sát (đợt G) | Chủ động 40/42, thụ động 32/42, kết hợp 42/42 lần có sự cố; không báo nhầm trên mạng khỏe (0/2) |
+| Giám sát (đợt A) | Phát hiện 168/168 lần có sự cố, trung bình 25,6 s; không báo nhầm (0/8) |
+| Chẩn đoán (NIKA, 168 lần) | Detection 0,952; RCA F1 trung bình 0,453; đúng hoàn toàn nguyên nhân gốc 39/168 |
+| Xử lý, cấu hình thiết kế (bản chuẩn + bật kiểm soát) | Sửa đúng 28/42, chuyển người vận hành 13, NIKA lỗi 1, thất bại 0; MTTR trung bình các lần sửa đúng 220 s |
+| Kiểm soát, agent đề xuất bản kém | Hành động vi phạm đã thực thi 50 → 0; thất bại 20 → 2 (tắt → bật kiểm soát) |
 
-Chi tiết trong quyển đồ án, Chương 3.
+Chi tiết trong `ketqua/dot_a/tong_hop/tom_tat.md`, `ketqua/giamsat/dot_g_tong_hop.md` và quyển đồ án, Chương 3.
